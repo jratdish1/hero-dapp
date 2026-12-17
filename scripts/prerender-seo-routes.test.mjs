@@ -198,3 +198,51 @@ describe("prerender-seo-routes", () => {
     }
   });
 });
+
+// Regression for Bugbot #148 r4957363721 / r4957363727 (fixed in 0c2f10e1):
+// the allowlist must proxy /api and /trpc by itself, the incident snippets must not
+// redefine those locations (duplicate location breaks `nginx -t` when both are
+// included), and every incident location that sets its own add_header must
+// re-declare the anti-framing / HSTS headers it would otherwise lose.
+describe("nginx incident snippets", () => {
+  const nginxFile = (name) =>
+    readFileSync(fileURLToPath(new URL(`../nginx/${name}`, import.meta.url)), "utf8");
+  const locations = (conf) => {
+    const out = [];
+    const re = /location\s+([^{]+)\{([\s\S]*?)\n\}/g;
+    let m;
+    while ((m = re.exec(conf))) out.push({ match: m[1].trim(), body: m[2] });
+    return out;
+  };
+
+  it("committed allowlist proxies /api and /trpc without the incident snippet", () => {
+    const conf = nginxFile("herobase-spa-allowlist.conf");
+    for (const loc of ["= /api", "^~ /api/", "= /trpc", "^~ /trpc/"]) {
+      const hit = locations(conf).find((l) => l.match === loc);
+      assert.ok(hit, `missing location ${loc}`);
+      assert.match(hit.body, /proxy_pass http:\/\/127\.0\.0\.1:3000;/);
+    }
+  });
+
+  it("incident snippets do not duplicate the allowlist API locations", () => {
+    for (const name of ["herobase-incident.conf", "wallet-incident.conf"]) {
+      const matches = locations(nginxFile(name)).map((l) => l.match);
+      for (const loc of ["= /api", "^~ /api/", "= /trpc", "^~ /trpc/"]) {
+        assert.equal(matches.includes(loc), false, `${name} redefines ${loc}`);
+      }
+    }
+  });
+
+  it("incident locations with add_header keep anti-framing and HSTS headers", () => {
+    for (const name of ["herobase-incident.conf", "wallet-incident.conf"]) {
+      const locs = locations(nginxFile(name)).filter((l) => /add_header/.test(l.body));
+      assert.ok(locs.length >= 2, `${name}: expected 403 + maintenance locations`);
+      for (const { match, body } of locs) {
+        assert.match(body, /add_header X-Frame-Options "DENY" always;/, `${name} ${match}`);
+        assert.match(body, /add_header X-Content-Type-Options "nosniff" always;/, `${name} ${match}`);
+        assert.match(body, /add_header Strict-Transport-Security "max-age=\d+[^"]*" always;/, `${name} ${match}`);
+        assert.match(body, /Content-Security-Policy "[^"]*frame-ancestors 'none'/, `${name} ${match}`);
+      }
+    }
+  });
+});
