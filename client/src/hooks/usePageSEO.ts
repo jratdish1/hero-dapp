@@ -6,7 +6,8 @@ interface PageSEO {
   description: string;
 }
 
-type SeoDocument = Pick<Document, "title" | "querySelector">;
+type SeoDocument = Pick<Document, "title" | "querySelector"> &
+  Partial<Pick<Document, "getElementById">>;
 
 const PAGE_SEO_MAP: Record<string, PageSEO> = {
   "/": {
@@ -104,6 +105,36 @@ const PAGE_SEO_MAP: Record<string, PageSEO> = {
 };
 
 /**
+ * Prerendered pages carry a static route summary (`#hero-seo-content`, with the
+ * route it was written for in `data-route`) outside `#root`. Client-side (wouter)
+ * navigation keeps that element, so after an in-app route change it would show the
+ * landing route's summary under a different page. Remove it once the current
+ * pathname no longer matches its `data-route` (trailing slashes ignored).
+ */
+export function normalizeRoutePath(path: string): string {
+  const p = (path || "/").split(/[?#]/)[0];
+  const trimmed = p.replace(/\/+$/, "");
+  return trimmed === "" ? "/" : trimmed;
+}
+
+export function removeStaleSeoContent(
+  location: string,
+  targetDocument: SeoDocument = document,
+): boolean {
+  const el =
+    typeof targetDocument.getElementById === "function"
+      ? targetDocument.getElementById("hero-seo-content")
+      : targetDocument.querySelector("#hero-seo-content");
+  if (!el) return false;
+  const route = el.getAttribute("data-route");
+  if (route !== null && normalizeRoutePath(route) === normalizeRoutePath(location)) {
+    return false;
+  }
+  el.remove();
+  return true;
+}
+
+/**
  * Applies route metadata to a supplied document. Passing the document makes
  * navigation behavior deterministic and directly testable without a browser.
  */
@@ -139,6 +170,7 @@ export function usePageSEO() {
 
   useEffect(() => {
     applyPageSEO(location);
+    removeStaleSeoContent(location);
   }, [location]);
 }
 

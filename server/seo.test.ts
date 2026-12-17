@@ -13,6 +13,15 @@ describe('SEO Improvements', () => {
     it('has robots meta tag allowing indexing', () => {
       expect(indexHtml).toContain('<meta name="robots" content="index, follow"');
     });
+
+    it('has crawlable footer nav links outside #root', () => {
+      expect(indexHtml).toContain('id="hero-seo-nav"');
+      expect(indexHtml).toContain('href="/bootcamp"');
+      expect(indexHtml).toContain('href="/swap"');
+      const rootIdx = indexHtml.indexOf('id="root"');
+      const navIdx = indexHtml.indexOf('id="hero-seo-nav"');
+      expect(navIdx).toBeGreaterThan(rootIdx);
+    });
   });
 
   describe('JSON-LD Structured Data', () => {
@@ -89,14 +98,18 @@ describe('SEO Improvements', () => {
     });
 
     it('includes all core DeFi pages', () => {
-      const corePages = ['/swap', '/dashboard', '/stake', '/tokenomics', '/portfolio', '/dca', '/limits'];
+      const corePages = ['/stake', '/stake/base', '/stake/dai', '/tokenomics'];
       for (const page of corePages) {
         expect(sitemapXml).toContain(`<loc>https://herobase.io${page}</loc>`);
       }
     });
 
-    it('includes NFT and community pages', () => {
-      expect(sitemapXml).toContain('<loc>https://herobase.io/nft</loc>');
+    it('omits the paused /swap and /nft routes (incident maintenance, noindex)', () => {
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/swap</loc>');
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/nft</loc>');
+    });
+
+    it('includes media and community pages', () => {
       expect(sitemapXml).toContain('<loc>https://herobase.io/media</loc>');
       expect(sitemapXml).toContain('<loc>https://herobase.io/community</loc>');  // /blog was renamed to /community
     });
@@ -108,14 +121,27 @@ describe('SEO Improvements', () => {
       }
     });
 
-    it('includes ecosystem and AI pages', () => {
+    it('includes ecosystem pages', () => {
       expect(sitemapXml).toContain('<loc>https://herobase.io/ecosystem</loc>');
-      expect(sitemapXml).toContain('<loc>https://herobase.io/ai</loc>');
     });
 
-    it('has 18 total URLs', () => {
+    it('has lastmod on every entry and 25 indexable URLs', () => {
       const urlCount = (sitemapXml.match(/<url>/g) || []).length;
-      expect(urlCount).toBe(23);
+      const lastmodCount = (sitemapXml.match(/<lastmod>/g) || []).length;
+      expect(urlCount).toBe(25);
+      expect(lastmodCount).toBe(25);
+      expect(sitemapXml).toContain('<loc>https://herobase.io/bootcamp</loc>');
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/farm</loc>');
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/login</loc>');
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/swap</loc>');
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/nft</loc>');
+    });
+
+    it('omits app-only, wallet-gated and legacy DApp shells (soft-404 fix 2026-12-16)', () => {
+      const appOnly = ['/wallet', '/portfolio', '/dashboard', '/dca', '/limits', '/approvals', '/ai', '/dao-proposals', '/spin'];
+      for (const page of appOnly) {
+        expect(sitemapXml).not.toContain(`<loc>https://herobase.io${page}</loc>`);
+      }
     });
   });
 
@@ -133,6 +159,17 @@ describe('SEO Improvements', () => {
 
     it('references the sitemap', () => {
       expect(robotsTxt).toContain('Sitemap: https://herobase.io/sitemap.xml');
+    });
+
+    it('allows GPTBot, ClaudeBot and Google-Extended without a conflicting Disallow: /', () => {
+      for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended']) {
+        const idx = robotsTxt.indexOf(`User-agent: ${bot}`);
+        expect(idx).toBeGreaterThan(-1);
+        const body = robotsTxt.slice(idx).split(/\nUser-agent:/)[0];
+        expect(body).toContain('Allow: /');
+        expect(body).not.toMatch(/Disallow: \/\s*$/m);
+        expect(body).not.toContain('Disallow: /\n');
+      }
     });
   });
 
