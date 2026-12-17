@@ -13,6 +13,8 @@ import {
   nginxSnippet,
   robotsTxt,
   sitemapXml,
+  APP_ONLY_NOINDEX,
+  SEO_CONTENT,
 } from "./prerender-seo-routes.mjs";
 
 const script = fileURLToPath(new URL("./prerender-seo-routes.mjs", import.meta.url));
@@ -94,5 +96,64 @@ describe("prerender-seo-routes", () => {
     for (const route of REAL_ROUTES.filter((r) => !r.index)) {
       assert.match(applyHead(shell, route), /content="noindex,/, route.path);
     }
+  });
+
+  it("soft-404 fix: the 9 app-only/wallet-gated/legacy routes are noindex and out of the sitemap", () => {
+    assert.equal(APP_ONLY_NOINDEX.length, 9);
+    const xml = sitemapXml(REAL_ROUTES, "2026-12-16");
+    const shell = '<meta name="robots" content="index, follow" /><body></body>';
+    for (const path of APP_ONLY_NOINDEX) {
+      const route = REAL_ROUTES.find((r) => r.path === path);
+      assert.ok(route, path);
+      assert.equal(route.index, false, path);
+      assert.match(applyHead(shell, route), /<meta name="robots" content="noindex, follow" \/>/, path);
+      assert.equal(xml.includes(`<loc>https://herobase.io${path}</loc>`), false, path);
+      assert.equal(SEO_CONTENT[path], undefined, path);
+    }
+    assert.equal((xml.match(/<url>/g) || []).length, 25);
+  });
+
+  it("soft-404 fix: the 9 public feature pages stay indexable and carry a static summary outside #root", () => {
+    const xml = sitemapXml(REAL_ROUTES, "2026-12-16");
+    const shell =
+      '<meta name="robots" content="index, follow" /><body><div id="root"></div><footer id="hero-seo-nav"></footer></body>';
+    const paths = Object.keys(SEO_CONTENT);
+    assert.equal(paths.length, 9);
+    for (const path of paths) {
+      const route = REAL_ROUTES.find((r) => r.path === path);
+      assert.equal(route.index, true, path);
+      assert.ok(xml.includes(`<loc>https://herobase.io${path}</loc>`), path);
+      const html = applyHead(shell, route);
+      assert.match(html, /<meta name="robots" content="index, follow" \/>/, path);
+      assert.equal((html.match(/id="hero-seo-content"/g) || []).length, 1, path);
+      assert.ok(html.includes(`<h1 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${SEO_CONTENT[path].h1}</h1>`), path);
+      // outside #root and before the footer nav
+      assert.ok(html.indexOf('id="root"') < html.indexOf('id="hero-seo-content"'), path);
+      assert.ok(html.indexOf('id="hero-seo-content"') < html.indexOf('id="hero-seo-nav"'), path);
+      const text = html.slice(html.indexOf('id="hero-seo-content"'), html.indexOf("</section>")).replace(/<[^>]+>/g, " ");
+      assert.ok(text.replace(/\s+/g, " ").trim().length > 300, `${path} summary too thin`);
+      // idempotent: applying twice does not duplicate the section
+      assert.equal((applyHead(html, route).match(/id="hero-seo-content"/g) || []).length, 1, path);
+    }
+  });
+
+  it("soft-404 fix: CLI output keeps 404, proposal detail, homepage and noindex shells free of the summary", () => {
+    const dir = mkdtempSync(join(tmpdir(), "hero-seo-soft404-"));
+    const shell = join(dir, "shell.html");
+    const out = join(dir, "out");
+    writeFileSync(
+      shell,
+      '<!doctype html><html><head><title>HERO Dapp - PulseChain DEX Aggregator</title><meta name="description" content="d" /><link rel="canonical" href="https://herobase.io/" /><meta name="robots" content="index, follow" /></head><body><div id="root"></div><footer id="hero-seo-nav"></footer></body></html>'
+    );
+    const r = spawnSync(process.execPath, [script, "--shell", shell, "--out", out, "--lastmod", "2026-12-16"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    for (const f of ["index.html", "404.html", "dao/proposals/detail/index.html", "wallet/index.html", "spin/index.html", "dao-proposals/index.html"]) {
+      assert.equal(readFileSync(join(out, f), "utf8").includes('id="hero-seo-content"'), false, f);
+    }
+    for (const f of ["wallet/index.html", "dashboard/index.html", "ai/index.html", "dao-proposals/index.html", "spin/index.html"]) {
+      assert.match(readFileSync(join(out, f), "utf8"), /<meta name="robots" content="noindex, follow" \/>/, f);
+    }
+    assert.match(readFileSync(join(out, "stake/index.html"), "utf8"), /id="hero-seo-content" data-route="\/stake"/);
+    assert.equal((readFileSync(join(out, "sitemap.xml"), "utf8").match(/<url>/g) || []).length, 25);
   });
 });

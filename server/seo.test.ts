@@ -98,7 +98,7 @@ describe('SEO Improvements', () => {
     });
 
     it('includes all core DeFi pages', () => {
-      const corePages = ['/dashboard', '/stake', '/tokenomics', '/portfolio', '/dca', '/limits'];
+      const corePages = ['/stake', '/stake/base', '/stake/dai', '/tokenomics'];
       for (const page of corePages) {
         expect(sitemapXml).toContain(`<loc>https://herobase.io${page}</loc>`);
       }
@@ -121,21 +121,27 @@ describe('SEO Improvements', () => {
       }
     });
 
-    it('includes ecosystem and AI pages', () => {
+    it('includes ecosystem pages', () => {
       expect(sitemapXml).toContain('<loc>https://herobase.io/ecosystem</loc>');
-      expect(sitemapXml).toContain('<loc>https://herobase.io/ai</loc>');
     });
 
-    it('has lastmod on every entry and 34 indexable URLs', () => {
+    it('has lastmod on every entry and 25 indexable URLs', () => {
       const urlCount = (sitemapXml.match(/<url>/g) || []).length;
       const lastmodCount = (sitemapXml.match(/<lastmod>/g) || []).length;
-      expect(urlCount).toBe(34);
-      expect(lastmodCount).toBe(34);
+      expect(urlCount).toBe(25);
+      expect(lastmodCount).toBe(25);
       expect(sitemapXml).toContain('<loc>https://herobase.io/bootcamp</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/farm</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/login</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/swap</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/nft</loc>');
+    });
+
+    it('omits app-only, wallet-gated and legacy DApp shells (soft-404 fix 2026-12-16)', () => {
+      const appOnly = ['/wallet', '/portfolio', '/dashboard', '/dca', '/limits', '/approvals', '/ai', '/dao-proposals', '/spin'];
+      for (const page of appOnly) {
+        expect(sitemapXml).not.toContain(`<loc>https://herobase.io${page}</loc>`);
+      }
     });
   });
 

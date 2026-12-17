@@ -25,18 +25,18 @@ const ORIGIN = "https://herobase.io";
 export const REAL_ROUTES = [
   { path: "/", title: "HERO Dapp - PulseChain DEX Aggregator", description: "Trade $HERO and $VETS on PulseChain and BASE. DEX aggregator with gasless swaps, DCA orders, limit orders, portfolio tracking, and LP staking.", changefreq: "weekly", priority: "1.0", index: true },
   { path: "/swap", title: "Swap | HERO Dapp", description: "Swap $HERO, $VETS and other tokens on PulseChain and BASE with the HERO DEX aggregator.", changefreq: "daily", priority: "0.9", index: false, robots: "noindex, nofollow" },
-  { path: "/wallet", title: "Wallet | HERO Dapp", description: "Open the in-app HERO Wallet to view balances and manage assets in the HERO ecosystem.", changefreq: "weekly", priority: "0.6", index: true },
-  { path: "/portfolio", title: "Portfolio | HERO Dapp", description: "Track your HERO and VETS portfolio, balances and performance in the HERO Dapp.", changefreq: "daily", priority: "0.7", index: true },
-  { path: "/dashboard", title: "Dashboard | HERO Dapp", description: "Your HERO Dapp dashboard for trading, staking and ecosystem activity.", changefreq: "daily", priority: "0.8", index: true },
-  { path: "/dca", title: "DCA Orders | HERO Dapp", description: "Set dollar-cost averaging orders for $HERO and $VETS on PulseChain and BASE.", changefreq: "weekly", priority: "0.7", index: true },
-  { path: "/limits", title: "Limit Orders | HERO Dapp", description: "Place limit orders on the HERO DEX aggregator.", changefreq: "weekly", priority: "0.7", index: true },
-  { path: "/approvals", title: "Token Approvals | HERO Dapp", description: "Review and manage token approvals for the HERO Dapp. Use a trusted revoke tool before connecting a wallet.", changefreq: "monthly", priority: "0.6", index: true },
+  { path: "/wallet", title: "Wallet | HERO Dapp", description: "Open the in-app HERO Wallet to view balances and manage assets in the HERO ecosystem.", changefreq: "weekly", priority: "0.6", index: false, robots: "noindex, follow" },
+  { path: "/portfolio", title: "Portfolio | HERO Dapp", description: "Track your HERO and VETS portfolio, balances and performance in the HERO Dapp.", changefreq: "daily", priority: "0.7", index: false, robots: "noindex, follow" },
+  { path: "/dashboard", title: "Dashboard | HERO Dapp", description: "Your HERO Dapp dashboard for trading, staking and ecosystem activity.", changefreq: "daily", priority: "0.8", index: false, robots: "noindex, follow" },
+  { path: "/dca", title: "DCA Orders | HERO Dapp", description: "Set dollar-cost averaging orders for $HERO and $VETS on PulseChain and BASE.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, follow" },
+  { path: "/limits", title: "Limit Orders | HERO Dapp", description: "Place limit orders on the HERO DEX aggregator.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, follow" },
+  { path: "/approvals", title: "Token Approvals | HERO Dapp", description: "Review and manage token approvals for the HERO Dapp. Use a trusted revoke tool before connecting a wallet.", changefreq: "monthly", priority: "0.6", index: false, robots: "noindex, follow" },
   { path: "/bootcamp", title: "Boot Camp | HERO Dapp", description: "HERO Boot Camp: learn and participate in the HERO ecosystem programs.", changefreq: "weekly", priority: "0.7", index: true },
   { path: "/stake", title: "Stake HERO | HERO Dapp", description: "Stake HERO and view staking options in the HERO Dapp.", changefreq: "weekly", priority: "0.8", index: true },
   { path: "/stake/base", title: "Stake on Base | HERO Dapp", description: "Stake HERO on Base in the HERO Dapp.", changefreq: "weekly", priority: "0.7", index: true },
   { path: "/stake/dai", title: "Stake HERO to DAI | HERO Dapp", description: "Stake HERO and earn DAI in the HERO Dapp.", changefreq: "weekly", priority: "0.7", index: true },
   { path: "/media", title: "Media | HERO Dapp", description: "News, videos and media from the HERO ecosystem and VIC Foundation.", changefreq: "weekly", priority: "0.6", index: true },
-  { path: "/ai", title: "AI Assistant | HERO Dapp", description: "Ask the HERO AI assistant about the Dapp, tokenomics and ecosystem.", changefreq: "monthly", priority: "0.6", index: true },
+  { path: "/ai", title: "AI Assistant | HERO Dapp", description: "Ask the HERO AI assistant about the Dapp, tokenomics and ecosystem.", changefreq: "monthly", priority: "0.6", index: false, robots: "noindex, follow" },
   { path: "/tokenomics", title: "Tokenomics | HERO Dapp", description: "HERO tokenomics: supply, utility and how the token supports the VIC Foundation mission.", changefreq: "monthly", priority: "0.8", index: true },
   { path: "/nft", title: "NFT Collection | HERO Dapp", description: "Explore the HERO military-rank NFT collection.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, nofollow" },
   { path: "/ecosystem", title: "Ecosystem | HERO Dapp", description: "Discover projects and partners in the HERO and VIC Foundation ecosystem.", changefreq: "monthly", priority: "0.6", index: true },
@@ -54,10 +54,10 @@ export const REAL_ROUTES = [
   { path: "/dex-analytics", title: "DEX Analytics | HERO Dapp", description: "DEX analytics and pool insights for the HERO aggregator.", changefreq: "weekly", priority: "0.6", index: true },
   { path: "/burn", title: "Buy and Burn | HERO Dapp", description: "Follow HERO buy-and-burn activity.", changefreq: "weekly", priority: "0.6", index: true },
   { path: "/nft-mint", title: "NFT Mint | HERO Dapp", description: "Mint HERO military-rank NFTs.", changefreq: "monthly", priority: "0.5", index: true },
-  { path: "/dao-proposals", title: "Vote | HERO Dapp", description: "Vote on HERO DAO proposals.", changefreq: "weekly", priority: "0.5", index: true },
+  { path: "/dao-proposals", title: "Vote | HERO Dapp", description: "Vote on HERO DAO proposals.", changefreq: "weekly", priority: "0.5", index: false, robots: "noindex, follow" },
   { path: "/giveaways", title: "Giveaways | HERO Dapp", description: "Current HERO community giveaways.", changefreq: "weekly", priority: "0.5", index: true },
   { path: "/holder-rewards", title: "Holder Rewards | HERO Dapp", description: "HERO holder rewards and benefits.", changefreq: "weekly", priority: "0.5", index: true },
-  { path: "/spin", title: "Spin Wheel | HERO Dapp", description: "The HERO spin wheel.", changefreq: "weekly", priority: "0.4", index: true },
+  { path: "/spin", title: "Spin Wheel | HERO Dapp", description: "The HERO spin wheel.", changefreq: "weekly", priority: "0.4", index: false, robots: "noindex, follow" },
   { path: "/beta-disclaimer", title: "Beta Disclaimer | HERO Dapp", description: "Beta software disclaimer for the HERO Dapp.", changefreq: "yearly", priority: "0.3", index: true },
   { path: "/disclaimer", title: "Disclaimer | HERO Dapp", description: "Software disclaimer for the HERO Dapp.", changefreq: "yearly", priority: "0.3", index: true },
   { path: "/login", title: "Login | HERO Dapp", description: "Sign in to the HERO Dapp.", changefreq: "yearly", priority: "0.1", index: false, robots: "noindex, follow" },
@@ -108,6 +108,132 @@ export function canonicalFor(path) {
   return `${ORIGIN}${path}`;
 }
 
+/**
+ * Search Console soft-404 fix (2026-12-16, WNC-20237597).
+ *
+ * The prerendered DApp shells carried only the banner + shared nav (~315 chars of
+ * visible text), so Google saw 18 sitemap URLs as thin JS shells.
+ *
+ * (a) APP_ONLY_NOINDEX: wallet-gated / app-only / legacy routes are dropped from
+ *     sitemap.xml and prerendered with <meta name="robots" content="noindex, follow">.
+ * (b) SEO_CONTENT: public feature pages worth indexing get a route-specific,
+ *     visible static summary (h1 + descriptive copy taken from the page itself),
+ *     placed OUTSIDE #root so the SPA keeps it after hydration.
+ */
+export const APP_ONLY_NOINDEX = [
+  "/wallet",
+  "/portfolio",
+  "/dashboard",
+  "/dca",
+  "/limits",
+  "/approvals",
+  "/ai",
+  "/dao-proposals",
+  "/spin",
+];
+
+export const SEO_CONTENT = {
+  "/stake": {
+    h1: "Stake HERO and VETS",
+    body: [
+      "The HERO Stake page lists the staking options for $HERO and $VETS across PulseChain and Base, with live pool data, prices and liquidity for the HERO/VETS pairs.",
+      "On PulseChain, native HERO staking pools run through MasterChef V2, alongside partner staking protocols that use liquidity bonding to support the HERO/VETS community.",
+      "On Base, HERO liquidity pairs trade on Uniswap V3 and Aerodrome, and the HERO Stake DApp adds Zap deposits, a leaderboard and the Buy &amp; Burn controls.",
+      "Buy &amp; Burn: when the burn period elapses, anyone can trigger the buyAndBurn() function to buy HERO from the market and burn it permanently, reducing supply.",
+      "HERO supports the VIC Foundation, a 501(c)(3) nonprofit supporting military veterans and first responders.",
+    ],
+    links: [["/stake/dai", "HERO staking (earn DAI)"], ["/stake/base", "Stake on Base"], ["/burn", "Buy &amp; Burn"], ["/tokenomics", "Tokenomics"]],
+  },
+  "/stake/base": {
+    h1: "HERO Stake on Base",
+    body: [
+      "Provide liquidity for HERO on the Base network (chain ID 8453) and earn rewards. This page is marked BETA.",
+      "The ZAP feature lets you add liquidity with a single token, with no need to split 50/50 manually: Aerodrome handles the split automatically.",
+      "Pool cards show live status, liquidity and charts, with links to BaseScan and DexScreener for on-chain verification.",
+    ],
+    links: [["/stake", "All staking options"], ["/burn", "Buy &amp; Burn"], ["/ecosystem", "Ecosystem"]],
+  },
+  "/stake/dai": {
+    h1: "HERO Staking: Earn DAI",
+    body: [
+      "Stake HERO to earn DAI rewards. Connect a wallet to stake, view your position, and claim rewards when they are available.",
+      "When the reward pool is paused pending funding, new stakes and reward claims are temporarily disabled, while emergency withdrawals remain available. The page shows the current pool status.",
+      "Staking requires a Web3 wallet on a supported network. Nothing on this page is financial advice.",
+    ],
+    links: [["/stake", "All staking options"], ["/tokenomics", "Tokenomics"], ["/dao", "HERO DAO"]],
+  },
+  "/dao/proposals": {
+    h1: "HERO DAO Proposals",
+    body: [
+      "Review advisory-v1 proposals, frozen legacy records, and external Snapshot proposals for the HERO DAO.",
+      "Governance in advisory v1 is non-binding: proposals and votes are community records, queued and executed proposal states are blocked, and no wallet transaction is created.",
+      "One authenticated account and its permanently bound wallet receive one advisory vote. New advisory proposals can be drafted from the New Advisory Proposal page, and external votes live on Snapshot (hero-dao.eth).",
+    ],
+    links: [["/dao", "DAO overview"], ["/dao/treasury", "DAO Treasury"], ["/dao/delegates", "DAO Delegates"]],
+  },
+  "/dao/treasury": {
+    h1: "HERO DAO Treasury Reference",
+    body: [
+      "Read-only external information. Advisory v1 has no treasury execution authority.",
+      "This application does not verify, hold, spend, transfer, queue, or execute treasury assets through advisory governance. No token-weighted or NFT-boosted treasury authority is enabled.",
+      "The embedded VIC Foundation external dashboard is an unverified external source: its values, balances, wallet ownership and update timing are not governance receipts or application-verified treasury state.",
+      "Any actual treasury wallets, custody policies, spending controls and nonprofit operations exist outside this advisory application and require separate verification.",
+    ],
+    links: [["/dao", "DAO overview"], ["/dao/proposals", "DAO Proposals"], ["https://dashboard.vicfoundation.com", "VIC Foundation external dashboard"]],
+  },
+  "/dao/delegates": {
+    h1: "HERO DAO Historical Delegates",
+    body: [
+      "Delegate and delegation records are retained for historical transparency only.",
+      "Delegation is disabled in advisory v1. Register, update, create and revoke operations fail closed server-side, and no voting weight is transferred.",
+      "Under the current advisory model, one authenticated account and its permanently bound wallet receive one advisory vote. Token-weighted delegation and binding execution remain disabled until a separately audited release.",
+    ],
+    links: [["/dao", "DAO overview"], ["/dao/proposals", "DAO Proposals"], ["/dao/treasury", "DAO Treasury"]],
+  },
+  "/dex-analytics": {
+    h1: "DEX Analytics for HERO and VETS",
+    body: [
+      "DEX analytics and pool insights for the HERO aggregator: HERO and VETS liquidity, 24-hour trading volume, and the list of HERO and VETS liquidity pools.",
+      "Pool rows link out to DexScreener so liquidity and volume can be checked against public market data.",
+      "Figures load live in the app and change over time. Nothing on this page is financial advice.",
+    ],
+    links: [["/dashboard", "Dashboard"], ["/burn", "Buy &amp; Burn"], ["/tokenomics", "Tokenomics"]],
+  },
+  "/burn": {
+    h1: "HERO Buy and Burn",
+    body: [
+      "Follow HERO buy-and-burn activity: burn progress, total burned against the 100M total supply, burn percentage, circulating supply and the current HERO price.",
+      "How it works: fees from HERO ecosystem services (swaps, farms, staking) generate revenue. That revenue is used to buy HERO tokens from the open market, and the bought HERO is sent to the dead address (0x000...dEaD), permanently removing it from supply.",
+      "Burn totals are shown with on-chain verification links so the burned amounts can be checked independently.",
+    ],
+    links: [["/tokenomics", "Tokenomics"], ["/stake", "Stake"], ["/dex-analytics", "DEX Analytics"]],
+  },
+  "/nft-mint": {
+    h1: "Mint HERO Military-Rank NFT Cards",
+    body: [
+      "Mint HERO Cards, the HERO military-rank NFT collection. The actual card is assigned randomly at mint through on-chain randomization, and the collection is capped at 1,500 cards.",
+      "How minting works: connect your wallet on Base or PulseChain, choose a quantity (1-20) and confirm the transaction. After all 1,500 cards are minted, the collection owner triggers on-chain randomization using a future block hash. Each card is then revealed with its unique artwork from IPFS.",
+      "Holder utility: a 2% fee discount on HeroBase DEX swaps for holders, spin wheel access for holders of at least 1 HERO Card, and tiered rewards. Minting may not be open yet; the mint button shows the current status.",
+    ],
+    links: [["/spin", "Spin Wheel"], ["/ecosystem", "Ecosystem"], ["/start", "Start Here"]],
+  },
+};
+
+export function seoContentHtml(path) {
+  const c = SEO_CONTENT[path];
+  if (!c) return "";
+  const paras = c.body.map((t) => `<p style="margin:0 0 10px 0">${t}</p>`).join("");
+  const links = (c.links || [])
+    .map(([href, label]) => `<a href="${href}" style="color:#ff8c00">${label}</a>`)
+    .join(" · ");
+  return (
+    `<section id="hero-seo-content" data-route="${path}" aria-label="About this page" style="background:#0a0a0a;color:#d4d4d4;padding:20px;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.6;border-top:1px solid rgba(255,140,0,0.25)">` +
+    `<div style="max-width:960px;margin:0 auto"><h1 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${c.h1}</h1>${paras}` +
+    (links ? `<p style="margin:0">${links}</p>` : "") +
+    `</div></section>\n`
+  );
+}
+
 export function navHtml() {
   const links = NAV_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join(" · ");
   return (
@@ -123,7 +249,7 @@ function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function applyHead(shell, { path, title, description, robots, index }) {
+export function applyHead(shell, { path, title, description, robots, index, seo }) {
   // A route kept out of the sitemap must also carry noindex; otherwise it inherits
   // the shell's "index, follow" (e.g. /dao/proposals/create).
   if (index === false && !robots) robots = "noindex, follow";
@@ -164,9 +290,16 @@ export function applyHead(shell, { path, title, description, robots, index }) {
     /<meta name="twitter:description" content="[^"]*"\s*\/?>/i,
     `<meta name="twitter:description" content="${description}" />`
   );
-  const footer = navHtml();
+  // Route-specific static summary for indexable public feature pages (soft-404 fix).
+  // seo:false suppresses it (404 page). Placed before the footer, outside #root.
+  const seoBlock = seo === false ? "" : seoContentHtml(path);
+  const footer = seoBlock + navHtml();
   if (!html.includes('id="hero-seo-nav"')) {
     html = html.replace(/<\/body>/i, `    ${footer}  </body>`);
+  } else if (seoBlock && !html.includes('id="hero-seo-content"')) {
+    // The built Vite shell already carries the footer nav: insert the summary before it.
+    const i = html.indexOf('<footer id="hero-seo-nav"');
+    html = i >= 0 ? html.slice(0, i) + seoBlock + "    " + html.slice(i) : html.replace(/<\/body>/i, `    ${seoBlock}  </body>`);
   }
   return html;
 }
@@ -313,6 +446,7 @@ export function notFoundHtml(shell) {
     title: "Page not found | HERO Dapp",
     description: "This page does not exist on herobase.io.",
     robots: "noindex, follow",
+    seo: false,
   }).replace(
     /<link rel="canonical" href="https:\/\/herobase\.io\/404"\s*\/?>/i,
     ""
@@ -362,6 +496,7 @@ function main() {
       title: "DAO Proposal | HERO Dapp",
       description: "A HERO DAO proposal.",
       robots: "noindex, follow",
+      seo: false,
     })
   );
 
