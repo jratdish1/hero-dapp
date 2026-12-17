@@ -197,7 +197,7 @@ export const SEO_CONTENT = {
       "Pool rows link out to DexScreener so liquidity and volume can be checked against public market data.",
       "Figures load live in the app and change over time. Nothing on this page is financial advice.",
     ],
-    links: [["/dashboard", "Dashboard"], ["/burn", "Buy &amp; Burn"], ["/tokenomics", "Tokenomics"]],
+    links: [["/stake", "Stake"], ["/burn", "Buy &amp; Burn"], ["/tokenomics", "Tokenomics"]],
   },
   "/burn": {
     h1: "HERO Buy and Burn",
@@ -215,7 +215,7 @@ export const SEO_CONTENT = {
       "How minting works: connect your wallet on Base or PulseChain, choose a quantity (1-20) and confirm the transaction. After all 1,500 cards are minted, the collection owner triggers on-chain randomization using a future block hash. Each card is then revealed with its unique artwork from IPFS.",
       "Holder utility: a 2% fee discount on HeroBase DEX swaps for holders, spin wheel access for holders of at least 1 HERO Card, and tiered rewards. Minting may not be open yet; the mint button shows the current status.",
     ],
-    links: [["/spin", "Spin Wheel"], ["/ecosystem", "Ecosystem"], ["/start", "Start Here"]],
+    links: [["/ecosystem", "Ecosystem"], ["/start", "Start Here"]],
   },
 };
 
@@ -228,7 +228,7 @@ export function seoContentHtml(path) {
     .join(" · ");
   return (
     `<section id="hero-seo-content" data-route="${path}" aria-label="About this page" style="background:#0a0a0a;color:#d4d4d4;padding:20px;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.6;border-top:1px solid rgba(255,140,0,0.25)">` +
-    `<div style="max-width:960px;margin:0 auto"><h1 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${c.h1}</h1>${paras}` +
+    `<div style="max-width:960px;margin:0 auto"><h2 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${c.h1}</h2>${paras}` +
     (links ? `<p style="margin:0">${links}</p>` : "") +
     `</div></section>\n`
   );
