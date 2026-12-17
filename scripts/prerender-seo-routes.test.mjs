@@ -57,11 +57,15 @@ describe("prerender-seo-routes", () => {
     }
   });
 
-  it("nginx snippet 404s unknown paths and 301s /farm", () => {
+  it("nginx snippet 404s unknown paths, proxies /api and /trpc, and 301s /farm", () => {
     const conf = nginxSnippet();
     assert.match(conf, /try_files \$uri \$uri\/index.html =404;/);
     assert.equal(conf.includes("try_files $uri $uri/ /index.html"), false);
     assert.match(conf, /error_page 404 \/404.html;/);
+    assert.match(conf, /location = \/api \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:3000;/);
+    assert.match(conf, /location \^~ \/api\/ \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:3000;/);
+    assert.match(conf, /location = \/trpc \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:3000;/);
+    assert.match(conf, /location \^~ \/trpc\/ \{[\s\S]*?proxy_pass http:\/\/127\.0\.0\.1:3000;/);
     const farm = REDIRECTS.find((r) => r.from === "/farm");
     assert.equal(farm.to, "/bootcamp");
   });
