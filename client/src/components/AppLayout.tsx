@@ -42,7 +42,7 @@ import {
   Star,
   Coins,
   Layers,
-  Flame, Palette, Vote, Gift, Award, Dices,
+  Flame, Palette, Gift, Award, Dices,
   Droplets,
   Search,
   Fuel,
@@ -129,7 +129,6 @@ const NAV_GROUPS: NavGroup[] = [
       { path: "/dao/proposals", label: "Proposals", icon: FileText },
       { path: "/dao/delegates", label: "Delegates", icon: Users2 },
       { path: "/dao/treasury", label: "Treasury", icon: Wallet2 },
-      { path: "/dao-proposals", label: "Vote", icon: Vote },
     ],
   },
   {
