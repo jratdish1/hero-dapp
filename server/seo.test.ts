@@ -88,17 +88,18 @@ describe('SEO Improvements', () => {
       expect(sitemapXml).toContain('<priority>1.0</priority>');
     });
 
-    it('includes all core DeFi pages', () => {
-      const corePages = ['/swap', '/dashboard', '/stake', '/tokenomics', '/portfolio', '/dca', '/limits'];
+    it('includes all indexable core pages', () => {
+      const corePages = ['/stake', '/stake/base', '/stake/dai', '/tokenomics', '/bootcamp', '/burn', '/dex-analytics'];
       for (const page of corePages) {
         expect(sitemapXml).toContain(`<loc>https://herobase.io${page}</loc>`);
       }
     });
 
     it('includes NFT and community pages', () => {
-      expect(sitemapXml).toContain('<loc>https://herobase.io/nft</loc>');
+      expect(sitemapXml).toContain('<loc>https://herobase.io/nft-mint</loc>');
       expect(sitemapXml).toContain('<loc>https://herobase.io/media</loc>');
       expect(sitemapXml).toContain('<loc>https://herobase.io/community</loc>');  // /blog was renamed to /community
+      expect(sitemapXml).toContain('<loc>https://herobase.io/community-hub</loc>');
     });
 
     it('includes DAO governance pages', () => {
@@ -108,14 +109,38 @@ describe('SEO Improvements', () => {
       }
     });
 
-    it('includes ecosystem and AI pages', () => {
+    it('includes ecosystem pages', () => {
       expect(sitemapXml).toContain('<loc>https://herobase.io/ecosystem</loc>');
-      expect(sitemapXml).toContain('<loc>https://herobase.io/ai</loc>');
+      expect(sitemapXml).toContain('<loc>https://herobase.io/directory</loc>');
     });
 
-    it('has 18 total URLs', () => {
-      const urlCount = (sitemapXml.match(/<url>/g) || []).length;
-      expect(urlCount).toBe(23);
+    // Regression (GSC WNC-20237597, 2026-12-23): routes served with
+    // `noindex` in production must never be submitted in the sitemap.
+    it('excludes noindex / paused DApp routes', () => {
+      const noindexRoutes = ['/swap', '/wallet', '/portfolio', '/dashboard', '/dca', '/limits',
+        '/approvals', '/ai', '/nft', '/dao-proposals', '/spin'];
+      for (const page of noindexRoutes) {
+        expect(sitemapXml).not.toContain(`<loc>https://herobase.io${page}</loc>`);
+      }
+    });
+
+    it('has 25 unique URLs', () => {
+      const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+      expect((sitemapXml.match(/<url>/g) || []).length).toBe(25);
+      expect(new Set(locs).size).toBe(25);
+    });
+
+    it('lists only routes that exist in App.tsx', () => {
+      const appTsx = readFileSync(resolve(__dirname, '../client/src/App.tsx'), 'utf-8');
+      const locs = [...sitemapXml.matchAll(/<loc>https:\/\/herobase\.io([^<]*)<\/loc>/g)].map(m => m[1]);
+      for (const path of locs) {
+        expect(appTsx).toContain(`path="${path}" component=`);
+      }
+    });
+
+    it('root public/sitemap.xml matches client/public/sitemap.xml', () => {
+      const rootSitemap = readFileSync(resolve(__dirname, '../public/sitemap.xml'), 'utf-8');
+      expect(rootSitemap).toBe(sitemapXml);
     });
   });
 
