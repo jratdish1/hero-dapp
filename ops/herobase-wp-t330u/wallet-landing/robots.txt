@@ -1,0 +1,38 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /swap
+Disallow: /nft
+
+User-agent: GPTBot
+Allow: /
+Disallow: /swap
+Disallow: /nft
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /swap
+Disallow: /nft
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /swap
+Disallow: /nft
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /swap
+Disallow: /nft
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /swap
+Disallow: /nft
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /swap
+Disallow: /nft
+
+Sitemap: https://wallet.herobase.io/sitemap.xml
