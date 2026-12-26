@@ -94,6 +94,33 @@ function vets_canvas_shell_sanitize( $c ) {
 	return $c;
 }
 
+/*
+ * Wave 2B t332u: verified TLS to the tailnet dApp origin.
+ * vds-s (100.90.175.76) serves a self-signed certificate with CN=origin and no subjectAltName, which is why the
+ * stored option used sslverify_off. Instead of disabling verification, a fetch of https://100.90.175.76/... is sent as
+ * https://origin/... with that origin certificate pinned as the only trust anchor (sslcertificates) and the name
+ * "origin" mapped to 100.90.175.76 for this request only (CURLOPT_RESOLVE). Peer and hostname verification both stay on,
+ * so only a server holding the pinned origin certificate's key is accepted. The Host header (herobase.io) is unchanged.
+ * If the pinned certificate file is missing, the original URL is fetched with normal verification (fails closed).
+ * Other https sources are verified against the system CA bundle as usual.
+ */
+function vets_canvas_pin_tailnet_origin( &$url, &$args ) {
+	$parts = parse_url( (string) $url );
+	if ( ! is_array( $parts ) || 'https' !== strtolower( (string) ( $parts['scheme'] ?? '' ) ) || '100.90.175.76' !== ( $parts['host'] ?? '' ) ) { return false; }
+	$pin = __DIR__ . '/vets-canvas/origin-cert.crt';
+	if ( ! is_readable( $pin ) ) { return false; }
+	$port = isset( $parts['port'] ) ? (int) $parts['port'] : 443;
+	$url  = 'https://origin:' . $port . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' );
+	$args['sslcertificates'] = $pin;
+	$GLOBALS['vets_canvas_tailnet_resolve'] = 'origin:' . $port . ':100.90.175.76';
+	return true;
+}
+function vets_canvas_resolve_tailnet_origin( $handle ) {
+	if ( ! empty( $GLOBALS['vets_canvas_tailnet_resolve'] ) && defined( 'CURLOPT_RESOLVE' ) && ( is_resource( $handle ) || $handle instanceof CurlHandle ) ) {
+		curl_setopt( $handle, CURLOPT_RESOLVE, array( $GLOBALS['vets_canvas_tailnet_resolve'] ) );
+	}
+}
+
 function vets_canvas_spa_shell() {
 	static $memo = null;
 	if ( null !== $memo ) { return $memo; }
@@ -104,8 +131,14 @@ function vets_canvas_spa_shell() {
 	if ( is_array( $c ) ) { return $memo = vets_canvas_shell_sanitize( $c ); }
 	$args = array( 'timeout' => 4, 'redirection' => 0, 'headers' => array( 'User-Agent' => 'vets-canvas/1.0', 'Accept' => 'text/html' ) );
 	if ( ! empty( $cfg['host'] ) ) { $args['headers']['Host'] = $cfg['host']; }
-	if ( ! empty( $cfg['sslverify_off'] ) ) { $args['sslverify'] = false; }
-	$r = wp_remote_get( $cfg['src'], $args );
+	// Wave 2B t332u (Security Review HIGH, thread 5062784799): TLS certificate verification is always on.
+	// The legacy option key sslverify_off is ignored and can no longer disable verification.
+	$args['sslverify'] = true;
+	$fetch_url         = $cfg['src'];
+	$pinned            = vets_canvas_pin_tailnet_origin( $fetch_url, $args );
+	if ( $pinned ) { add_action( 'http_api_curl', 'vets_canvas_resolve_tailnet_origin', 10, 1 ); }
+	$r = wp_remote_get( $fetch_url, $args );
+	if ( $pinned ) { remove_action( 'http_api_curl', 'vets_canvas_resolve_tailnet_origin', 10 ); }
 	$h = is_wp_error( $r ) ? '' : (string) wp_remote_retrieve_body( $r );
 	$c = null;
 	if ( 200 === (int) wp_remote_retrieve_response_code( $r ) && preg_match( '#<head[^>]*>(.*)</head>#is', $h, $hm ) && preg_match( '#<body[^>]*>(.*)</body>#is', $h, $bm ) && null !== vets_canvas_root_span( $bm[1] ) ) {

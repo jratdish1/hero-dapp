@@ -21,21 +21,22 @@ Staged fix: `mu-plugins/vets-canvas.php` (production copy sha256 `774086e303fd37
 Apply plan (owner deploy GO required; backup first):
 1. Back up `wp-content/mu-plugins/vets-canvas.php`, option `vets_canvas_spa`, option `vets_canvas_spa_last`, and the transient.
 2. Install the patched `vets-canvas.php`.
-3. Store the option as a JSON **string** (the plugin does `json_decode((string) get_option(...))`, so storing an array breaks it): `wp option update vets_canvas_spa '{"src":"https://100.90.175.76/index.html","host":"herobase.io","sslverify_off":true}'` (no `--format=json`). Then confirm `wp option get vets_canvas_spa` prints the JSON text.
+3. Store the option as a JSON **string** (the plugin does `json_decode((string) get_option(...))`, so storing an array breaks it): `wp option update vets_canvas_spa '{"src":"https://100.90.175.76/index.html","host":"herobase.io"}'` (no `--format=json`). Then confirm `wp option get vets_canvas_spa` prints the JSON text. Do **not** set `sslverify_off`: since Wave 2B (t332u) the plugin always verifies TLS (`sslverify => true`) and ignores `sslverify_off`.
+   TLS: also install `mu-plugins/vets-canvas/origin-cert.crt` (public self-signed origin certificate of vds-s, CN=origin, SHA-256 `4C:52:7E:A6:C7:4C:AE:DE:67:EC:2D:07:A7:A1:F7:5A:2E:2B:CE:60:F3:5A:43:C9:79:FF:FC:2B:3F:23:C9:50`, no private key) to `wp-content/mu-plugins/vets-canvas/origin-cert.crt`. The plugin fetches the tailnet IP as `https://origin/index.html`, pins this certificate, maps `origin` to `100.90.175.76` for that request only, and keeps peer + hostname verification on. If the pin file is missing, the fetch uses normal verification and fails closed to the last-good shell.
 4. Delete the bloated transient and `vets_canvas_spa_last`.
 5. Purge Cloudflare cache for the 16 marketing URLs only.
 6. Verify homepage bytes drop from ~2,300,042 to well under 100 KB and each footer script appears once.
 
 Rollback: restore the backed-up mu-plugin and options.
 
-Install layout: copy `mu-plugins/vets-canvas.php` to `wp-content/mu-plugins/vets-canvas.php` and `mu-plugins/vets-canvas/template.php` to `wp-content/mu-plugins/vets-canvas/template.php` (same layout as production; the template must not sit in the mu-plugins root, where WordPress would auto-load it).
+Install layout: copy `mu-plugins/vets-canvas.php` to `wp-content/mu-plugins/vets-canvas.php`, `mu-plugins/vets-canvas/template.php` to `wp-content/mu-plugins/vets-canvas/template.php`, and `mu-plugins/vets-canvas/origin-cert.crt` to `wp-content/mu-plugins/vets-canvas/origin-cert.crt` (same layout as production; the template must not sit in the mu-plugins root, where WordPress would auto-load it).
 
 Offline test: `tests/test-spa-shell-loop.php` (fresh PHP process per simulated view). Original plugin grows by one pair per refresh; patched plugin stays at one pair, and the captured 1,312-copy shell is sanitized on read.
 
 ## 2. og:image
 
 Live homepage og:image is the 358x359 KYC badge because it is the WordPress featured image (attachment 4). The hero-dapp source `client/index.html` already uses a brand image, but `/` is served by WordPress.
-Staged: `mu-plugins/vets-herobase-og-image.php` swaps only the front-page Yoast og/twitter image to `https://herobase.io/hero-banner-un.webp` (1920x815, HTTP 200). Also added `client/public/hero-og-brand-1200x630.jpg` (1200x630 crop of the same banner) for a later dApp deploy if preferred.
+Staged: `mu-plugins/vets-herobase-og-image.php` swaps only the front-page Yoast og/twitter image to `https://herobase.io/hero-banner-un.webp` (1920x815, HTTP 200). The unused `client/public/hero-og-brand-1200x630.jpg` crop was removed in Wave 2B (t332u); the staged mu-plugin uses the live banner.
 
 ## 3. /privacy and /terms
 
@@ -48,4 +49,4 @@ Both are marked **draft, noindex** until the owner approves the legal text. The 
 
 ## Owner review flag
 
-`client/src/pages/Home.tsx` tokenomics card copy includes "Infinite money printer." Not changed. Owner review before any deploy; it is an earnings-style claim and should not be used in ads.
+`client/src/pages/Home.tsx` tokenomics card copy includes "Infinite money printer." Not changed. Owner review before any deploy; it is an earnings-style claim and should not be used in ads. Owner decision t332u (Sat 12/26/2026 1:27 PM PT): **KEEP** "Infinite money printer" untouched.
