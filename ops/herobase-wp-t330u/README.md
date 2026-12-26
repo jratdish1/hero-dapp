@@ -21,12 +21,14 @@ Staged fix: `mu-plugins/vets-canvas.php` (production copy sha256 `774086e303fd37
 Apply plan (owner deploy GO required; backup first):
 1. Back up `wp-content/mu-plugins/vets-canvas.php`, option `vets_canvas_spa`, option `vets_canvas_spa_last`, and the transient.
 2. Install the patched `vets-canvas.php`.
-3. `wp option update vets_canvas_spa '{"src":"https://100.90.175.76/index.html","host":"herobase.io","sslverify_off":true}' --format=json` — `/index.html` is the dApp shell (7,395 bytes, contains `<div id="root">`, not proxied to WordPress).
+3. Store the option as a JSON **string** (the plugin does `json_decode((string) get_option(...))`, so storing an array breaks it): `wp option update vets_canvas_spa '{"src":"https://100.90.175.76/index.html","host":"herobase.io","sslverify_off":true}'` (no `--format=json`). Then confirm `wp option get vets_canvas_spa` prints the JSON text.
 4. Delete the bloated transient and `vets_canvas_spa_last`.
 5. Purge Cloudflare cache for the 16 marketing URLs only.
 6. Verify homepage bytes drop from ~2,300,042 to well under 100 KB and each footer script appears once.
 
 Rollback: restore the backed-up mu-plugin and options.
+
+Install layout: copy `mu-plugins/vets-canvas.php` to `wp-content/mu-plugins/vets-canvas.php` and `mu-plugins/vets-canvas/template.php` to `wp-content/mu-plugins/vets-canvas/template.php` (same layout as production; the template must not sit in the mu-plugins root, where WordPress would auto-load it).
 
 Offline test: `tests/test-spa-shell-loop.php` (fresh PHP process per simulated view). Original plugin grows by one pair per refresh; patched plugin stays at one pair, and the captured 1,312-copy shell is sanitized on read.
 

@@ -1,0 +1,5 @@
+/* HERO Dapp legal pages (/privacy, /terms) - external so CSP style-src-elem self allows it. */
+body{margin:0;background:#0a0a0a;color:#fafafa;font-family:Inter,system-ui,sans-serif;line-height:1.65}
+main{max-width:48rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{color:#ff8c00} h2{font-size:1.15rem;margin-top:1.8rem} a{color:#ff8c00}
+.draft{border:1px solid #ff8c00;border-radius:8px;padding:.6rem .9rem;font-size:.9rem}
