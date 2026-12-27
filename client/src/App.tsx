@@ -12,10 +12,10 @@ import { WalletProvider } from "./mission/wallet";
 
 // Critical path: Home loads eagerly (landing page)
 import Home from "./pages/Home";
-import NotFound from "@/pages/NotFound";
 import { HERO_INCIDENT_MAINTENANCE } from "./lib/incident-flags";
 
 // Lazy-loaded pages (code-split chunks loaded on demand)
+const NotFound = React.lazy(() => import("./pages/NotFound"));
 const LoginPage = React.lazy(() => import("./pages/LoginPage"));
 const Farm = React.lazy(() => import("./pages/Farm"));
 const Swap = React.lazy(() => import("./pages/Swap"));
@@ -155,8 +155,8 @@ function Router() {
       <Route path="/stake-base"><Redirect to="/stake/base" /></Route>
       <Route path="/stake-dai"><Redirect to="/stake/dai" /></Route>
       <Route path="/nfts"><Redirect to="/nft" /></Route>
-      <Route path="/farm"><Redirect to="/bootcamp" /></Route>
-      <Route path="/dapp-farm"><Redirect to="/bootcamp" /></Route>
+      <Route path="/farm"><Redirect to="/stake" /></Route>
+      <Route path="/dapp-farm"><Redirect to="/stake" /></Route>
       <Route path="/ai-assistant"><Redirect to="/ai" /></Route>
       <Route path="/able-bots"><Redirect to="/bots" /></Route>
       <Route path="/liberty-swap"><Redirect to="/swap" /></Route>
@@ -164,8 +164,8 @@ function Router() {
       <Route path="/buy-and-burn"><Redirect to="/burn" /></Route>
       <Route path="/pools"><Redirect to="/dex-analytics" /></Route>
       <Route path="/stake/hero"><Redirect to="/stake/dai" /></Route>
-      <Route path="/404" component={NotFound} />
-      <Route component={NotFound} />
+      <Route path="/404" component={withSuspense(NotFound)} />
+      <Route component={withSuspense(NotFound)} />
     </Switch>
   );
 }

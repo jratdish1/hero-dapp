@@ -65,7 +65,7 @@ export const NAV_GROUPS: readonly { label: string; items: readonly NavItem[] }[]
   {
     label: "Tools",
     items: [
-      { path: "/wallet", label: "Send and bridge", icon: Send },
+      { path: "/wallet", label: "Wallet tools", icon: Send },
       { path: "/dex-analytics", label: "DEX Analytics", icon: Droplets },
       { path: "/ai", label: "AI Assistant", icon: Sparkles },
       { path: "/directory", label: "Ecosystem", icon: Compass },

@@ -7,6 +7,7 @@ import { TOKEN_AUDIT_PDF_URL, TOKEN_KYC_PDF_URL } from "@/lib/external-links";
 import { MAIN_NAV, NAV_GROUPS, type NavItem } from "@/mission/nav";
 import { PAUSED_PATHS } from "@/mission/pausedPaths";
 import { usd } from "@/mission/format";
+import { Go } from "@/mission/Go";
 import { Move } from "@/mission/ui";
 import { useWallet } from "@/mission/wallet";
 import "@/mission/mission.css";
@@ -23,11 +24,11 @@ function NavLink({ item, onGo }: { item: NavItem; onGo?: () => void }) {
   const { t } = useLanguage();
   const Icon = item.icon;
   return (
-    <Link href={item.path} className="mc-link" aria-current={location === item.path ? "page" : undefined} onClick={onGo}>
+    <Go href={item.path} className="mc-link" aria-current={location === item.path ? "page" : undefined} onClick={onGo}>
       <Icon aria-hidden="true" />
       {t(item.label)}
       {HERO_INCIDENT_MAINTENANCE && PAUSED_PATHS.has(item.path) && <small>{t("Paused")}</small>}
-    </Link>
+    </Go>
   );
 }
 
@@ -99,10 +100,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <IntroOverlay />
       <div className="mc">
         <header className="mc-bar">
-          <Link href="/" className="mc-brand" aria-label="HERO home">
+          <Go href="/" className="mc-brand" aria-label="HERO home">
             <img src="/mission/mark.webp" width={38} height={38} alt="" />
             HERO
-          </Link>
+          </Go>
           <NetworkSwitcher />
           <Total />
           <span className="mc-lang">

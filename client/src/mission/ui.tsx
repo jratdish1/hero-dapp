@@ -1,8 +1,8 @@
 /** Small shared pieces for Mission Control pages. */
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, RefreshCw } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, RefreshCw } from "lucide-react";
 import type { Tone } from "./amm";
-import { pct } from "./format";
+import { groupDigits, pct } from "./format";
 
 export function Token({ symbol, name, sub }: { symbol: string; name?: ReactNode; sub?: ReactNode }) {
   return (
@@ -80,5 +80,62 @@ export function Fresh({ at, onRefresh, busy, what = "Updated" }: { at?: number; 
         </button>
       )}
     </span>
+  );
+}
+
+/** A number box. `value` is the plain figure for the contract, "1250.5". The person sees "1,250.5". */
+export function AmountField({ id, label, unit, value, onChange, note, under, disabled, onShare }: {
+  id: string;
+  label: string;
+  unit: string;
+  value: string;
+  onChange: (plain: string) => void;
+  /** Right of the label: usually the balance. */
+  note?: ReactNode;
+  under?: ReactNode;
+  disabled?: boolean;
+  /** Given, it adds the 25%, 50%, 75% and Max buttons. */
+  onShare?: (percent: 25 | 50 | 75 | 100) => void;
+}) {
+  return (
+    <div className="field">
+      <div>
+        <label htmlFor={id}>{label}</label>
+        {note && <span className="lab num">{note}</span>}
+      </div>
+      <div>
+        <input id={id} inputMode="decimal" autoComplete="off" placeholder="0" disabled={disabled} value={groupDigits(value)} onChange={(e) => onChange(groupDigits(e.target.value).replace(/,/g, ""))} />
+        <span className="unit">{unit}</span>
+      </div>
+      {under && <span className="lab num">{under}</span>}
+      {onShare && (
+        <div className="quick">
+          {([25, 50, 75, 100] as const).map((p) => (
+            <button key={p} type="button" disabled={disabled} onClick={() => onShare(p)}>{p === 100 ? "Max" : `${p}%`}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One choice from a few. Used for tabs and filters. */
+export function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="chips" role="group" aria-label={label}>
+      {options.map(([key, text]) => (
+        <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+/** A link that leaves the site. */
+export function Out({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <a href={href} className={className} target="_blank" rel="noopener noreferrer">
+      {children}
+      <ExternalLink className="ml-1 inline h-4 w-4 align-[-2px]" aria-hidden="true" />
+    </a>
   );
 }

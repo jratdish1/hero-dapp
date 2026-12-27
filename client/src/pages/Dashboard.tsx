@@ -1,6 +1,7 @@
 /** Dashboard: what you hold, what the market is doing, and what a trade would really cost. Real data only. */
 import { useMemo } from "react";
 import { Link } from "wouter";
+import { Go } from "@/mission/Go";
 import { useNetwork } from "@/contexts/NetworkContext";
 import { WalletButton } from "@/components/WalletButton";
 import TreasuryDisplay from "@/components/TreasuryDisplay";
@@ -83,7 +84,7 @@ function MyWallet() {
         <h2 className="!text-5xl">See everything you hold in one place</h2>
         <p>Connect a wallet to see your HERO, VETS and coins on PulseChain and Base, with one total in dollars. Connecting only lets this page read your address. It can’t move anything.</p>
         <WalletButton />
-        <Link href="/start">Never had a wallet? Start here</Link>
+        <Go href="/start">Never had a wallet? Start here</Go>
       </section>
     );
   }
@@ -112,7 +113,7 @@ function MyWallet() {
           <HoldingsTable rows={holdings} />
         </>
       ) : (
-        <p className="pt-3">This wallet holds none of the tokens this page tracks. <Link href="/start">Learn how to get started</Link></p>
+        <p className="pt-3">This wallet holds none of the tokens this page tracks. <Go href="/start">Learn how to get started</Go></p>
       )}
       {owed > 0 && (
         <p className="pt-4">

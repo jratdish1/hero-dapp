@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Trash2 } from "lucide-react";
-import { Link } from "wouter";
+import { Go } from "@/mission/Go";
 import { isAddress } from "viem";
 import { WalletButton } from "@/components/WalletButton";
 import { fetchChainBalances, type WalletBalances } from "@/hooks/useWalletBalances";
@@ -96,7 +96,7 @@ function Mine() {
         </div>
         {w.failed.length > 0 && <p className="warned">{w.failed.map(chainName).join(" and ")} didn’t answer in full, so something may be missing here.</p>}
         {!w.stakesRead && <p className="warned">The staking contracts didn’t answer, so staked HERO may be missing.</p>}
-        {w.holdings.length === 0 ? <p className="dim">None of the tokens this page tracks. <Link href="/start">Learn how to get started</Link></p> : (
+        {w.holdings.length === 0 ? <p className="dim">None of the tokens this page tracks. <Go href="/start">Learn how to get started</Go></p> : (
           <>
             <WalletRibbon rows={w.holdings} />
             <HoldingsTable rows={w.holdings} />

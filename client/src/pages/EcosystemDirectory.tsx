@@ -90,7 +90,7 @@ const PROJECTS: EcosystemProject[] = [
   { id: "revoke-cash", name: "Revoke.cash", description: "Token approval checker and revoker", url: "https://revoke.cash", category: "tools", chain: "both" },
   // Bridges
   { id: "pulsechain-bridge", name: "PulseChain Bridge", description: "Official Ethereum ↔ PulseChain bridge", url: "https://bridge.pulsechain.com", category: "bridges", chain: "pulsechain" },
-  { id: "base-bridge", name: "BASE Bridge", description: "Official Ethereum ↔ BASE bridge", url: "https://bridge.base.org", category: "bridges", chain: "base" },
+  { id: "base-bridge", name: "Superbridge", description: "Ethereum ↔ BASE bridge that Base’s own docs recommend", url: "https://superbridge.app/?fromChainId=1&toChainId=8453", category: "bridges", chain: "base" },
   { id: "portalbridge", name: "Portal Bridge", description: "Cross-chain bridge supporting PulseChain", url: "https://portalbridge.com", category: "bridges", chain: "both" },
   // Community
   { id: "hero-telegram", name: "HERO Telegram", description: "Official HERO community Telegram group", url: "https://t.me/HeroTokenPulseChain", category: "community", chain: "both", featured: true },
