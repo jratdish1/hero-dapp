@@ -10,7 +10,7 @@ const ROOT = process.cwd();
 const OUTPUT = path.join(ROOT, 'dist/public');
 const REPORT = path.join(ROOT, 'csp-browser-report.json');
 const ROUTES = [
-  { requestedPath: '/', expectedPath: '/', marker: 'Swap Aggregator', requiresDapp: false },
+  { requestedPath: '/', expectedPath: '/', marker: 'The challenge coin, on chain', requiresDapp: false },
   { requestedPath: '/wallet', expectedPath: '/wallet', marker: 'HERO Wallet', requiresDapp: true },
   { requestedPath: '/stake', expectedPath: '/stake', marker: 'HERO Stake', requiresDapp: true },
   { requestedPath: '/dao', expectedPath: '/dao', marker: 'HERO Advisory Governance', requiresDapp: true },

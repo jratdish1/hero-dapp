@@ -3,7 +3,7 @@
  * Single source of truth for DEX links, explorer links, and external resources.
  */
 
-import { getChainConfig, type SupportedChainId } from "./config";
+import { CHAINS, getChainConfig, type SupportedChainId } from "./config";
 
 // ─── Explorer Links ─────────────────────────────────────────────────────
 
@@ -24,6 +24,12 @@ export function getExplorerTokenUrl(chainId: SupportedChainId, tokenAddress: str
   if (!config) return "";
   return `${config.explorer}/token/${tokenAddress}`;
 }
+
+// ─── SpyWolf Reports ────────────────────────────────────────────────────
+
+/** Third-party files. The token address is part of each remote file name. */
+export const TOKEN_AUDIT_PDF_URL = `https://spywolf.co/audits/HERO_${CHAINS[369].heroCA}(PULSE).pdf`;
+export const TOKEN_KYC_PDF_URL = `https://spywolf.co/kyc-verification/KYC_Hero_${CHAINS[8453].heroCA}.pdf`;
 
 // ─── DEX / Swap Links ───────────────────────────────────────────────────
 

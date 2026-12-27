@@ -44,98 +44,72 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   MARPAT WOODLAND DIGITAL CAMO THEME
-   Colors extracted from USMC MARPAT Woodland pattern:
-   - Coyote Brown:  #8B6914  (dominant warm tan)
-   - Woodland Green: #4A6741 (sage/forest green)
-   - Dark Navy:     #1A2035  (near-black deep navy)
-   - Cream/White:   #D4C9A0  (light accent)
-   CDN: https://d2xsxph8kpxj0f.cloudfront.net/310519663472861536/XieYK2a8rpN3wLQcLrDc5d/marpat-camo_0cfdf10e.jpg
+   MISSION CONTROL THEME
+   Charcoal ground, gold for the brand and the main action, teal for what you
+   can touch. Green and red mean gain and loss, nothing else.
+   One dark palette: .dark stays on <html> so dark: utilities keep working.
 ═══════════════════════════════════════════════════════════ */
-:root {
-  /* MARPAT primary = Coyote Brown */
-  --primary: oklch(0.52 0.09 72);       /* #8B6914 coyote brown */
-  --primary-foreground: oklch(0.97 0.01 90);
-  --sidebar-primary: oklch(0.52 0.09 72);
-  --sidebar-primary-foreground: oklch(0.97 0.01 90);
-  --chart-1: oklch(0.52 0.09 72);       /* coyote brown */
-  --chart-2: oklch(0.42 0.07 145);      /* woodland green */
-  --chart-3: oklch(0.22 0.04 250);      /* dark navy */
-  --chart-4: oklch(0.75 0.08 80);       /* cream accent */
-  --chart-5: oklch(0.60 0.12 55);       /* warm amber */
-  --radius: 0.5rem;
-  --background: oklch(0.97 0.005 80);   /* warm off-white body */
-  --foreground: oklch(0.18 0.02 260);
-  --card: oklch(0.99 0.003 80);
-  --card-foreground: oklch(0.18 0.02 260);
-  --popover: oklch(0.99 0.003 80);
-  --popover-foreground: oklch(0.18 0.02 260);
-  --secondary: oklch(0.92 0.01 80);
-  --secondary-foreground: oklch(0.28 0.02 260);
-  --muted: oklch(0.92 0.01 80);
-  --muted-foreground: oklch(0.48 0.02 260);
-  --accent: oklch(0.42 0.07 145);       /* woodland green */
-  --accent-foreground: oklch(0.97 0.005 90);
-  --destructive: oklch(0.55 0.22 27);
-  --destructive-foreground: oklch(0.98 0.005 90);
-  --border: oklch(0.85 0.02 80);
-  --input: oklch(0.85 0.02 80);
-  --ring: oklch(0.52 0.09 72);
-  --sidebar: oklch(0.95 0.008 80);
-  --sidebar-foreground: oklch(0.18 0.02 260);
-  --sidebar-accent: oklch(0.90 0.01 80);
-  --sidebar-accent-foreground: oklch(0.18 0.02 260);
-  --sidebar-border: oklch(0.85 0.02 80);
-  --sidebar-ring: oklch(0.52 0.09 72);
-  /* MARPAT brand tokens */
-  --hero-orange: oklch(0.52 0.09 72);   /* coyote brown replaces orange */
-  --hero-green: oklch(0.42 0.07 145);   /* woodland green */
-  --hero-navy: oklch(0.22 0.04 250);    /* MARPAT dark navy */
-  --hero-cream: oklch(0.85 0.05 80);    /* MARPAT cream */
-  --hero-glow: oklch(0.52 0.09 72 / 0.2);
-  --marpat-bg: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663472861536/XieYK2a8rpN3wLQcLrDc5d/marpat-camo_0cfdf10e.jpg');
-}
-
+:root,
 .dark {
-  /* MARPAT dark mode — deep navy base with camo accents */
-  --primary: oklch(0.65 0.10 72);       /* lighter coyote brown */
-  --primary-foreground: oklch(0.12 0.02 260);
-  --sidebar-primary: oklch(0.65 0.10 72);
-  --sidebar-primary-foreground: oklch(0.12 0.02 260);
-  --background: oklch(0.15 0.025 250);  /* MARPAT dark navy */
-  --foreground: oklch(0.92 0.015 80);   /* warm cream text */
-  --card: oklch(0.19 0.025 250);
-  --card-foreground: oklch(0.92 0.015 80);
-  --popover: oklch(0.19 0.025 250);
-  --popover-foreground: oklch(0.92 0.015 80);
-  --secondary: oklch(0.24 0.025 250);
-  --secondary-foreground: oklch(0.85 0.015 80);
-  --muted: oklch(0.26 0.025 250);
-  --muted-foreground: oklch(0.62 0.02 260);
-  --accent: oklch(0.50 0.09 145);       /* woodland green */
-  --accent-foreground: oklch(0.12 0.02 145);
-  --destructive: oklch(0.55 0.22 27);
-  --destructive-foreground: oklch(0.95 0.01 90);
-  --border: oklch(0.30 0.025 250);
-  --input: oklch(0.24 0.025 250);
-  --ring: oklch(0.65 0.10 72);
-  --chart-1: oklch(0.65 0.10 72);
-  --chart-2: oklch(0.50 0.09 145);
-  --chart-3: oklch(0.55 0.08 250);
-  --chart-4: oklch(0.75 0.07 80);
-  --chart-5: oklch(0.70 0.10 55);
-  --sidebar: oklch(0.12 0.025 250);
-  --sidebar-foreground: oklch(0.90 0.015 80);
-  --sidebar-accent: oklch(0.22 0.025 250);
-  --sidebar-accent-foreground: oklch(0.92 0.015 80);
-  --sidebar-border: oklch(0.28 0.025 250);
-  --sidebar-ring: oklch(0.65 0.10 72);
-  --hero-orange: oklch(0.65 0.10 72);
-  --hero-green: oklch(0.50 0.09 145);
-  --hero-navy: oklch(0.15 0.025 250);
-  --hero-cream: oklch(0.85 0.05 80);
-  --hero-glow: oklch(0.65 0.10 72 / 0.2);
-  --marpat-bg: url('https://d2xsxph8kpxj0f.cloudfront.net/310519663472861536/XieYK2a8rpN3wLQcLrDc5d/marpat-camo_0cfdf10e.jpg');
+  color-scheme: dark;
+  --bg: #0a0a0c;
+  --panel: #111318;
+  --lift: #191c23;
+  --deep: #060608;
+  --ink: #0b0b0d;
+  --bone: #f4f1e8;
+  --dim: #a7abb4;
+  --line: rgba(226, 181, 60, 0.2);
+  --hair: rgba(244, 241, 232, 0.12);
+  --gold: #e2b53c;
+  --gold-hi: #f5c842;
+  --teal: #43c0b6;
+  --up: #3fce8c;
+  --down: #ff6464;
+  --warn: #ff9a3d;
+  --head: "Big Shoulders", "Arial Narrow", Impact, sans-serif;
+  --body: "Overpass", "Segoe UI", system-ui, sans-serif;
+
+  --radius: 0.375rem;
+  --background: var(--bg);
+  --foreground: var(--bone);
+  --card: var(--panel);
+  --card-foreground: var(--bone);
+  --popover: var(--lift);
+  --popover-foreground: var(--bone);
+  --primary: var(--gold);
+  --primary-foreground: var(--ink);
+  --secondary: var(--lift);
+  --secondary-foreground: var(--bone);
+  --muted: var(--lift);
+  --muted-foreground: var(--dim);
+  --accent: var(--teal);
+  --accent-foreground: var(--ink);
+  --destructive: #d23b3b;
+  --destructive-foreground: #fff;
+  --border: rgba(244, 241, 232, 0.14);
+  --input: rgba(244, 241, 232, 0.2);
+  --ring: var(--teal);
+  --chart-1: var(--gold);
+  --chart-2: var(--teal);
+  --chart-3: #c8ccd4;
+  --chart-4: #96571f;
+  --chart-5: var(--gold-hi);
+  --sidebar: var(--deep);
+  --sidebar-foreground: var(--bone);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: var(--ink);
+  --sidebar-accent: var(--lift);
+  --sidebar-accent-foreground: var(--bone);
+  --sidebar-border: var(--hair);
+  --sidebar-ring: var(--teal);
+
+  /* Names older pages still use */
+  --hero-orange: var(--gold);
+  --hero-green: var(--teal);
+  --hero-navy: var(--panel);
+  --hero-cream: #e9dfc2;
+  --hero-glow: rgba(226, 181, 60, 0.14);
 }
 
 @layer base {
@@ -144,37 +118,22 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--body);
   }
-  /* MARPAT camo body background between header and footer */
-  .marpat-body {
-    background-image: var(--marpat-bg);
-    background-size: 600px auto;
-    background-repeat: repeat;
-    background-attachment: fixed;
-    position: relative;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--head);
+    letter-spacing: 0;
+    text-wrap: balance;
   }
-  .marpat-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: rgba(26, 32, 53, 0.72);  /* MARPAT navy overlay for readability */
-    pointer-events: none;
-    z-index: 0;
-  }
-  .marpat-body > * {
-    position: relative;
-    z-index: 1;
-  }
-  /* MARPAT section backgrounds — semi-transparent over camo */
-  .marpat-section {
-    background: rgba(10, 12, 20, 0.95);
-    backdrop-filter: blur(2px);
+  /* The camo photo is retired. These names stay because older pages use them. */
+  .marpat-section,
+  .marpat-card {
+    background: var(--panel);
   }
   .marpat-card {
-    background: rgba(10, 12, 20, 0.95);
-    border: 1px solid rgba(139, 105, 20, 0.3);  /* coyote brown border */
-    backdrop-filter: blur(4px);
+    border: 1px solid var(--line);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -234,16 +193,13 @@
 
 /* HERO Dapp custom utilities */
 .hero-glow {
-  box-shadow: 0 0 20px var(--hero-glow), 0 0 60px oklch(0.75 0.18 55 / 0.05);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .hero-glow-green {
-  box-shadow: 0 0 20px oklch(0.65 0.2 145 / 0.15), 0 0 60px oklch(0.65 0.2 145 / 0.05);
+  box-shadow: 0 0 0 1px rgba(67, 192, 182, 0.4);
 }
 .gradient-text {
-  background: linear-gradient(135deg, var(--hero-orange), var(--hero-green));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--gold-hi);
 }
 .gradient-border {
   position: relative;
@@ -253,12 +209,11 @@
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, var(--hero-orange), var(--hero-green));
+  background: var(--line);
   z-index: -1;
-  opacity: 0.4;
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: oklch(0.12 0.01 260); }
+::-webkit-scrollbar-track { background: var(--deep); }
 ::-webkit-scrollbar-thumb { background: oklch(0.35 0.015 260); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: oklch(0.45 0.015 260); }
 
@@ -267,8 +222,8 @@
 
 /* OpenTang-inspired animations */
 @keyframes orangePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4); }
-  50% { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(226, 181, 60, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(226, 181, 60, 0); }
 }
 @keyframes fadeSlideUp {
   from { opacity: 0; transform: translateY(8px); }
@@ -295,7 +250,7 @@
   animation-play-state: paused;
 }
 
-/* MARPAT token colors */
+/* Token colors */
 .text-hero-orange { color: var(--hero-orange); }
 .text-hero-green { color: var(--hero-green); }
 .text-hero-navy { color: var(--hero-navy); }
@@ -303,23 +258,15 @@
 .bg-hero-orange { background-color: var(--hero-orange); }
 .bg-hero-green { background-color: var(--hero-green); }
 .bg-hero-navy { background-color: var(--hero-navy); }
-.bg-marpat {
-  background-image: var(--marpat-bg);
-  background-size: 600px auto;
-  background-repeat: repeat;
-}
-/* Camo texture strip — used between header and footer */
+.bg-marpat,
 .camo-strip {
-  background-image: var(--marpat-bg);
-  background-size: 600px auto;
-  background-repeat: repeat;
-  background-position: center;
-  position: relative;
+  background: var(--panel);
 }
-.camo-strip::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(26, 32, 53, 0.70);
-  pointer-events: none;
+
+/* White on gold or teal is too faint to read, so filled buttons use dark ink. */
+.bg-hero-orange.text-white,
+.bg-hero-green.text-white,
+.bg-\[var\(--hero-orange\)\].text-white,
+.bg-\[var\(--hero-green\)\].text-white {
+  color: var(--ink);
 }

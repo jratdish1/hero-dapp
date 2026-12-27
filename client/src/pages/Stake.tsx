@@ -600,7 +600,7 @@ export default function Stake() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Midgard.wtf — PulseChain */}
-      <div className="w-full bg-black py-2.5 border-b border-[var(--hero-orange)]/30 -mt-6 mb-4 -mx-4 px-4" style={{width: "calc(100% + 2rem)"}}>
+      <div className="bg-black py-2.5 border-b border-[var(--hero-orange)]/30 -mt-6 mb-4 -mx-4 px-4" style={{width: "calc(100% + 2rem)"}}>
         <div className="text-center">
           <a href="https://midgard.wtf/" target="_blank" rel="noopener noreferrer" className="text-[var(--hero-orange)] hover:text-white font-bold text-sm tracking-wider uppercase transition-colors inline-flex items-center gap-2">
             ⚡ MIDGARD.WTF — PulseChain DEX ⚡
@@ -977,7 +977,7 @@ export default function Stake() {
                       </Badge>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 mt-3">
+                  <div className="flex flex-wrap items-center gap-3 mt-3">
                     <a href="https://x.com/hero501c3" target="_blank" rel="noopener noreferrer">
                       <Button size="sm" variant="outline" className="border-[var(--hero-orange)]/30 text-[var(--hero-orange)] hover:bg-[var(--hero-orange)]/10">
                         <Shield className="w-3.5 h-3.5 mr-1.5" />

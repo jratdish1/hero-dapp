@@ -1003,7 +1003,7 @@ export default function Farm() {
                       </Badge>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 mt-3">
+                  <div className="flex flex-wrap items-center gap-3 mt-3">
                     <a href="https://x.com/hero501c3" target="_blank" rel="noopener noreferrer">
                       <Button size="sm" variant="outline" className="border-[var(--hero-orange)]/30 text-[var(--hero-orange)] hover:bg-[var(--hero-orange)]/10">
                         <Shield className="w-3.5 h-3.5 mr-1.5" />

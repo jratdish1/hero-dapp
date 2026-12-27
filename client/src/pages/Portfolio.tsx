@@ -1,528 +1,198 @@
-import { useState, useEffect } from "react";
-import { sanitizeString } from "@/lib/validation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Wallet, ExternalLink, TrendingUp, TrendingDown, Copy, Check,
-  Search, Star, Edit2, Save, RefreshCw, Coins, Droplets, Clock,
-  ArrowUpRight, ArrowDownRight, Flame, Globe
-} from "lucide-react";
-import { useNetwork } from "../contexts/NetworkContext";
-import PortfolioPnL from "../components/PortfolioPnL";
-import TransactionHistory from "../components/TransactionHistory";
-import { useAccount, useBalance, useChainId } from "wagmi";
-import { toast } from "sonner";
+/** Portfolio: your tokens, your rank, and a look inside any wallet by address. Read-only. */
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ExternalLink, Trash2 } from "lucide-react";
+import { Link } from "wouter";
+import { isAddress } from "viem";
+import { WalletButton } from "@/components/WalletButton";
+import { fetchChainBalances, type WalletBalances } from "@/hooks/useWalletBalances";
+import { qty, shortAddress, usd } from "@/mission/format";
+import { chainName, HoldingsTable, WalletRibbon } from "@/mission/Holdings";
+import { usePriceBook } from "@/mission/market";
+import { rankFor } from "@/mission/ranks";
+import { Fresh, Meter, Move } from "@/mission/ui";
+import { incompleteChains, toHoldings, toWorth, useWallet, type Holding } from "@/mission/wallet";
 
-interface TokenHolding {
-  symbol: string;
-  name: string;
-  balance: string;
-  valueUsd: string;
-  change24h: number;
-  logoURI: string;
+const SAVED_KEY = "hero-portfolio-wallets";
+
+function loadSaved(): Record<string, string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "{}");
+    if (!v || typeof v !== "object") return {};
+    return Object.fromEntries(Object.entries(v).filter(([a, n]) => isAddress(a) && typeof n === "string")) as Record<string, string>;
+  } catch {
+    return {};
+  }
 }
 
-interface LPPosition {
-  pair: string;
-  dex: string;
-  lpTokens: string;
-  valueUsd: string;
-  token0Amount: string;
-  token1Amount: string;
+function useAddress(address: string | null) {
+  const { book } = usePriceBook();
+  const q = useQuery({
+    queryKey: ["mission-address", address?.toLowerCase()],
+    enabled: !!address,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const [pulse, base] = await Promise.all([fetchChainBalances(369, address as `0x${string}`), fetchChainBalances(8453, address as `0x${string}`)]);
+      const chains: WalletBalances["chains"] = {
+        369: { chainId: 369, status: pulse.status, error: pulse.error, tokens: pulse.tokens, nativeBalance: pulse.native },
+        8453: { chainId: 8453, status: base.status, error: base.error, tokens: base.tokens, nativeBalance: base.native },
+      };
+      return chains;
+    },
+  });
+  const rows = q.data ? toHoldings(q.data, book) : [];
+  return { ...q, rows, worth: toWorth(rows), failed: q.data ? incompleteChains(q.data) : [] };
 }
 
-interface HexStake {
-  stakeId: string;
-  stakedHex: string;
-  shares: string;
-  startDay: number;
-  endDay: number;
-  progress: number;
-  valueUsd: string;
+function Explorers({ address }: { address: string }) {
+  return (
+    <p className="flex flex-wrap gap-2 pt-4">
+      <a className="act ghost" href={`https://scan.pulsechain.com/address/${address}`} target="_blank" rel="noopener noreferrer">
+        History on PulseScan <ExternalLink className="h-4 w-4" aria-hidden="true" />
+      </a>
+      <a className="act ghost" href={`https://basescan.org/address/${address}`} target="_blank" rel="noopener noreferrer">
+        History on BaseScan <ExternalLink className="h-4 w-4" aria-hidden="true" />
+      </a>
+    </p>
+  );
 }
 
-interface Transaction {
-  hash: string;
-  type: string;
-  from: string;
-  to: string;
-  value: string;
-  timestamp: string;
-  status: 'success' | 'failed';
+function RankCard({ rows }: { rows: Holding[] }) {
+  // Cards rank looks at HERO in the wallet, so staked HERO isn't counted here.
+  const hero = rows.filter((r) => r.symbol === "HERO" && !r.staked).reduce((s, r) => s + r.amount, 0);
+  const { rank, next } = rankFor(hero);
+  const from = rank?.need ?? 0;
+  return (
+    <section className="pane key">
+      <span className="dim">Your rank</span>
+      <p className="rank">{rank?.name ?? "Recruit"}</p>
+      <p>{qty(hero)} HERO in your wallets{next ? `. ${qty(next.need - hero)} more makes you a ${next.name}.` : ". That’s the top. Carry on."}</p>
+      {next && (
+        <Meter className="mt-3" tone="gold" percent={Math.max(2, ((hero - from) / (next.need - from)) * 100)} label={`Progress to ${next.name}`} />
+      )}
+      <p className="hint pt-3">Ranks belong to the HERO Cards collection. Minting is paused while its contracts are replaced.</p>
+    </section>
+  );
 }
 
-const SAVED_WALLETS_KEY = 'hero-portfolio-wallets';
+function Mine() {
+  const w = useWallet();
+  if (!w.connected || !w.address) {
+    return (
+      <section className="pane key empty">
+        <h2 className="!text-5xl">Your portfolio starts here</h2>
+        <p>Connect a wallet and this fills in on its own. Connecting only lets this page read your address. It can’t move anything. No wallet handy? Look one up by address below.</p>
+        <WalletButton />
+      </section>
+    );
+  }
+  if (w.loading) return <section className="pane"><p className="dim">Reading your wallet on PulseChain and Base…</p></section>;
+  return (
+    <div className="two">
+      <section className="pane">
+        <div className="split-h !pb-0">
+          <h2>Tokens</h2>
+          <Fresh at={w.readAt} onRefresh={w.refresh} what="Read" />
+        </div>
+        {w.failed.length > 0 && <p className="warned">{w.failed.map(chainName).join(" and ")} didn’t answer in full, so something may be missing here.</p>}
+        {!w.stakesRead && <p className="warned">The staking contracts didn’t answer, so staked HERO may be missing.</p>}
+        {w.holdings.length === 0 ? <p className="dim">None of the tokens this page tracks. <Link href="/start">Learn how to get started</Link></p> : (
+          <>
+            <WalletRibbon rows={w.holdings} />
+            <HoldingsTable rows={w.holdings} />
+          </>
+        )}
+        <Explorers address={w.address} />
+      </section>
+      <RankCard rows={w.holdings} />
+    </div>
+  );
+}
 
-function shortenAddress(addr: string) {
-  return addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : '';
+function LookUp() {
+  const [text, setText] = useState("");
+  const [active, setActive] = useState<string | null>(null);
+  const [wrong, setWrong] = useState(false);
+  const [saved, setSaved] = useState(loadSaved);
+  const [nick, setNick] = useState("");
+  const found = useAddress(active);
+
+  const open = (address: string) => {
+    const a = address.trim();
+    const ok = isAddress(a);
+    setWrong(!ok);
+    if (!ok) return;
+    setText(a);
+    setActive(a);
+    setNick(saved[a] ?? "");
+  };
+  const store = (next: Record<string, string>) => {
+    setSaved(next);
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    } catch {
+      /* private browsing: the list lasts until the tab closes */
+    }
+  };
+
+  return (
+    <section className="pane">
+      <h2>Look inside any wallet</h2>
+      <p className="dim pb-4">Paste an address to see its HERO, VETS and coins. Nothing gets connected.</p>
+      <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); open(text); }}>
+        <input className="text-in !w-auto min-w-0 flex-1 basis-72" value={text} onChange={(e) => { setText(e.target.value); setWrong(false); }} placeholder="0x…" aria-label="Wallet address" autoComplete="off" spellCheck={false} aria-invalid={wrong} aria-describedby={wrong ? "addr-wrong" : undefined} />
+        <button type="submit" className="act">Look it up</button>
+      </form>
+      {wrong && <p id="addr-wrong" role="alert" className="warned pt-2">That isn’t a full wallet address. It should start with 0x and have 40 characters after it.</p>}
+      {Object.keys(saved).length > 0 && (
+        <ul className="rows pt-4">
+          {Object.entries(saved).map(([a, name]) => (
+            <li key={a}>
+              <button type="button" className="min-h-11 text-left" onClick={() => open(a)}>
+                <span className="text-[var(--teal)] underline underline-offset-4">{name || "Saved wallet"}</span>
+                <small>{shortAddress(a)}</small>
+              </button>
+              <button type="button" className="grid h-11 w-11 place-items-center text-[var(--dim)] hover:text-[var(--bone)]" aria-label={`Forget ${name || shortAddress(a)}`} onClick={() => store(Object.fromEntries(Object.entries(saved).filter(([k]) => k !== a)))}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {active && (
+        <div className="mt-5 border-t border-[var(--hair)] pt-5" aria-live="polite">
+          <p className="dim">{saved[active] ? `${saved[active]}, ` : ""}<code>{active}</code></p>
+          {found.isLoading ? <p className="pt-3">Reading both networks…</p> : found.isError ? <p className="warned pt-3">Neither network answered. Try again in a minute.</p> : (
+            <>
+              <p className="say2 num pt-2">{found.worth.known ? usd(found.worth.total) : "No prices right now"} {found.rows.length > 0 && found.worth.known && <span className="aside"><Move value={found.worth.changePct} /> <span className="dim">today</span></span>}</p>
+              {found.failed.length > 0 && <p className="warned">{found.failed.map(chainName).join(" and ")} didn’t answer in full, so something may be missing here.</p>}
+              {found.rows.length > 0 ? <><WalletRibbon rows={found.rows} /><HoldingsTable rows={found.rows} /></> : found.failed.length === 0 && <p className="dim">None of the tokens this page tracks.</p>}
+              <p className="hint pt-3">Staked tokens and pool positions aren’t included here.</p>
+              <form className="flex flex-wrap gap-2 pt-4" onSubmit={(e) => { e.preventDefault(); store({ ...saved, [active]: nick.trim().slice(0, 40) }); }}>
+                <input className="text-in !w-auto min-w-0 flex-1 basis-52" value={nick} maxLength={40} onChange={(e) => setNick(e.target.value)} placeholder="Give it a name" aria-label="Name for this wallet" />
+                <button type="submit" className="act ghost">{active in saved ? "Rename" : "Save this wallet"}</button>
+              </form>
+              <Explorers address={active} />
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }
 
 export default function Portfolio() {
-  const { chainId, isPulseChain, isBase } = useNetwork();
-  const { address: connectedAddress, isConnected } = useAccount();
-  const wagmiChainId = useChainId();
-  const { data: nativeBalance } = useBalance({ address: connectedAddress });
-  
-  const [searchAddress, setSearchAddress] = useState('');
-  const [activeAddress, setActiveAddress] = useState('');
-  const [nickname, setNickname] = useState('');
-  const [editingNickname, setEditingNickname] = useState(false);
-  const [savedWallets, setSavedWallets] = useState<Record<string, string>>({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState('holdings');
-  
-  // Token holdings state
-  const [holdings, setHoldings] = useState<TokenHolding[]>([]);
-  const [lpPositions, setLpPositions] = useState<LPPosition[]>([]);
-  const [hexStakes, setHexStakes] = useState<HexStake[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [totalValue, setTotalValue] = useState('0.00');
-  
-  // Load saved wallets
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SAVED_WALLETS_KEY);
-      if (saved) setSavedWallets(JSON.parse(saved));
-    } catch {}
-  }, []);
-  
-  // Auto-load connected wallet
-  useEffect(() => {
-    if (isConnected && connectedAddress && !activeAddress) {
-      loadPortfolio(connectedAddress);
-    }
-  }, [isConnected, connectedAddress, wagmiChainId]);
-  
-  const saveNickname = () => {
-    if (!activeAddress) return;
-    const updated = { ...savedWallets, [activeAddress]: nickname };
-    setSavedWallets(updated);
-    localStorage.setItem(SAVED_WALLETS_KEY, JSON.stringify(updated));
-    setEditingNickname(false);
-    toast.success('Nickname saved!');
-  };
-  
-  const copyAddress = () => {
-    navigator.clipboard.writeText(activeAddress);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-  
-  const loadPortfolio = async (addr: string) => {
-    if (!addr || addr.length !== 42) {
-      toast.error('Please enter a valid Ethereum address');
-      return;
-    }
-    setActiveAddress(addr);
-    setNickname(savedWallets[addr] || '');
-    setIsLoading(true);
-    
-    try {
-      // Fetch token balances from DexScreener/chain explorer
-      const chain = isBase ? 'base' : 'pulsechain';
-      const explorerApi = isBase 
-        ? `https://api.basescan.org/api?module=account&action=tokentx&address=${addr}&sort=desc&page=1&offset=50`
-        : `https://api.scan.pulsechain.com/api/v2/addresses/${addr}/tokens`;
-      
-      // Try to fetch real data
-      try {
-        const resp = await fetch(explorerApi);
-        if (resp.ok) {
-          const data = await resp.json();
-          // Process real token data if available
-          if (data.items || data.result) {
-            const tokens = (data.items || []).slice(0, 20).map((t: any) => ({
-              symbol: t.token?.symbol || t.tokenSymbol || '???',
-              name: t.token?.name || t.tokenName || 'Unknown',
-              balance: t.value ? (parseFloat(t.value) / Math.pow(10, parseInt(t.token?.decimals || t.tokenDecimal || '18'))).toFixed(4) : '0',
-              valueUsd: '—',
-              change24h: 0,
-              logoURI: `https://ui-avatars.com/api/?name=${t.token?.symbol || t.tokenSymbol || '?'}&background=random&size=32`,
-            }));
-            if (tokens.length > 0) setHoldings(tokens);
-          }
-        }
-      } catch {
-      }
-      
-      // If no real data available, show empty state (no fake demo data)
-      if (holdings.length === 0) {
-        setHoldings([]);
-      }
-      
-      // LP positions — fetched from on-chain data when available
-      setLpPositions([]);
-      
-      // HEX stakes — fetched from on-chain data when available
-      setHexStakes([]);
-      
-      setTotalValue('$0.00');
-      
-    } catch (err) {
-      toast.error('Failed to load portfolio data');
-      setHoldings([]);
-      setTotalValue('$0.00');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
-  const explorerUrl = isBase 
-    ? `https://basescan.org/address/${activeAddress}`
-    : `https://scan.pulsechain.com/address/${activeAddress}`;
-  
+  const { connected, loading, worth } = useWallet();
   return (
-    <div className="space-y-6 pb-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Wallet className="w-6 h-6 text-orange-400" />
-          <div>
-            <h1 className="text-foreground font-bold text-2xl">Portfolio Tracker</h1>
-            <p className="text-muted-foreground text-sm">View token holdings, LP positions, HEX stakes & transactions</p>
-          </div>
+    <div className="mcp">
+      <header>
+        <div>
+          <h1>Portfolio</h1>
+          <p>{connected && !loading && worth.known ? `${usd(worth.total)} across PulseChain and Base` : "HERO, VETS and coins on PulseChain and Base."}</p>
         </div>
-        <Badge variant="outline" className={isBase ? "border-blue-500/40 text-blue-400" : "border-orange-500/40 text-orange-400"}>
-          {isBase ? 'BASE' : 'PulseChain'}
-        </Badge>
-      </div>
-      
-      {/* Address Input */}
-      <Card className="bg-card/60 border-border">
-        <CardContent className="p-4">
-          <div className="flex gap-3">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Enter wallet address (0x...)"
-                value={searchAddress}
-                onChange={(e) => setSearchAddress(e.target.value)}
-                className="pl-10 bg-secondary/50 border-border"
-                onKeyDown={(e) => e.key === 'Enter' && loadPortfolio(searchAddress)}
-              />
-            </div>
-            <Button 
-              onClick={() => loadPortfolio(searchAddress)}
-              className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0"
-              disabled={isLoading}
-            >
-              {isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Load Portfolio'}
-            </Button>
-          </div>
-          
-          {/* Saved wallets */}
-          {Object.keys(savedWallets).length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className="text-muted-foreground text-xs self-center">Saved:</span>
-              {Object.entries(savedWallets).map(([addr, name]) => (
-                <button
-                  key={addr}
-                  onClick={() => { setSearchAddress(addr); loadPortfolio(addr); }}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/50 border border-border hover:border-orange-500/30 text-xs transition-colors"
-                >
-                  <Star className="w-3 h-3 text-yellow-400" />
-                  <span className="text-foreground font-medium">{name || shortenAddress(addr)}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          
-          {isConnected && connectedAddress && !activeAddress && (
-            <button
-              onClick={() => { setSearchAddress(connectedAddress); loadPortfolio(connectedAddress); }}
-              className="mt-3 flex items-center gap-2 text-sm text-orange-400 hover:text-orange-300"
-            >
-              <Wallet className="w-4 h-4" /> Load connected wallet ({shortenAddress(connectedAddress)})
-            </button>
-          )}
-        </CardContent>
-      </Card>
-      
-      {/* Active Portfolio */}
-      {activeAddress && (
-        <>
-          {/* Address Header */}
-          <Card className="bg-card/60 border-border">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-green-500 flex items-center justify-center">
-                    <Wallet className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    {editingNickname ? (
-                      <div className="flex items-center gap-2">
-                        <Input
-                          value={nickname}
-                          onChange={(e) => setNickname(e.target.value)}
-                          placeholder="Enter nickname"
-                          className="h-7 w-40 text-sm bg-secondary/50"
-                          onKeyDown={(e) => e.key === 'Enter' && saveNickname()}
-                        />
-                        <button onClick={saveNickname}><Save className="w-4 h-4 text-green-400" /></button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <p className="text-foreground font-semibold">{nickname || shortenAddress(activeAddress)}</p>
-                        <button onClick={() => setEditingNickname(true)}><Edit2 className="w-3 h-3 text-muted-foreground hover:text-foreground" /></button>
-                      </div>
-                    )}
-                    <div className="flex items-center gap-2">
-                      <code className="text-muted-foreground text-xs">{shortenAddress(activeAddress)}</code>
-                      <button onClick={copyAddress}>
-                        {copied ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3 text-muted-foreground hover:text-foreground" />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <p className="text-muted-foreground text-xs">Total Value</p>
-                    <p className="text-foreground font-bold text-xl">{totalValue}</p>
-                  </div>
-                  <a href={explorerUrl} target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="sm" className="gap-1">
-                      Explorer <ExternalLink className="w-3 h-3" />
-                    </Button>
-                  </a>
-                  <Button variant="outline" size="sm" onClick={() => loadPortfolio(activeAddress)} disabled={isLoading}>
-                    <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          {/* Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-card border border-border w-full justify-start flex-wrap h-auto gap-1 p-1">
-              <TabsTrigger value="holdings" className="data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400">
-                <Coins className="w-4 h-4 mr-1" /> Holdings
-              </TabsTrigger>
-              <TabsTrigger value="lp" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">
-                <Droplets className="w-4 h-4 mr-1" /> LP Positions
-              </TabsTrigger>
-              {!isBase && (
-                <TabsTrigger value="hex" className="data-[state=active]:bg-orange-500/20 data-[state=active]:text-orange-400">
-                  <Flame className="w-4 h-4 mr-1" /> HEX Stakes
-                </TabsTrigger>
-              )}
-              <TabsTrigger value="midgard" className="data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400">
-                <Globe className="w-4 h-4 mr-1" /> Midgard
-              </TabsTrigger>
-              <TabsTrigger value="history" className="data-[state=active]:bg-green-500/20 data-[state=active]:text-green-400">
-                <Clock className="w-4 h-4 mr-1" /> Transactions
-              </TabsTrigger>
-              <TabsTrigger value="pnl" className="gap-1.5 text-xs"><TrendingUp className="w-3.5 h-3.5" />P&L</TabsTrigger>
-            </TabsList>
-            
-            {/* Holdings */}
-            <TabsContent value="holdings" className="mt-4">
-              <Card className="bg-card/40 border-border">
-                <CardContent className="p-0">
-                  <div className="divide-y divide-border">
-                    {holdings.map((token) => (
-                      <div key={sanitizeString(token.symbol)} className="flex items-center gap-3 p-4 hover:bg-secondary/20 transition-colors">
-                        <img src={token.logoURI} alt={sanitizeString(token.symbol)} className="w-8 h-8 rounded-full" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-foreground font-semibold text-sm">{sanitizeString(token.symbol)}</p>
-                          <p className="text-muted-foreground text-xs">{sanitizeString(token.name)}</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-foreground text-sm font-medium">{token.balance}</p>
-                          <p className="text-muted-foreground text-xs">{token.valueUsd}</p>
-                        </div>
-                        <div className={`flex items-center gap-1 text-xs ${token.change24h >= 0 ? 'text-white/90' : 'text-white/70'}`}>
-                          {token.change24h >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                          {Math.abs(token.change24h).toFixed(2)}%
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-            
-            {/* LP Positions */}
-            <TabsContent value="lp" className="mt-4">
-              <Card className="bg-card/40 border-border">
-                <CardContent className="p-0">
-                  <div className="divide-y divide-border">
-                    {lpPositions.map((lp) => (
-                      <div key={lp.pair} className="p-4 hover:bg-secondary/20 transition-colors">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <Droplets className="w-4 h-4 text-blue-400" />
-                            <p className="text-foreground font-semibold text-sm">{lp.pair}</p>
-                            <Badge variant="outline" className="text-[9px] border-blue-500/30 text-blue-400">{lp.dex}</Badge>
-                          </div>
-                          <p className="text-foreground font-medium text-sm">{lp.valueUsd}</p>
-                        </div>
-                        <div className="flex gap-4 text-xs text-muted-foreground">
-                          <span>LP Tokens: {lp.lpTokens}</span>
-                          <span>{lp.token0Amount}</span>
-                          <span>{lp.token1Amount}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-            
-            {/* HEX Stakes */}
-            {!isBase && (
-              <TabsContent value="hex" className="mt-4">
-                <Card className="bg-card/40 border-border">
-                  <CardHeader>
-                    <CardTitle className="text-foreground flex items-center gap-2 text-lg">
-                      <Flame className="w-5 h-5 text-orange-400" /> HEX Stakes
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {hexStakes.length === 0 ? (
-                      <p className="text-muted-foreground text-sm text-center py-8">No HEX stakes found for this address</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {hexStakes.map((stake) => (
-                          <div key={stake.stakeId} className="p-4 rounded-lg bg-secondary/30 border border-border">
-                            <div className="flex items-center justify-between mb-2">
-                              <p className="text-foreground font-semibold text-sm">Stake #{stake.stakeId}</p>
-                              <p className="text-foreground font-medium">{stake.valueUsd}</p>
-                            </div>
-                            <div className="flex gap-4 text-xs text-muted-foreground mb-2">
-                              <span>Staked: {stake.stakedHex} HEX</span>
-                              <span>Shares: {stake.shares}</span>
-                            </div>
-                            <div className="w-full bg-secondary rounded-full h-2">
-                              <div className="bg-gradient-to-r from-orange-500 to-green-500 h-2 rounded-full" style={{ width: `${stake.progress}%` }} />
-                            </div>
-                            <p className="text-muted-foreground text-[10px] mt-1">{stake.progress}% complete</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="mt-4 p-3 rounded-lg bg-orange-500/5 border border-orange-500/20">
-                      <p className="text-muted-foreground text-xs">Connect your wallet and load your address to view your active HEX stakes, T-shares, and estimated payout values.</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            )}
-            
-            {/* Midgard.wtf DeFi Dashboard */}
-            <TabsContent value="midgard" className="mt-4">
-              <Card className="bg-card/40 border-border overflow-hidden">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-foreground flex items-center gap-2 text-base">
-                    <Globe className="w-5 h-5 text-purple-400" />
-                    Midgard DeFi Dashboard
-                    <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/40 text-xs ml-2">PulseChain</Badge>
-                  </CardTitle>
-                  <p className="text-muted-foreground text-sm">Full DeFi portfolio tracking, analytics, and yield monitoring powered by Midgard</p>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div style={{ height: '600px' }} className="w-full">
-                    <iframe
-                      src="https://midgard.wtf"
-                      className="w-full h-full border-0"
-                      title="Midgard DeFi Dashboard"
-                      allow="clipboard-write; clipboard-read"
-                    />
-                  </div>
-                  <div className="p-3 border-t border-border flex items-center justify-between">
-                    <p className="text-muted-foreground text-xs">Powered by Midgard.wtf — PulseChain DeFi Analytics</p>
-                    <a href="https://midgard.wtf" target="_blank" rel="noopener noreferrer">
-                      <Button variant="outline" size="sm" className="gap-1 text-xs h-7">
-                        Open Full Site <ExternalLink className="w-3 h-3" />
-                      </Button>
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Transactions */}
-            <TabsContent value="history" className="mt-4">
-              <Card className="bg-card/40 border-border">
-                <CardContent className="p-4">
-                  <TransactionHistory />
-                </CardContent>
-              </Card>
-            </TabsContent>
-          
-            <TabsContent value="pnl" className="mt-4">
-              <Card className="bg-card/40 border-border">
-                <CardContent className="p-4">
-                  <PortfolioPnL />
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </>
-      )}
-      
-      {/* Empty state when no address loaded */}
-      {!activeAddress && !isConnected && (
-        <Card className="bg-card/40 border-border">
-          <CardContent className="p-12 text-center">
-            <Wallet className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-foreground font-semibold text-lg mb-2">Track Any Wallet</h3>
-            <p className="text-muted-foreground text-sm max-w-md mx-auto mb-6">
-              Enter any wallet address above to view token holdings, LP positions, HEX stakes, and transaction history. 
-              Or connect your wallet to auto-load your portfolio.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Badge variant="outline" className="border-orange-500/30 text-orange-400">Token Holdings</Badge>
-              <Badge variant="outline" className="border-blue-500/30 text-blue-400">LP Positions</Badge>
-              <Badge variant="outline" className="border-orange-500/30 text-orange-400">HEX Stakes</Badge>
-              <Badge variant="outline" className="border-green-500/30 text-green-400">Transactions</Badge>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Midgard DeFi Dashboard - Always Visible */}
-      <Card className="bg-card/40 border-border overflow-hidden">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-foreground flex items-center gap-2 text-lg">
-            <Globe className="w-6 h-6 text-purple-400" />
-            Midgard DeFi Dashboard
-            <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/40 text-xs ml-2">PulseChain</Badge>
-          </CardTitle>
-          <p className="text-muted-foreground text-sm">Full DeFi portfolio tracking, analytics, and yield monitoring powered by Midgard</p>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-4 text-center">
-              <div className="text-purple-400 text-2xl mb-1">📊</div>
-              <p className="text-foreground font-semibold text-sm">Portfolio Analytics</p>
-              <p className="text-muted-foreground text-xs">Track all PulseChain tokens, LP positions, and yield</p>
-            </div>
-            <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-4 text-center">
-              <div className="text-purple-400 text-2xl mb-1">💰</div>
-              <p className="text-foreground font-semibold text-sm">DeFi Yield Monitor</p>
-              <p className="text-muted-foreground text-xs">Real-time yield tracking across PulseChain protocols</p>
-            </div>
-            <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-4 text-center">
-              <div className="text-purple-400 text-2xl mb-1">🔍</div>
-              <p className="text-foreground font-semibold text-sm">Token Explorer</p>
-              <p className="text-muted-foreground text-xs">Deep analytics for any PulseChain token or pair</p>
-            </div>
-          </div>
-          <a href="https://midgard.wtf" target="_blank" rel="noopener noreferrer" className="block">
-            <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 text-base gap-2">
-              <Globe className="w-5 h-5" /> Open Midgard DeFi Dashboard <ExternalLink className="w-4 h-4" />
-            </Button>
-          </a>
-          <p className="text-muted-foreground text-xs text-center mt-3">Powered by Midgard.wtf — PulseChain DeFi Analytics</p>
-        </CardContent>
-      </Card>
-
+      </header>
+      <Mine />
+      <LookUp />
     </div>
   );
 }

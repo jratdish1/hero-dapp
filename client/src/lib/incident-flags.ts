@@ -9,8 +9,8 @@
  * penalty-free exit (claimReward then emergencyWithdraw) at any time, and a
  * plain withdraw only once isLocked is false (before that the live contracts
  * pay 10% to treasury(); see lib/stakingExit.ts). Allowance revokes are
- * directed to revoke.cash: the in-app approvals list is not wallet-backed, so
- * it must not claim to revoke anything.
+ * directed to revoke.cash: the in-app approvals page reads allowances but never
+ * writes, so it must not claim to revoke anything.
  *
  * Default is ON (maintenance). Set VITE_HERO_INCIDENT_MAINTENANCE="false"
  * at build time only after the owner confirms rotation on-chain.
@@ -23,6 +23,10 @@ export const HERO_INCIDENT_MESSAGE =
   "Existing stakers can still leave with \"Withdraw without penalty\" (claims DAI, then returns all staked HERO); a plain unstake opens after the 7-day lock. Revoke token approvals directly at revoke.cash. " +
   "Your funds are not affected by viewing this site. Do not send funds to any HERO contract or wallet address until this notice is removed.";
 
+/** Always on screen. The full message above sits one tap below it. */
+export const HERO_INCIDENT_HEADLINE =
+  "Trading is paused while contract keys are rotated. Don’t send funds to any HERO contract or wallet address.";
+
 export const HERO_INCIDENT_WRITE_BLOCKED_ERROR =
   "Wallet transactions and signatures are paused for maintenance";
 
@@ -34,7 +38,7 @@ export function assertWalletWritesAllowed(): void {
 }
 
 export const HERO_INCIDENT_REVOKE_NOTE =
-  "In-app revoking is paused during maintenance, and the list below is not read from your wallet. Check and revoke your real token approvals directly at revoke.cash.";
+  "This page reads what your wallet has approved. It can’t revoke anything itself, so to close an approval, use revoke.cash.";
 
 export const HERO_INCIDENT_REVOKE_URL = "https://revoke.cash";
 

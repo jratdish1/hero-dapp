@@ -7,8 +7,8 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { NetworkProvider } from "./contexts/NetworkContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
-import FloatingSocial from "./components/FloatingSocial";
 import SecurityNotice from "./components/SecurityNotice";
+import { WalletProvider } from "./mission/wallet";
 
 // Critical path: Home loads eagerly (landing page)
 import Home from "./pages/Home";
@@ -75,10 +75,10 @@ function paused(
 // Loading fallback for lazy-loaded routes
 function PageLoader() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-black">
+    <div className="flex items-center justify-center min-h-screen">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-10 h-10 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-amber-500/70 text-sm font-mono">Loading...</span>
+        <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <span className="text-muted-foreground text-sm">Loading…</span>
       </div>
     </div>
   );
@@ -191,9 +191,10 @@ function ExternalRedirect({ url }: { url: string }) {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark" switchable>
+      <ThemeProvider defaultTheme="dark">
         <LanguageProvider>
           <NetworkProvider>
+            <WalletProvider>
             <TooltipProvider>
               <Toaster />
               {/* SECURITY (row 216): site-wide DO-NOT-FUND notice on every route */}
@@ -201,9 +202,9 @@ function App() {
               <Suspense fallback={null}>
                 <ExplainerVideoModal />
               </Suspense>
-              <FloatingSocial />
               <Router />
             </TooltipProvider>
+            </WalletProvider>
           </NetworkProvider>
         </LanguageProvider>
       </ThemeProvider>

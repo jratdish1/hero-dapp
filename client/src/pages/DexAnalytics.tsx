@@ -159,7 +159,7 @@ export default function DexAnalytics() {
             <Badge variant="outline" className="text-[10px] ml-auto">{heroPairs.length} pools</Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="overflow-x-auto pt-0 [&>*]:min-w-[540px]">
           {/* Table Header */}
           <div className="grid grid-cols-[24px_1fr_100px_100px_80px_60px] gap-3 px-3 py-2 text-[10px] text-muted-foreground uppercase tracking-wider border-b border-border mb-1">
             <span>#</span>
@@ -192,7 +192,7 @@ export default function DexAnalytics() {
             <Badge variant="outline" className="text-[10px] ml-auto">{vetsPairs.length} pools</Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="overflow-x-auto pt-0 [&>*]:min-w-[540px]">
           <div className="grid grid-cols-[24px_1fr_100px_100px_80px_60px] gap-3 px-3 py-2 text-[10px] text-muted-foreground uppercase tracking-wider border-b border-border mb-1">
             <span>#</span>
             <span>Pair</span>
