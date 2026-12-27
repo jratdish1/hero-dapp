@@ -224,6 +224,24 @@ describe("nginx incident snippets", () => {
     }
   });
 
+  it("prerendered pages get the page security headers, and nothing else in the server block does", () => {
+    const conf = nginxFile("herobase-spa-allowlist.conf");
+    const home = nginxFile("herobase-cache-headers.conf").split("location = / {")[1].split("\n}")[0];
+    const pages = locations(conf).filter((l) => /try_files|text\/html/.test(l.body));
+    assert.equal(pages.length, 3);
+    for (const name of ["X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Strict-Transport-Security", "Permissions-Policy", "Content-Security-Policy"]) {
+      const line = home.match(new RegExp(`add_header ${name} "[^"]+" always;`))?.[0];
+      assert.ok(line, `herobase-cache-headers.conf has no ${name}`);
+      for (const { match, body } of pages) assert.ok(body.includes(line), `${match} is missing ${name}`);
+    }
+    // At server level these would reach the WordPress pages too, and block their inline styles.
+    assert.doesNotMatch(conf, /^add_header/m);
+  });
+
+  it("committed allowlist is what the script generates", () => {
+    assert.equal(nginxFile("herobase-spa-allowlist.conf"), nginxSnippet());
+  });
+
   it("incident snippets do not duplicate the allowlist API locations", () => {
     for (const name of ["herobase-incident.conf", "wallet-incident.conf"]) {
       const matches = locations(nginxFile(name)).map((l) => l.match);

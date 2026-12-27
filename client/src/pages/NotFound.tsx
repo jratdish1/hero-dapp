@@ -3,7 +3,7 @@ import "@/mission/mission.css";
 
 export default function NotFound() {
   return (
-    <main className="mc grid place-items-center p-4">
+    <main className="mc grid content-start justify-items-center px-4 py-8 sm:py-20">
       <div className="mcp w-full max-w-2xl">
         <section className="pane key empty">
           <a href="/" className="mc-brand" aria-label="HERO home"><img src="/mission/mark.webp" width={38} height={38} alt="" />HERO</a>

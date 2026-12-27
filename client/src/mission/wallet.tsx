@@ -63,7 +63,7 @@ export function stakesToHoldings(stakes: Stake[], book: PriceBook): Holding[] {
 
 const CHAINS_READ = [369, 8453] as const;
 
-/** Staked HERO and rewards owed on both networks. `ok` is false when any of the four reads failed. */
+/** Staked HERO and rewards owed on both networks. `ok` is false when any of the four reads failed, `pending` until they're in. */
 function useStakes(address?: `0x${string}`) {
   const { data, isFetched } = useReadContracts({
     contracts: address
@@ -82,7 +82,7 @@ function useStakes(address?: `0x${string}`) {
   return useMemo(() => {
     const read = (i: number) => (data?.[i]?.status === "success" ? Number(formatUnits(data[i].result as bigint, 18)) : 0);
     const stakes: Stake[] = CHAINS_READ.map((chainId, i) => ({ chainId, hero: read(i * 2), dai: read(i * 2 + 1) }));
-    return { stakes, ok: !address || !isFetched || (data?.length === 4 && data.every((d) => d.status === "success")) };
+    return { stakes, pending: !!address && !isFetched, ok: !address || !isFetched || (data?.length === 4 && data.every((d) => d.status === "success")) };
   }, [data, isFetched, address]);
 }
 
@@ -133,7 +133,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const { address, isConnected } = useAccount();
   const { chains, fetchedAddress, isLoading, refetch } = useWalletBalances();
   const { book } = usePriceBook();
-  const { stakes, ok: stakesRead } = useStakes(isConnected ? address : undefined);
+  const { stakes, ok: stakesRead, pending: stakesPending } = useStakes(isConnected ? address : undefined);
   // A refresh blanks the hook's state first. Keep the last finished read on screen until the new one lands.
   const last = useRef<{ address: string; chains: WalletBalances["chains"] } | null>(null);
   const [readAt, setReadAt] = useState<number>();
@@ -152,7 +152,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return {
       address,
       connected: isConnected && !!address,
-      loading: isConnected && !shown,
+      // Staked HERO is part of the total, so no total before it's in.
+      loading: isConnected && (!shown || stakesPending),
       failed: shown ? incompleteChains(shown) : [],
       holdings,
       stakes,
@@ -163,7 +164,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     };
     // refetch is rebuilt every render by the hook; it only closes over the address.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, book, address, isConnected, readAt, stakes, stakesRead]);
+  }, [shown, book, address, isConnected, readAt, stakes, stakesRead, stakesPending]);
 
   return <Ctx.Provider value={view}>{children}</Ctx.Provider>;
 }
