@@ -330,7 +330,7 @@ export default function HeroStake() {
           <div className="flex-1">
             <p className="text-sm font-semibold text-red-400">⚠️ Reward Pool Paused</p>
             <p className="text-xs text-red-400/70 mb-2">
-              New stakes and reward claims are temporarily disabled. Emergency withdrawals remain available.
+              New stakes and reward claims are temporarily disabled. &ldquo;Withdraw without penalty&rdquo; below still works.
             </p>
             {/* SECURITY (row 216): the "fund the owner wallet" instructions were removed.
                 The staking owner/treasury is unverified; never ask users to send funds to it. */}

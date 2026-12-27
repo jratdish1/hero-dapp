@@ -191,10 +191,11 @@ const PAUSED_ROUTES = [
   '/stake', '/stake/base',
   '/spin',
   '/dao', '/dao/proposals', '/dao/proposals/create', '/dao/proposals/1', '/dao/treasury', '/dao/delegates', '/dao-proposals',
-  '/nft-mint',
+  '/nft', '/nft-mint',
   '/wallet', '/dca', '/limits', '/bootcamp', '/bots', '/burn', '/giveaways', '/holder-rewards',
 ];
-const BANNER_ONLY_ROUTES = ['/'];
+// Pages outside the app layout, the 404 page included, carry the notice too.
+const BANNER_ONLY_ROUTES = ['/', '/login', '/beta-disclaimer', '/disclaimer', '/404', '/no-such-page'];
 const REVOKE_ONLY_ROUTE = '/approvals';
 // Exit-only surface: existing stakers must be able to leave (penalty-free exit; plain unstake after the
 // lock), so this route stays live, but no enabled control may start a new stake or approval.
@@ -231,6 +232,12 @@ function freshRoutePredicate(route, expectPaused) {
 }
 
 async function main() {
+  // Build and run this script with the same value, like check-swap-intent-confirm.mjs, which
+  // checks the full swap flow again when the pause is off.
+  if (process.env.VITE_HERO_INCIDENT_MAINTENANCE === 'false') {
+    console.log('HERO incident maintenance: the pause is off in this build, so there is no pause to check');
+    return;
+  }
   const indexPath = path.join(OUTPUT, 'index.html');
   if (!existsSync(indexPath)) throw new Error('Production build is missing');
   const index = readFileSync(indexPath);
