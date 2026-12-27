@@ -160,6 +160,14 @@ describe("request limits over HTTP", () => {
     expect(reads.map((r) => r.status)).toEqual(Array(30).fill(200));
   });
 
+  it("does not count built files, but still limits everything else", async () => {
+    const go = visitor();
+    const files = await Promise.all(Array.from({ length: 220 }, (_, i) => go("GET", `/assets/part-${i}.js`)));
+    expect(files.every((r) => r.status === 200)).toBe(true);
+    const pages = await Promise.all(Array.from({ length: 210 }, () => go("GET", "/dashboard")));
+    expect(pages.filter((r) => r.status === 429)).toHaveLength(10);
+  });
+
   it("limits writes and AI chat, whatever the letter case of the path", async () => {
     for (const path of ["/api/trpc/ai.chat", "/API/TRPC/ai.chat"]) {
       const go = visitor();
