@@ -11,8 +11,9 @@ import { getDb } from "../db";
 import { ensureDaoAdvisoryBoundary } from "../dao-advisory-migration";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { setupSecurity } from "./security";
-import { initTrpcRateLimiter, ensureRateLimitTable } from "./trpc";
+import { apiErrorHandler, setupSecurity } from "./security";
+import { initTrpcRateLimiter, ensureRateLimitTable, logTrpcError } from "./trpc";
+import { initRateLimiter } from "../dao-rate-limiter";
 import { startMentionScheduler } from "../mentionScheduler";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -43,12 +44,12 @@ async function startServer() {
   const app = express();
   app.disable("x-powered-by");
   const server = createServer(app);
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.use(compression());
+  // Also parses request bodies, after the limits and size checks.
   setupSecurity(app);
 
   initTrpcRateLimiter(getDb);
+  initRateLimiter(getDb);
   await ensureRateLimitTable();
   registerOAuthRoutes(app);
   registerStandaloneAuthRoutes(app);
@@ -58,8 +59,11 @@ async function startServer() {
     createExpressMiddleware({
       router: appRouter,
       createContext,
+      maxBatchSize: 20,
+      onError: logTrpcError,
     })
   );
+  app.use(apiErrorHandler);
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
