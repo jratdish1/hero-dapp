@@ -39,6 +39,14 @@ describe("DAO advisory migration policy", () => {
       .toBe("binding_enabled=0andgovernance_mode='advisory'");
   });
 
+  it("reads the escaped quotes MySQL 8 reports without accepting a changed value", () => {
+    const expected = canonicalizeCheckClause("binding_enabled = FALSE AND governance_mode = 'advisory' AND snapshot_version = 1");
+    const reported = (mode: string) =>
+      "((`binding_enabled` = false) and (`governance_mode` = _utf8mb4\\'" + mode + "\\') and (`snapshot_version` = 1))";
+    expect(canonicalizeCheckClause(reported("advisory"))).toBe(expected);
+    expect(canonicalizeCheckClause(reported("binding"))).not.toBe(expected);
+  });
+
   it("canonicalizes only the exact expected conjunction", () => {
     const expected = canonicalizeCheckClause(
       "binding_enabled = FALSE AND governance_mode = 'advisory' AND snapshot_version = 1",

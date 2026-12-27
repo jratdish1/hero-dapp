@@ -4,9 +4,33 @@ import superjson from "superjson";
 import type { TrpcContext } from "./context";
 import { sql } from "drizzle-orm";
 
+const HIDDEN_ERROR_MESSAGE = "Something went wrong on our side. Please try again.";
+
+/**
+ * Unexpected failures can carry SQL, stored values or an upstream reply in their
+ * message. Those go to the server log; the caller gets a plain sentence. Errors
+ * the procedures raise on purpose keep their own wording.
+ */
+export function isInternalErrorText(error: { code: string; cause?: unknown; message: string }): boolean {
+  return (error.code === "INTERNAL_SERVER_ERROR" && error.cause !== undefined)
+    || /^failed query/i.test(error.message);
+}
+
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
+  errorFormatter({ shape, error }) {
+    if (process.env.NODE_ENV === "development" || !isInternalErrorText(error)) return shape;
+    return { ...shape, message: HIDDEN_ERROR_MESSAGE };
+  },
 });
+
+/** Logs what the caller no longer sees, without the query parameters. */
+export function logTrpcError({ error, path }: { error: TRPCError; path?: string }): void {
+  if (!isInternalErrorText(error)) return;
+  const source = error.cause instanceof Error ? error.cause : error;
+  const reason = source.cause instanceof Error ? ` (${source.cause.message})` : "";
+  console.error(`[tRPC] ${path ?? "unknown"} failed: ${source.message.split("\nparams:")[0]}${reason}`);
+}
 
 export const router = t.router;
 export const publicProcedure = t.procedure;
