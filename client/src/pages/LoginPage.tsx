@@ -1,3 +1,4 @@
+import { csrfHeaders } from "@/lib/csrf";
 import { useState, useCallback, type FormEvent } from "react";
 
 export default function LoginPage() {
@@ -13,7 +14,7 @@ export default function LoginPage() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await csrfHeaders()) },
         body: JSON.stringify({ password }),
         credentials: "include",
       });

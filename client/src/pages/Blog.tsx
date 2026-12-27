@@ -362,7 +362,9 @@ function SchedulerIndicator() {
 // ─── Main Media Page ────────────────────────────────────────────────
 
 export default function Blog() {
-  const { isAuthenticated } = useAuth();
+  const { user } = useAuth();
+  // Every tool on this page needs an admin account on the server.
+  const isAdmin = user?.role === "admin";
   const [categoryFilter, setCategoryFilter] = useState<string | undefined>(undefined);
   const utils = trpc.useUtils();
 
@@ -498,7 +500,7 @@ export default function Blog() {
           <SchedulerIndicator />
         </div>
         <div className="flex gap-2">
-          {isAuthenticated && (
+          {isAdmin && (
             <Button
               size="sm" variant="outline"
               className="border-[var(--hero-orange)]/30 text-[var(--hero-orange)]"
@@ -509,7 +511,7 @@ export default function Blog() {
               {refreshMutation.isPending ? "Fetching..." : "Refresh Mentions"}
             </Button>
           )}
-          {isAuthenticated && (
+          {isAdmin && (
             <Button
               size="sm" variant="outline"
               className="border-[var(--hero-orange)]/30 text-[var(--hero-orange)]"
@@ -608,7 +610,7 @@ export default function Blog() {
               <LiveMentionCard
                 key={mention.id}
                 mention={mention}
-                isAuthenticated={isAuthenticated}
+                isAuthenticated={isAdmin}
                 onTogglePin={(id, isPinned) => pinMutation.mutate({ id, isPinned })}
                 onToggleHighlight={(id, isHighlighted) => highlightMutation.mutate({ id, isHighlighted })}
               />
@@ -619,9 +621,9 @@ export default function Blog() {
                 <CardContent className="p-4 text-center">
                   <Twitter className="w-6 h-6 text-[var(--hero-orange)] mx-auto mb-2" />
                   <p className="text-sm text-foreground font-medium">
-                    {isAuthenticated
+                    {isAdmin
                       ? 'Click "Refresh Mentions" above to pull live tweets from @HERO501c3'
-                      : "Sign in to fetch live Twitter mentions"}
+                      : "No live mentions yet. Featured coverage is below."}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Showing featured mentions below in the meantime
@@ -658,7 +660,7 @@ export default function Blog() {
                 <p className="text-sm text-muted-foreground">
                   Articles and guest posts about the HERO ecosystem will appear here.
                 </p>
-                {isAuthenticated && (
+                {isAdmin && (
                   <Button
                     size="sm"
                     className="mt-4 bg-hero-orange text-white font-bold border-0"

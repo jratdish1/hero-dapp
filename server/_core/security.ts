@@ -1,7 +1,7 @@
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import crypto from "crypto";
-import type { Express, Request, Response, NextFunction } from "express";
+import type { Express, Request, RequestHandler, Response, NextFunction } from "express";
 import { parse as parseCookie } from "cookie";
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -90,6 +90,19 @@ function getClientIp(req: Request): string {
   return req.ip || req.socket?.remoteAddress || "unknown";
 }
 
+const LOOPBACK_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+/**
+ * True only for a process on this machine calling the app directly, such as a
+ * deploy health check. A proxied request always carries a forwarding header, so
+ * a header that merely claims a loopback address never earns the exemption.
+ */
+export function isLocalCaller(req: Request): boolean {
+  const h = req.headers;
+  if (h["cf-ray"] || h["cf-connecting-ip"] || h["x-forwarded-for"] || h["x-real-ip"]) return false;
+  return LOOPBACK_ADDRESSES.has(req.socket?.remoteAddress ?? "");
+}
+
 // ─── Helper: Create rate limiter with consistent defaults ───────────────
 function createLimiter(opts: {
   windowMs: number;
@@ -106,7 +119,7 @@ function createLimiter(opts: {
     message: { error: opts.message },
     validate: false,
     keyGenerator: getClientIp,
-    skip: (req) => { const ip = getClientIp(req); return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'; },
+    skip: isLocalCaller,
     skipSuccessfulRequests: opts.skipSuccessfulRequests ?? false,
     skipFailedRequests: opts.skipFailedRequests ?? false,
   });
@@ -365,6 +378,10 @@ export function sanitizeHeaders(req: Request, _res: Response, next: NextFunction
   next();
 }
 
+// Exact bytes matter in these fields: a filtered password no longer matches, and
+// filtered base64 is a damaged file. Neither is ever shown as page content.
+const RAW_FIELDS = new Set(["password", "fileBase64"]);
+
 function sanitizeObject(obj: Record<string, unknown>, seen: WeakSet<object> = new WeakSet()) {
   if (seen.has(obj)) return; // Prevent circular reference stack overflow
   seen.add(obj);
@@ -374,6 +391,8 @@ function sanitizeObject(obj: Record<string, unknown>, seen: WeakSet<object> = ne
       delete obj[key];
       continue;
     }
+
+    if (RAW_FIELDS.has(key)) continue;
 
     const value = obj[key];
     if (typeof value === "string") {
@@ -396,9 +415,10 @@ function sanitizeString(input: string): string {
   return input
     // Remove <script> tags and content
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-    // Remove event handlers (onclick, onerror, onload, etc.)
-    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, "")
-    .replace(/on\w+\s*=\s*[^\s>]*/gi, "")
+    // Remove event handlers (onclick, onerror, onload, etc.). The word boundary
+    // keeps ordinary text such as "contract=0x..." intact.
+    .replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, "")
+    .replace(/\bon\w+\s*=\s*[^\s>]*/gi, "")
     // Remove javascript: protocol in URLs
     .replace(/javascript\s*:/gi, "")
     // Remove data: protocol with script content
@@ -410,12 +430,8 @@ function sanitizeString(input: string): string {
     .replace(/expression\s*\(/gi, "")
     // Remove <svg> onload and similar
     .replace(/<svg\b[^>]*\bon\w+\s*=/gi, "<svg ")
-    // AUDIT FIX: Encode remaining HTML special chars to prevent stored XSS
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;")
+    // No entity encoding here: React escapes text when it renders, so encoding on
+    // the way in only stored "What&#x27;s" and showed it to readers literally.
     // Trim excessive whitespace
     .trim();
 }
@@ -473,7 +489,7 @@ export function blockSuspiciousRequests(req: Request, res: Response, next: NextF
     /;\s*drop\s+table/i,        // SQL injection
     /\bexec\s*\(/i,             // Command injection
     /\beval\s*\(/i,             // Code injection
-    /0x[0-9a-f]{20,}/i,         // Hex-encoded payloads (not ETH addresses — those are 40 chars)
+    /0x[0-9a-f]{65,}/i,         // Hex-encoded payloads (addresses are 40 chars, transaction hashes 64)
     /\bor\s+1\s*=\s*1/i,       // SQL injection (OR 1=1)
     /\band\s+1\s*=\s*1/i,      // SQL injection (AND 1=1)
     /\/\.env/i,                  // Environment file access
@@ -541,7 +557,7 @@ function recordBadRequest(ip: string): void {
 export function ipReputationGuard(req: Request, res: Response, next: NextFunction) {
   const ip = getClientIp(req);
   // LOCALHOST_SKIP: Don't rate-limit localhost/server-to-server requests
-  if (ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') { next(); return; }
+  if (isLocalCaller(req)) { next(); return; }
   const rep = ipReputationMap.get(ip);
   if (rep && rep.blockedUntil > Date.now()) {
     const retryAfter = Math.ceil((rep.blockedUntil - Date.now()) / 1000);
@@ -557,8 +573,9 @@ export function ipReputationGuard(req: Request, res: Response, next: NextFunctio
 // Note: Zod schema validation is already enforced at the tRPC procedure level.
 // This middleware adds an extra layer: rejects malformed JSON and oversized inputs early.
 export function schemaPreValidator(req: Request, res: Response, next: NextFunction) {
-  // Only validate POST requests to tRPC (mutations)
-  if (req.method !== "POST" || !req.path.includes("/api/trpc")) {
+  // Only validate POST requests (mutations). This is mounted on /api/trpc, so
+  // req.path no longer contains that prefix and must not be tested for it.
+  if (req.method !== "POST") {
     return next();
   }
 
@@ -598,6 +615,16 @@ export function schemaPreValidator(req: Request, res: Response, next: NextFuncti
 // ─── tRPC Route-Level Rate Limiting Middleware ───────────────────────────
 // This middleware inspects the tRPC procedure path in the URL and applies
 // the appropriate rate limiter based on the operation type.
+const COSTLY_PROCEDURES = new Set([
+  "ai.chat",
+  "blog.generatefrommvs",
+  "influencer.refresh",
+  "media.upload",
+  "dao.proposals.create",
+  "dao.votes.cast",
+  "dao.wallet.bindforvoting",
+]);
+
 export function trpcRouteLimiter(req: Request, res: Response, next: NextFunction) {
   // Parse ONLY the tRPC procedure path from the URL — never the full URL, whose query
   // string is attacker-controlled and could otherwise reroute limiter selection
@@ -608,7 +635,8 @@ export function trpcRouteLimiter(req: Request, res: Response, next: NextFunction
   let procedurePath = "";
   try {
     const pathOnly = fullUrl.split("?")[0];
-    const trpcIndex = pathOnly.indexOf("/api/trpc/");
+    // Express matches mount paths without regard to case, so this must as well.
+    const trpcIndex = pathOnly.toLowerCase().indexOf("/api/trpc/");
     if (trpcIndex !== -1) {
       procedurePath = decodeURIComponent(pathOnly.slice(trpcIndex + "/api/trpc/".length)).toLowerCase();
     }
@@ -623,8 +651,16 @@ export function trpcRouteLimiter(req: Request, res: Response, next: NextFunction
   const matchesAny = (...needles: string[]) =>
     procedures.some((proc) => needles.some((n) => proc === n || proc.endsWith("." + n)));
 
+  // The limiters count HTTP requests, so a batch could carry many costly calls for
+  // the price of one. The app never sends two of these together; refuse it.
+  const costly = procedures.filter((proc) => COSTLY_PROCEDURES.has(proc));
+  if (costly.length > 1) {
+    res.status(400).json({ error: "Send one of these requests at a time." });
+    return;
+  }
+
   // Ordered strictest -> loosest: the first category any batch member matches wins.
-  if (matchesAny("assistant.chat", "assistant.stream")) {
+  if (matchesAny("ai.chat", "blog.generatefrommvs")) {
     return aiChatLimiter(req, res, next);
   }
   if (matchesAny("media.upload", "media.create")) {
@@ -667,6 +703,10 @@ const BOT_UA_PATTERNS = [
 ];
 
 export function botDetectionMiddleware(req: Request, res: Response, next: NextFunction) {
+  // Strikes lead to a block, so reading pages never earns one: uptime monitors and
+  // deploy checks use curl and similar tools.
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+
   const ua = req.headers["user-agent"] || "";
 
   // No user-agent at all on API routes = suspicious
@@ -693,7 +733,8 @@ export function botDetectionMiddleware(req: Request, res: Response, next: NextFu
 // ═══════════════════════════════════════════════════════════════════════
 // SETUP — Wire all middleware into the Express app
 // ═══════════════════════════════════════════════════════════════════════
-export function setupSecurity(app: Express) {
+/** `parseBody` is passed in so that this file depends on no other app code; check-csp-contract.mjs loads it alone. */
+export function setupSecurity(app: Express, parseBody: RequestHandler) {
   // Trust proxy: Cloudflare / reverse proxy sits in front
   app.set("trust proxy", 1);
 
@@ -705,7 +746,9 @@ export function setupSecurity(app: Express) {
   app.use(blockSuspiciousRequests);
 
   // 3. Global rate limit — safety net for all routes
-  app.use(globalLimiter);
+  //    Built files are left out: one page needs dozens, so counting them cut
+  //    visitors off after a few page loads whenever nginx wasn't serving them.
+  app.use((req, res, next) => (req.path.startsWith("/assets/") ? next() : globalLimiter(req, res, next)));
 
   // 4. HTTP security headers via Helmet (HSTS, CSP, etc.)
   setupHelmet(app);
@@ -724,6 +767,16 @@ export function setupSecurity(app: Express) {
   //    AUDIT CONSIDERATION RESOLVED: Sanitize custom headers
   app.use(sanitizeHeaders);
 
+  // 8.5 Limits and size checks run BEFORE any body is read, so an oversized or
+  //     flooding request is refused without the cost of parsing it.
+  app.use("/api/trpc", trpcRouteLimiter);
+  app.use("/api/trpc", userMutationLimiter);
+  app.use("/api/oauth", authLimiter);
+  app.use("/api/auth", authLimiter);
+  app.use("/api/oauth", requestSizeGuard(64 * 1024));
+  app.use("/api/auth", requestSizeGuard(64 * 1024));
+  app.use(parseBody);
+
   // 9. Query parameter sanitization
   //    AUDIT CONSIDERATION RESOLVED: Extends sanitization beyond request bodies
   app.use(sanitizeQueryParams);
@@ -732,26 +785,10 @@ export function setupSecurity(app: Express) {
   //     AUDIT CONSIDERATION RESOLVED: Validates JSON structure + depth before tRPC
   app.use("/api/trpc", schemaPreValidator);
 
-  // 11. Per-route rate limiting for tRPC API
-  app.use("/api/trpc", trpcRouteLimiter);
-
-  // 12. Auth-specific rate limiting
-  app.use("/api/oauth", authLimiter);
-  app.use("/api/auth", authLimiter);
-  // 12.5 User-based rate limiting for authenticated mutation routes (Audit Fix: May 29, 2026)
-  app.use("/api/trpc", userMutationLimiter);
-
-  // 13. Request body sanitization (XSS prevention)
+  // 11. Request body sanitization (XSS prevention)
   app.use(sanitizeRequestBody);
 
-  // 14. Request size guard for non-upload API routes (1MB max)
-  app.use("/api/trpc", requestSizeGuard(1 * 1024 * 1024));
-
-  // 15. Request size guard for OAuth routes (64KB max — only tokens/codes)
-  //     AUDIT FINDING RESOLVED: Size guard now covers OAuth routes
-  app.use("/api/oauth", requestSizeGuard(64 * 1024));
-
-  // 16. Bot detection — flag suspicious user-agents and headless browsers
+  // 12. Bot detection — flag suspicious user-agents and headless browsers
   //     AUDIT FINDING RESOLVED: Basic bot detection for abusive clients
   app.use(botDetectionMiddleware);
 
@@ -848,8 +885,15 @@ export const userApiLimiter = createUserRateLimiter({
   message: "Too many requests from this account. Please wait.",
 });
 
-export const userMutationLimiter = createUserRateLimiter({
+const writeLimiter = createUserRateLimiter({
   windowMs: 60 * 1000, // 1 minute
   max: 10, // 10 mutations per minute per user
   message: "Too many write operations. Please slow down.",
 });
+
+// Reads use GET. Counting them here cut every visitor off after ten price or
+// page reads a minute; trpcRouteLimiter already limits reads.
+export function userMutationLimiter(req: Request, res: Response, next: NextFunction) {
+  if (req.method !== "POST") return next();
+  return writeLimiter(req, res, next);
+}
