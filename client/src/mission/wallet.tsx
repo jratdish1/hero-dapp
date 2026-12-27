@@ -65,7 +65,7 @@ const CHAINS_READ = [369, 8453] as const;
 
 /** Staked HERO and rewards owed on both networks. `ok` is false when any of the four reads failed, `pending` until they're in. */
 function useStakes(address?: `0x${string}`) {
-  const { data, isFetched } = useReadContracts({
+  const { data, isFetched, refetch } = useReadContracts({
     contracts: address
       ? CHAINS_READ.flatMap((chainId) =>
           (["balanceOf", "earned"] as const).map((functionName) => ({
@@ -82,8 +82,8 @@ function useStakes(address?: `0x${string}`) {
   return useMemo(() => {
     const read = (i: number) => (data?.[i]?.status === "success" ? Number(formatUnits(data[i].result as bigint, 18)) : 0);
     const stakes: Stake[] = CHAINS_READ.map((chainId, i) => ({ chainId, hero: read(i * 2), dai: read(i * 2 + 1) }));
-    return { stakes, pending: !!address && !isFetched, ok: !address || !isFetched || (data?.length === 4 && data.every((d) => d.status === "success")) };
-  }, [data, isFetched, address]);
+    return { stakes, reread: refetch, pending: !!address && !isFetched, ok: !address || !isFetched || (data?.length === 4 && data.every((d) => d.status === "success")) };
+  }, [data, isFetched, address, refetch]);
 }
 
 export function toWorth(rows: Holding[]): Worth {
@@ -133,7 +133,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const { address, isConnected } = useAccount();
   const { chains, fetchedAddress, isLoading, refetch } = useWalletBalances();
   const { book } = usePriceBook();
-  const { stakes, ok: stakesRead, pending: stakesPending } = useStakes(isConnected ? address : undefined);
+  const { stakes, ok: stakesRead, pending: stakesPending, reread: rereadStakes } = useStakes(isConnected ? address : undefined);
   // A refresh blanks the hook's state first. Keep the last finished read on screen until the new one lands.
   const last = useRef<{ address: string; chains: WalletBalances["chains"] } | null>(null);
   const [readAt, setReadAt] = useState<number>();
@@ -146,6 +146,18 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (landed) setReadAt(Date.now());
   }, [landed, chains]);
+
+  // HERO that leaves staking lands in the wallet, and the other way round. The staked side is read every
+  // minute, the wallet only when asked, so a new staked amount means the wallet needs a fresh read too.
+  const staked = address && stakesRead && !stakesPending ? stakes.map((s) => s.hero).join() : null;
+  const lastStaked = useRef<{ address: string; staked: string } | null>(null);
+  useEffect(() => {
+    if (!address || staked === null) return;
+    const before = lastStaked.current;
+    lastStaked.current = { address, staked };
+    if (before?.address === address && before.staked !== staked) void refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address, staked]);
 
   const view = useMemo<WalletView>(() => {
     const holdings = shown ? byValue([...toHoldings(shown, book), ...stakesToHoldings(stakes, book)]) : [];
@@ -160,11 +172,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       stakesRead,
       worth: toWorth(holdings),
       readAt: shown ? readAt : undefined,
-      refresh: refetch,
+      refresh: () => {
+        void refetch();
+        void rereadStakes();
+      },
     };
     // refetch is rebuilt every render by the hook; it only closes over the address.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, book, address, isConnected, readAt, stakes, stakesRead, stakesPending]);
+  }, [shown, book, address, isConnected, readAt, stakes, stakesRead, stakesPending, rereadStakes]);
 
   return <Ctx.Provider value={view}>{children}</Ctx.Provider>;
 }

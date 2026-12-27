@@ -14,6 +14,7 @@ import { earlyExitPenalty } from "@/lib/stakingExit";
 import { isValidAmount, isValidChainId } from "@/lib/validation";
 import { pct, qty, shortAddress, usd } from "@/mission/format";
 import { chainName } from "@/mission/Holdings";
+import { useWallet } from "@/mission/wallet";
 import { usePriceBook } from "@/mission/market";
 import { stakeRate } from "@/mission/stakeRate";
 import { AmountField, Choice, Out } from "@/mission/ui";
@@ -32,6 +33,7 @@ export default function HeroStake() {
   const actions = useStakingActions(activeChainId);
   const countdown = useCountdown(user.unlockTime);
   const { book } = usePriceBook();
+  const wallet = useWallet();
   const { t } = useLanguage();
   const newStakesPaused = !HERO_STAKE_NEW_DEPOSITS_ENABLED;
 
@@ -43,6 +45,7 @@ export default function HeroStake() {
   useEffect(() => {
     if (actions.isSuccess) {
       user.refetchAll();
+      wallet.refresh();
       setStakeAmount("");
       setUnstakeAmount("");
     }
