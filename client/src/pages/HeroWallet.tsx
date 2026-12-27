@@ -4,16 +4,14 @@ import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { isAddress } from "viem";
 import { WalletButton } from "@/components/WalletButton";
-import { getChainClient } from "@/hooks/useWalletBalances";
-import { CHAINS, type SupportedChainId } from "@/lib/config";
-import { validateSendRequest } from "@/lib/heroWalletValidation";
-import { isBlockedContract } from "@/lib/securityContainment";
+import type { SupportedChainId } from "@/lib/config";
 import { copyTextToClipboard } from "@/lib/walletSecurity";
 import { groupDigits, qty, usd } from "@/mission/format";
 import { Go } from "@/mission/Go";
 import { chainName, HoldingsTable } from "@/mission/Holdings";
+import { inspect, type Finding } from "@/mission/sendCheck";
 import { AmountField, Choice, Fresh, Out } from "@/mission/ui";
-import { useWallet } from "@/mission/wallet";
+import { looseAmount, useWallet } from "@/mission/wallet";
 
 const BRIDGES = [
   ["PulseChain Bridge", "Between Ethereum and PulseChain", "https://bridge.pulsechain.com"],
@@ -39,39 +37,9 @@ function MyAddress({ address }: { address: string }) {
   );
 }
 
-type Finding = { tone: "stop" | "care" | "ok"; text: string };
-
-/** Everything we can tell about a transfer before it's made. Reads only. */
-async function inspect(to: string, amount: string, token: string, chainId: SupportedChainId, own: string, balances: { symbol: string; chain: string; balance: string }[]): Promise<Finding[]> {
-  const sound = validateSendRequest({ sendTo: to, sendAmount: amount, sendToken: token, sendChain: String(chainId), balances });
-  if ("error" in sound) {
-    const say: Record<string, string> = {
-      "Invalid recipient address": "That isn’t a full wallet address. It should start with 0x and have 40 characters after it.",
-      "Invalid amount": "Enter an amount above zero.",
-      "Amount exceeds balance": `That’s more ${token} than you have on ${chainName(chainId)}.`,
-    };
-    return [{ tone: "stop", text: say[sound.error] ?? `You don’t have any ${token} on ${chainName(chainId)}.` }];
-  }
-  if (isBlockedContract(to)) return [{ tone: "stop", text: "Don’t send to this address. It’s on HERO’s do-not-fund list after the security incident." }];
-  const chain = CHAINS[chainId];
-  const known = Object.values(CHAINS).flatMap((c) => [c.heroCA, c.stakingCA]).some((a) => a.toLowerCase() === to.toLowerCase());
-  if (known) return [{ tone: "stop", text: "That’s a HERO contract, not a person. Tokens sent straight to it can’t be recovered." }];
-  const out: Finding[] = [];
-  if (to.toLowerCase() === own.toLowerCase()) out.push({ tone: "care", text: "That’s your own address." });
-  const code = await getChainClient(chainId)!.getCode({ address: to as `0x${string}` }).catch(() => null);
-  if (code === null) out.push({ tone: "care", text: `${chainName(chainId)} didn’t answer, so we couldn’t check whether this is a wallet or a contract.` });
-  // EIP-7702: an ordinary wallet that lets a contract act for it. Fine for smart wallets, and how drained wallets are swept.
-  else if (code?.startsWith("0xef0100")) out.push({ tone: "care", text: "This wallet lets a contract act for it. Some smart wallets do that. So do hijacked ones that get emptied. Ask the owner before you send." });
-  else if (code && code !== "0x") out.push({ tone: "care", text: `There’s a contract at this address on ${chainName(chainId)}. Send only if you know it takes ${token}.` });
-  const left = Number(sound.tokenBalance.balance) - Number(amount);
-  if (token === chain.nativeSymbol && left <= 0) out.push({ tone: "care", text: `That’s all your ${token}. Keep a little back, because network fees are paid in it.` });
-  if (out.length === 0) out.push({ tone: "ok", text: "Nothing wrong that we can see." });
-  return out;
-}
-
 function BeforeYouSend({ address }: { address: string }) {
-  const { holdings } = useWallet();
-  const mine = holdings.filter((h) => !h.staked);
+  const wallet = useWallet();
+  const mine = wallet.holdings.filter((h) => !h.staked);
   const [net, setNet] = useState<"369" | "8453">("369");
   const chainId = Number(net) as SupportedChainId;
   const here = mine.filter((h) => h.chainId === chainId);
@@ -88,8 +56,7 @@ function BeforeYouSend({ address }: { address: string }) {
   };
   const check = async () => {
     setBusy(true);
-    const balances = mine.map((h) => ({ symbol: h.symbol, chain: String(h.chainId), balance: String(h.amount) }));
-    setFound(await inspect(to.trim(), amount, token, chainId, address, balances));
+    setFound(await inspect(to.trim(), amount, token, chainId, address, looseAmount(wallet, chainId, token)));
     setBusy(false);
   };
   const clear = found?.every((f) => f.tone !== "stop");
@@ -100,7 +67,7 @@ function BeforeYouSend({ address }: { address: string }) {
       <form className="stack-s" onSubmit={(e) => { e.preventDefault(); void check(); }}>
         <Choice label="Network" value={net} onChange={(v) => { setNet(v); setFound(null); }} options={[["369", "PulseChain"], ["8453", "Base"]]} />
         {here.length > 1 && <Choice label="Token" value={token} onChange={edit(setPicked)} options={here.map((h) => [h.symbol, h.symbol] as const)} />}
-        <AmountField id="send-amount" label="Amount" unit={token} value={amount} onChange={edit(setAmount)} note={held ? `Balance ${qty(held.amount)}` : `None on ${chainName(chainId)}`} under={held?.usd ? usd((held.usd / held.amount) * (Number(amount) || 0)) : undefined} />
+        <AmountField id="send-amount" label="Amount" unit={token} value={amount} onChange={edit(setAmount)} note={held ? `Balance ${qty(held.amount)}` : wallet.failed.includes(chainId) ? "Balance couldn’t be read" : `None on ${chainName(chainId)}`} under={held?.usd ? usd((held.usd / held.amount) * (Number(amount) || 0)) : undefined} />
         <div className="form"><div>
           <label htmlFor="send-to">Their address</label>
           <input id="send-to" className="text-in" value={to} onChange={(e) => edit(setTo)(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck={false} aria-invalid={to !== "" && !isAddress(to.trim())} />

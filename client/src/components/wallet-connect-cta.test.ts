@@ -48,7 +48,7 @@ describe("wallet connect CTA does not route to admin login", () => {
   });
 
   it("HeroWallet send validation checks the selected chain balance", () => {
-    const src = read("../pages/HeroWallet.tsx");
-    expect(src).toMatch(/validateSendRequest/);
+    expect(read("../pages/HeroWallet.tsx")).toMatch(/await inspect\(/);
+    expect(read("../mission/sendCheck.ts")).toMatch(/validateSendRequest/);
   });
 });

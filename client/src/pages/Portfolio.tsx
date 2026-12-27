@@ -57,7 +57,7 @@ function Explorers({ address }: { address: string }) {
   );
 }
 
-function RankCard({ rows }: { rows: Holding[] }) {
+function RankCard({ rows, partial }: { rows: Holding[]; partial: boolean }) {
   // Cards rank looks at HERO in the wallet, so staked HERO isn't counted here.
   const hero = rows.filter((r) => r.symbol === "HERO" && !r.staked).reduce((s, r) => s + r.amount, 0);
   const { rank, next } = rankFor(hero);
@@ -66,6 +66,7 @@ function RankCard({ rows }: { rows: Holding[] }) {
     <section className="pane key">
       <span className="dim">Your rank</span>
       <p className="rank">{rank?.name ?? "Recruit"}</p>
+      {partial && <p className="warned">Not every network answered, so you may rank higher than this.</p>}
       <p>{qty(hero)} HERO in your wallets{next ? `. ${qty(next.need - hero)} more makes you a ${next.name}.` : ". That’s the top. Carry on."}</p>
       {next && (
         <Meter className="mt-3" tone="gold" percent={Math.max(2, ((hero - from) / (next.need - from)) * 100)} label={`Progress to ${next.name}`} />
@@ -104,7 +105,7 @@ function Mine() {
         )}
         <Explorers address={w.address} />
       </section>
-      <RankCard rows={w.holdings} />
+      <RankCard rows={w.holdings} partial={w.failed.length > 0} />
     </div>
   );
 }

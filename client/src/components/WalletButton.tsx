@@ -217,7 +217,7 @@ export function WalletButton() {
   // Validate chainId to prevent passing invalid values to hooks
   const validChainId = chainId === 369 || chainId === 8453 ? chainId : undefined;
 
-  const { data: balanceData } = useBalance({
+  const { data: balanceData, isError: balanceFailed } = useBalance({
     address,
     chainId: validChainId,
     query: { enabled: !!address && !!validChainId },
@@ -254,16 +254,23 @@ export function WalletButton() {
   }, [connectors]);
 
   // ─── Identity Resolution ────────────────────────────────────────────
-  const { data: ensName } = useEnsName({
+  const { data: rawEnsName } = useEnsName({
     address,
     chainId: MAINNET_CHAIN_ID,
     query: { enabled: !!address, staleTime: 1000 * 60 * 60 },
   });
 
-  const normalizedEnsName = useMemo(() => ensName ? normalize(ensName) : undefined, [ensName]);
+  // A name that isn't valid makes normalize() throw, which would take the whole page down with it.
+  const ensName = useMemo(() => {
+    try {
+      return rawEnsName ? normalize(rawEnsName) : undefined;
+    } catch {
+      return undefined;
+    }
+  }, [rawEnsName]);
 
   const { data: rawEnsAvatar } = useEnsAvatar({
-    name: normalizedEnsName,
+    name: ensName,
     chainId: MAINNET_CHAIN_ID,
     query: { enabled: !!ensName, staleTime: 1000 * 60 * 60 },
   });
@@ -416,8 +423,7 @@ export function WalletButton() {
     return `${checksummed.slice(0, 6)}...${checksummed.slice(-4)}`;
   };
 
-  const formatBalance = (val: bigint | undefined, decimals: number) => {
-    if (val === undefined) return "0";
+  const formatBalance = (val: bigint, decimals: number) => {
     // Use formatUnits (string-based) to avoid BigInt→Number precision loss
     const str = formatUnits(val, decimals);
     const num = parseFloat(str);
@@ -522,8 +528,7 @@ export function WalletButton() {
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Balance</span>
                 <span className="text-sm font-semibold text-hero-green">
-                  {formatBalance(balanceData?.value, balanceData?.decimals ?? 18)}{" "}
-                  {chain.nativeCurrency.symbol}
+                  {balanceData ? `${formatBalance(balanceData.value, balanceData.decimals)} ${chain.nativeCurrency.symbol}` : balanceFailed ? "Couldn’t be read" : "Reading…"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -724,16 +729,6 @@ export function WalletButton() {
                   );
                 })}
             </div>
-
-            {/* ─── WalletConnect status ────────────────────────────────── */}
-            {!hasWalletConnectConnector && (
-              <div className="rounded-lg bg-muted/50 p-2.5 text-center">
-                <p className="text-sm text-muted-foreground">
-                  <QrCode className="inline h-3 w-3 mr-1" />
-                  WalletConnect QR scanning available once Project ID is configured
-                </p>
-              </div>
-            )}
 
             <div className="text-center text-sm text-muted-foreground pt-1">
               By connecting, you agree to the{" "}
