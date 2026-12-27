@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 
 interface PageSEO {
@@ -172,18 +172,27 @@ export function trackSpaPageView(
   return true;
 }
 
+/**
+ * Kept outside the hook because the landing page and the app each mount it.
+ * Going from one to the other is a page view too.
+ */
+let previousPath: string | null = null;
+
+/** Records where the visitor is, and counts a page view when that changed. */
+export function trackNavigation(location: string, win?: GtagWindow): boolean {
+  const path = normalizeRoutePath(location);
+  const moved = previousPath !== null && previousPath !== path;
+  previousPath = path;
+  return moved && trackSpaPageView(location, win);
+}
+
 export function usePageSEO() {
   const [location] = useLocation();
-  const previousLocation = useRef<string | null>(null);
 
   useEffect(() => {
     applyPageSEO(location);
     removeStaleSeoContent(location);
-    const path = normalizeRoutePath(location);
-    if (previousLocation.current !== null && previousLocation.current !== path) {
-      trackSpaPageView(location);
-    }
-    previousLocation.current = path;
+    trackNavigation(location);
   }, [location]);
 }
 
