@@ -26,7 +26,7 @@ function hero_is_paused( string $path ): bool {
 	if ( ! hero_option( 'paused' ) || isset( hero_pages()[ $path ] ) ) {
 		return false;
 	}
-	return '/farm' === $path || in_array( $path, hero_facts()['paused'], true );
+	return in_array( $path, hero_facts()['paused'], true );
 }
 
 add_action( 'admin_init', function () {

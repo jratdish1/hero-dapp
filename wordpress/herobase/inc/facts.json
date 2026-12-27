@@ -152,7 +152,7 @@
    "name": "Repeat buys",
    "path": "/dca",
    "stripes": "t4 k1 g1",
-   "say": "Buy a fixed amount on a schedule instead of guessing the right moment. Traders call it dollar-cost averaging, or DCA.",
+   "say": "Plan regular buys, see what they’d get you, and put reminders in your calendar. You make each buy yourself.",
    "weave": "linear-gradient(90deg,#17716c 0% 36.36363636363637%,#24272f 36.36363636363637% 45.45454545454545%,#c9942b 45.45454545454545% 54.54545454545454%,#24272f 54.54545454545454% 63.63636363636363%,#17716c 63.63636363636363% 100%)"
   },
   {

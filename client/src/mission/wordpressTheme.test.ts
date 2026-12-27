@@ -25,6 +25,6 @@ describe("WordPress theme", () => {
 
   it("doesn't carry over the old site's made-up figures or flagged addresses", () => {
     const pages = read("inc/pages.php") + read("inc/facts.json");
-    for (const bad of ["348,321", "99.7%", "1,247", "$45,200", "47/100", "221.14", "152.97", "0x5e6f", "9mm.pro", "dextop.pro", "https://rhino.fi", "trufarms.com"]) expect(pages).not.toContain(bad);
+    for (const bad of ["348,321", "99.7%", "1,247", "$45,200", "47/100", "221.14", "152.97", "0x5e6f", "9mm.pro", "dextop.pro", "https://rhino.fi", "trufarms.com", "bridge.base.org"]) expect(pages).not.toContain(bad);
   });
 });

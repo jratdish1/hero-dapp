@@ -117,7 +117,7 @@ function hero_page_bootcamp(): string {
 			array( 'HERO / PLS', m_link( 'Emit Farm', 'https://emit.farm/farms' ), '67' ),
 			array( 'VETS / PLS', m_link( 'RhinoFi', 'https://www.rhinofi.win/dapp' ), '1' ),
 		)
-	) . m_p( 'RhinoFi on PulseChain is at rhinofi.win. The site at rhino.fi is a different company.', 'warning' ) . m_block( 'hero/app-button', array( 'path' => '/farm', 'label' => 'Open the farm tool' ) ), 'panel' )
+	) . m_p( 'RhinoFi on PulseChain is at rhinofi.win. The site at rhino.fi is a different company.', 'warning' ) . m_block( 'hero/app-button', array( 'path' => '/stake', 'label' => 'See the pools' ) ), 'panel' )
 	. m_split( 'The loop', 'The crew calls this the infinite money printer. It’s a nickname, not a promise. Every step depends on real trading and real funding, and any step can lose money.', m_block( 'hero/flywheel' ) );
 }
 
@@ -215,7 +215,7 @@ function hero_page_directory(): string {
 		),
 		'Bridges and buying' => array(
 			array( 'PulseChain bridge', 'https://bridge.pulsechain.com', 'The official bridge between Ethereum and PulseChain.' ),
-			array( 'Base bridge', 'https://bridge.base.org', 'Base’s own page for moving money from Ethereum.' ),
+			array( 'Superbridge', 'https://superbridge.app/?fromChainId=1&toChainId=8453', 'For moving money between Ethereum and Base. Base’s own docs send people here.' ),
 			array( 'Portal', 'https://portalbridge.com', 'Bridge between many networks.' ),
 			array( 'Coinbase', 'https://coinbase.com', 'Exchange that can send straight to Base.' ),
 			array( 'ChangeAngel', 'https://changeangel.io', 'Buy PulseChain coins with a card.' ),
