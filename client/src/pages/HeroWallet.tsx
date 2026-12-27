@@ -1,5 +1,5 @@
 /** Wallet tools: your address, a safety check before you send, and the bridges. Sending itself happens in your wallet app. */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { isAddress } from "viem";
@@ -50,13 +50,20 @@ function BeforeYouSend({ address }: { address: string }) {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [found, setFound] = useState<Finding[] | null>(null);
-  const edit = (set: (v: string) => void) => (v: string) => {
+  // A check takes a moment. If anything changes meanwhile, its answer is about other details and gets dropped.
+  const latest = useRef(0);
+  const edit = <V extends string>(set: (v: V) => void) => (v: V) => {
+    latest.current++;
     set(v);
     setFound(null);
+    setBusy(false);
   };
   const check = async () => {
+    const mine = ++latest.current;
     setBusy(true);
-    setFound(await inspect(to.trim(), amount, token, chainId, address, looseAmount(wallet, chainId, token)));
+    const answer = await inspect(to.trim(), amount, token, chainId, address, looseAmount(wallet, chainId, token));
+    if (latest.current !== mine) return;
+    setFound(answer);
     setBusy(false);
   };
   const clear = found?.every((f) => f.tone !== "stop");
@@ -65,7 +72,7 @@ function BeforeYouSend({ address }: { address: string }) {
       <h2>Check before you send</h2>
       <p className="dim pb-4">A transfer can’t be undone. Put the details in here first, then make it in your wallet app.</p>
       <form className="stack-s" onSubmit={(e) => { e.preventDefault(); void check(); }}>
-        <Choice label="Network" value={net} onChange={(v) => { setNet(v); setFound(null); }} options={[["369", "PulseChain"], ["8453", "Base"]]} />
+        <Choice label="Network" value={net} onChange={edit<"369" | "8453">(setNet)} options={[["369", "PulseChain"], ["8453", "Base"]]} />
         {here.length > 1 && <Choice label="Token" value={token} onChange={edit(setPicked)} options={here.map((h) => [h.symbol, h.symbol] as const)} />}
         <AmountField id="send-amount" label="Amount" unit={token} value={amount} onChange={edit(setAmount)} note={held ? `Balance ${qty(held.amount)}` : wallet.failed.includes(chainId) ? "Balance couldn’t be read" : `None on ${chainName(chainId)}`} under={held?.usd ? usd((held.usd / held.amount) * (Number(amount) || 0)) : undefined} />
         <div className="form"><div>
@@ -130,7 +137,7 @@ export default function HeroWallet() {
       ) : (
         <div className="two">
           <div className="stack">
-            <BeforeYouSend address={w.address} />
+            <BeforeYouSend key={w.address} address={w.address} />
             <Bridges />
             <Safety />
           </div>
