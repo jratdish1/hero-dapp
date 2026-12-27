@@ -70,8 +70,8 @@ export default function CreateProposal() {
     event.preventDefault();
     setError("");
 
-    if (!sanitizeString(title.trim())) { setError("Title is required"); return; }
-    if (!sanitizeString(description.trim())) { setError("Description is required"); return; }
+    if (!title.trim()) { setError("Title is required"); return; }
+    if (!description.trim()) { setError("Description is required"); return; }
     if (!isConnected || !address) { setError("Connect your wallet to create a proposal"); return; }
     if (!user) { setError("Sign in to create a proposal"); return; }
 
@@ -86,8 +86,8 @@ export default function CreateProposal() {
     }
 
     createProposal.mutate({
-      title: sanitizeString(title.trim()),
-      description: sanitizeString(description.trim()),
+      title: title.trim(),
+      description: description.trim(),
       walletAddress: address,
       category,
       chain,
