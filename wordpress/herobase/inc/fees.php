@@ -38,6 +38,7 @@ function hero_fee_read( array $src ): ?array {
 	}
 	foreach ( $src['pools'] as $k => $pool ) {
 		$asks[ "listed:$k" ] = '0xe5e31b13' . $pad( $pool );
+		$asks[ "exempt:$k" ] = '0x3f4218e0' . $pad( $pool );
 		$asks[ "rate:$k" ]   = '0x8c232838' . $pad( $pool );
 	}
 	$keys = array_keys( $asks );
@@ -61,7 +62,7 @@ function hero_fee_read( array $src ): ?array {
 		$out['split'][ $k ] = $got[ "split:$k" ];
 	}
 	foreach ( $src['pools'] as $k => $x ) {
-		$out['pools'][ $k ] = $got[ "listed:$k" ] ? $got[ "rate:$k" ] : 0;
+		$out['pools'][ $k ] = $got[ "listed:$k" ] && ! $got[ "exempt:$k" ] ? $got[ "rate:$k" ] : 0;
 	}
 	return max( $out['first'], $out['last'] ) <= 10000 && array_sum( $out['split'] ) <= 10000 ? $out : null;
 }
