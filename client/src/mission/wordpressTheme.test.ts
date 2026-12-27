@@ -42,11 +42,14 @@ describe("WordPress theme", () => {
     expect(files.filter((f) => !/defined\( 'ABSPATH' \) \|\| exit;/.test(read(f)))).toEqual([]);
   });
 
-  it("never takes a script's address from the page, where anyone who can write a post can put one", () => {
+  it("never takes the coin script's address or a copied address from the page, where anyone who can write a post can put one", () => {
     const view = read("assets/js/view.js");
     expect(view.match(/\bimport\(([^)]*)\)/g)).toEqual(["import(coinCode)"]);
     expect(view).toContain("const coinCode = document.currentScript?.dataset.coin;");
     expect(view).not.toMatch(/createElement\("script"\)|innerHTML|insertAdjacentHTML|\beval\(/);
     expect(read("inc/blocks.php")).not.toContain("data-module");
+    // Same for the Copy buttons: only addresses the server listed.
+    expect(view).toContain("if (!b || !heroAddresses.has(b.dataset.copy)) return;");
+    expect(view).toContain("document.currentScript?.dataset.addresses");
   });
 });

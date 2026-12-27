@@ -8,8 +8,9 @@
   const all = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const whole = (n) => n.toLocaleString("en-US");
   const narrow = () => innerWidth <= 820;
-  // Where the 3D coin's code is. From this script's own tag, never from the page: anyone who can write a post can write page markup.
+  // Both come from this script's own tag, never from the page: anyone who can write a post can write page markup.
   const coinCode = document.currentScript?.dataset.coin;
+  const heroAddresses = new Set(document.currentScript?.dataset.addresses?.split(" "));
 
   /* Menu button on small screens */
   all(".hero-bar").forEach((bar) => {
@@ -40,7 +41,8 @@
   /* Copy buttons */
   document.addEventListener("click", async (e) => {
     const b = e.target.closest?.("[data-copy]");
-    if (!b) return;
+    // A post could hold a button that looks like ours and copies a lookalike address.
+    if (!b || !heroAddresses.has(b.dataset.copy)) return;
     const label = (b.dataset.label ||= b.getAttribute("aria-label").replace(/^Copy /, ""));
     let said = "Copied";
     try {

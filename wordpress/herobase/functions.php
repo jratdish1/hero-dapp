@@ -111,11 +111,17 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_script( 'hero-ga', $url, array(), $ver, array( 'in_footer' => true ) );
 	wp_enqueue_script( 'hero-gtag', 'https://www.googletagmanager.com/gtag/js?id=' . rawurlencode( $id ), array( 'hero-ga' ), null, array( 'strategy' => 'async', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 } );
+/** Every address the Copy buttons may copy. */
+function hero_addresses(): array {
+	$f = hero_facts();
+	return array_values( array_unique( array_merge( array_column( $f['contracts'], 2 ), ...array_values( array_map( fn( $t ) => array_column( $t['at'], 1 ), $f['tokens'] ) ) ) ) );
+}
+
 /** Values the scripts need, on their own tags. The site's security headers don't allow inline scripts, and page markup can't be trusted. */
 add_filter( 'script_loader_tag', function ( $tag, $handle ) {
 	$data = array(
 		'hero-ga'   => fn() => 'data-id="' . esc_attr( hero_option( 'ga' ) ) . '"',
-		'hero-view' => fn() => 'data-coin="' . esc_url( implode( '?ver=', hero_asset( 'assets/js/coin.js' ) ) ) . '"',
+		'hero-view' => fn() => 'data-coin="' . esc_url( implode( '?ver=', hero_asset( 'assets/js/coin.js' ) ) ) . '" data-addresses="' . esc_attr( implode( ' ', hero_addresses() ) ) . '"',
 	)[ $handle ] ?? null;
 	return $data ? str_replace( ' src=', ' ' . $data() . ' src=', $tag ) : $tag;
 }, 10, 2 );
