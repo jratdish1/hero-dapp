@@ -1,21 +1,9 @@
-import { trpc } from "@/lib/trpc";
+/** Ask about HERO. Answers come from an AI model on our server, and it can be wrong. */
 import { useState, useRef, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { useNetwork } from "../contexts/NetworkContext";
-import { NetworkBadge } from "../components/NetworkSwitcher";
-import { sanitizeString } from "../lib/validation";
-import { disableMermaidDiagrams } from "../lib/csp-safe-markdown";
-import { Streamdown } from "streamdown";
-import {
-  Bot,
-  Send,
-  Sparkles,
-  TrendingUp,
-  Shield,
-  AlertTriangle,
-  Loader2,
-  Trash2,
-} from "lucide-react";
+import { useNetwork } from "@/contexts/NetworkContext";
+import { trpc } from "@/lib/trpc";
+import { AiText } from "@/mission/AiText";
+import { Out } from "@/mission/ui";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -23,27 +11,11 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-const QUICK_PROMPTS = [
-  {
-    icon: TrendingUp,
-    label: "HERO Price Analysis",
-    prompt: "Analyze the current market conditions for $HERO token on PulseChain. What are the key support and resistance levels? What's the bullish and bearish case?",
-  },
-  {
-    icon: TrendingUp,
-    label: "VETS Market Outlook",
-    prompt: "What's the market outlook for $VETS token? Analyze recent trading volume, liquidity depth, and potential catalysts for price movement.",
-  },
-  {
-    icon: Shield,
-    label: "Farm Yield Strategy",
-    prompt: "Compare the yield farming opportunities for $HERO and $VETS across Emit Farm, RhinoFi, and TruFarms. Which pairs offer the best risk-adjusted returns?",
-  },
-  {
-    icon: AlertTriangle,
-    label: "Scam Detection Tips",
-    prompt: "What are the top red flags to watch for when evaluating new PulseChain tokens? How can I verify if a token contract is safe?",
-  },
+const QUESTIONS = [
+  "How do I check that a token contract is the real HERO?",
+  "What are the warning signs of a scam token on PulseChain?",
+  "Explain a liquidity pool like I’ve never used one.",
+  "What’s the difference between HERO on PulseChain and HERO on Base?",
 ];
 
 const MAX_INPUT_LENGTH = 2000;
@@ -54,12 +26,11 @@ export default function AiAssistant() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const aiChat = trpc.ai.chat.useMutation();
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > 0) messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
 
   const sendMessage = async (content: string) => {
@@ -94,7 +65,7 @@ export default function AiAssistant() {
       const errorMsg: ChatMessage = {
         role: "assistant",
         content:
-          "Sorry, I'm having trouble connecting right now. Please try again in a moment.",
+          "The assistant didn’t answer. Your message is above, so you can send it again in a minute.",
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -115,155 +86,45 @@ export default function AiAssistant() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] border-2 border-white/30 rounded-2xl mx-2 my-2 overflow-hidden shadow-[0_0_15px_rgba(255,255,255,0.05)]">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/50 px-6 py-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-hero-orange/20 to-hero-green/20 border border-hero-orange/30">
-            <Bot className="h-5 w-5 text-hero-orange" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
-              HERO AI Assistant
-              <Sparkles className="h-4 w-4 text-hero-orange" />
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Powered by Grok — Market analysis, scam detection, and DeFi strategy
-            </p>
-          </div>
+    <div className="mcp">
+      <header>
+        <div>
+          <h1>Ask about HERO</h1>
+          <p>Plain answers on HERO, pools and staying safe. An AI writes them, so check anything that costs you money.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <NetworkBadge />
-          {messages.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearChat}
-              className="text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 className="h-4 w-4 mr-1" />
-              Clear
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+        {messages.length > 0 && <button type="button" className="act ghost" onClick={clearChat}>Start over</button>}
+      </header>
+      <section className="pane key">
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full gap-6">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-hero-orange/20 to-hero-green/20 border border-hero-orange/20">
-              <Bot className="h-8 w-8 text-hero-orange" />
-            </div>
-            <div className="text-center max-w-md">
-              <h2 className="text-xl font-bold text-foreground mb-2">
-                What can I help you with?
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Ask me about $HERO and $VETS market analysis, farm yield
-                strategies, scam detection, or any DeFi question on{" "}
-                {chain.name}.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
-              {QUICK_PROMPTS.map((qp) => (
-                <button
-                  key={qp.label}
-                  onClick={() => sendMessage(qp.prompt)}
-                  className="flex items-center gap-2 rounded-xl border border-border/50 bg-card/50 p-3 text-left text-sm transition-all hover:bg-card hover:border-hero-orange/30 group"
-                >
-                  <qp.icon className="h-4 w-4 text-muted-foreground group-hover:text-hero-orange shrink-0" />
-                  <span className="text-foreground/80 group-hover:text-foreground">
-                    {qp.label}
-                  </span>
-                </button>
-              ))}
-            </div>
+          <div className="pb-6">
+            <h2 className="pb-4">Start with one of these</h2>
+            <ul className="rows">
+              {QUESTIONS.map((q) => <li key={q}><span>{q}</span><button type="button" className="act ghost" onClick={() => sendMessage(q)} aria-label={`Ask: ${q}`}>Ask</button></li>)}
+            </ul>
           </div>
         ) : (
-          <>
+          <div className="talk" role="log" aria-label="Conversation">
             {messages.map((msg, i) => (
-              <div
-                key={i}
-                className={`flex gap-3 ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
-                }`}
-              >
-                {msg.role === "assistant" && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-hero-orange/20 to-hero-green/20 border border-hero-orange/30">
-                    <Bot className="h-4 w-4 text-hero-orange" />
-                  </div>
-                )}
-                <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                    msg.role === "user"
-                      ? "bg-hero-orange/20 border border-hero-orange/30 text-foreground"
-                      : "bg-card border border-border/50 text-foreground"
-                  }`}
-                >
-                  {msg.role === "assistant" ? (
-                    <div className="prose prose-invert prose-sm max-w-none">
-                      <Streamdown>{disableMermaidDiagrams(sanitizeString(msg.content))}</Streamdown>
-                    </div>
-                  ) : (
-                    <p className="text-sm">{msg.content}</p>
-                  )}
-                  <p className="text-[10px] text-muted-foreground mt-1">
-                    {msg.timestamp.toLocaleTimeString()}
-                  </p>
-                </div>
+              <div key={i} data-who={msg.role === "user" ? "you" : "ai"}>
+                {msg.role === "assistant" ? (
+                  <div className="prose prose-invert max-w-none"><AiText>{msg.content}</AiText></div>
+                ) : <p>{msg.content}</p>}
+                <small>{msg.role === "user" ? "You" : "AI"}, {msg.timestamp.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small>
               </div>
             ))}
-            {isLoading && (
-              <div className="flex gap-3 justify-start">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-hero-orange/20 to-hero-green/20 border border-hero-orange/30">
-                  <Bot className="h-4 w-4 text-hero-orange" />
-                </div>
-                <div className="rounded-2xl bg-card border border-border/50 px-4 py-3">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Analyzing...
-                  </div>
-                </div>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
-          </>
-        )}
-      </div>
-
-      {/* Input Area */}
-      <div className="border-t border-border/50 px-6 py-4">
-        <div className="flex items-end gap-3 max-w-3xl mx-auto">
-          <div className="flex-1 relative">
-            <textarea
-              maxLength={MAX_INPUT_LENGTH} ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={`Ask about $HERO, $VETS, or anything on ${chain.name}...`}
-              rows={1}
-              className="w-full resize-none rounded-xl border-2 border-white/40 bg-card/50 px-4 py-3 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white/60"
-              style={{ maxHeight: "120px" }}
-            />
+            {isLoading && <div data-who="ai" role="status"><p className="dim">Thinking…</p></div>}
+            <div ref={messagesEndRef} className="!p-0" />
           </div>
-          <Button
-            onClick={() => sendMessage(input)}
-            disabled={!input.trim() || isLoading}
-            className="bg-gradient-to-r from-hero-orange to-hero-green text-black font-semibold hover:opacity-90 shrink-0"
-            size="icon"
-          >
-            {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-        <p className="text-center text-[10px] text-muted-foreground mt-2">
-          Powered by Grok (xAI) — Not financial advice. Always DYOR.
-        </p>
-      </div>
+        )}
+        <form className="form border-t border-[var(--hair)] pt-4" onSubmit={(e) => { e.preventDefault(); void sendMessage(input); }}>
+          <div>
+            <label htmlFor="ask">Your question about {chain.name} or HERO</label>
+            <textarea id="ask" className="text-in !min-h-[84px]" rows={2} maxLength={MAX_INPUT_LENGTH} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKeyDown} />
+          </div>
+          <button type="submit" className="act" disabled={!input.trim() || isLoading}>{isLoading ? "Waiting for the answer…" : "Ask"}</button>
+        </form>
+        <p className="hint pt-4">Never type your seed phrase or password here. This isn’t financial advice. Want a person? <Out href="https://t.me/VetsInCrypto/1">Ask on Telegram</Out></p>
+      </section>
     </div>
   );
 }

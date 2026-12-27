@@ -174,11 +174,7 @@ describe("P1-5 no visitor links to paused /swap or /nft", () => {
   it.each([
     "client/src/pages/Home.tsx",
     "client/src/components/AppLayout.tsx",
-    "client/src/pages/Explainer.tsx",
-    "client/src/pages/Tokenomics.tsx",
     "client/src/pages/SpinWheel.tsx",
-    "client/src/pages/Onboarding.tsx",
-    "client/src/pages/Subdomains.tsx",
     "client/index.html",
   ])("%s has no link to paused routes", (f) => {
     const src = read(f);

@@ -24,43 +24,43 @@ const ORIGIN = "https://herobase.io";
 /** Real SPA routes from client/src/App.tsx (exact paths, not redirects). */
 export const REAL_ROUTES = [
   { path: "/", title: "HERO Dapp - PulseChain DEX Aggregator", description: "Trade $HERO and $VETS on PulseChain and BASE. DEX aggregator with gasless swaps, DCA orders, limit orders, portfolio tracking, and LP staking.", changefreq: "weekly", priority: "1.0", index: true },
-  { path: "/swap", title: "Swap | HERO Dapp", description: "Swap $HERO, $VETS and other tokens on PulseChain and BASE with the HERO DEX aggregator.", changefreq: "daily", priority: "0.9", index: false, robots: "noindex, nofollow" },
-  { path: "/wallet", title: "Wallet | HERO Dapp", description: "Open the in-app HERO Wallet to view balances and manage assets in the HERO ecosystem.", changefreq: "weekly", priority: "0.6", index: false, robots: "noindex, follow" },
-  { path: "/portfolio", title: "Portfolio | HERO Dapp", description: "Track your HERO and VETS portfolio, balances and performance in the HERO Dapp.", changefreq: "daily", priority: "0.7", index: false, robots: "noindex, follow" },
-  { path: "/dashboard", title: "Dashboard | HERO Dapp", description: "Your HERO Dapp dashboard for trading, staking and ecosystem activity.", changefreq: "daily", priority: "0.8", index: false, robots: "noindex, follow" },
-  { path: "/dca", title: "DCA Orders | HERO Dapp", description: "Set dollar-cost averaging orders for $HERO and $VETS on PulseChain and BASE.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, follow" },
-  { path: "/limits", title: "Limit Orders | HERO Dapp", description: "Place limit orders on the HERO DEX aggregator.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, follow" },
-  { path: "/approvals", title: "Token Approvals | HERO Dapp", description: "Review and manage token approvals for the HERO Dapp. Use a trusted revoke tool before connecting a wallet.", changefreq: "monthly", priority: "0.6", index: false, robots: "noindex, follow" },
+  { path: "/swap", title: "Swap | HERO Dapp", description: "See what buying HERO costs at any size, fees and price impact included, before you trade on PulseChain or Base.", changefreq: "daily", priority: "0.9", index: false, robots: "noindex, nofollow" },
+  { path: "/wallet", title: "Wallet | HERO Dapp", description: "Copy your address, check one before you send to it, and find the official PulseChain and Base bridges.", changefreq: "weekly", priority: "0.6", index: false, robots: "noindex, follow" },
+  { path: "/portfolio", title: "Portfolio | HERO Dapp", description: "Paste a wallet address to see its HERO, VETS and coins on PulseChain and Base. No connection needed.", changefreq: "daily", priority: "0.7", index: false, robots: "noindex, follow" },
+  { path: "/dashboard", title: "Dashboard | HERO Dapp", description: "Your holdings, HERO and VETS prices, and the pools behind them, on one screen.", changefreq: "daily", priority: "0.8", index: false, robots: "noindex, follow" },
+  { path: "/dca", title: "DCA Orders | HERO Dapp", description: "Plan regular buys of HERO or VETS and add reminders to your calendar. You make each buy yourself.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, follow" },
+  { path: "/limits", title: "Limit Orders | HERO Dapp", description: "Name your price for a HERO trade on PulseChain and see how the order gets filled.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, follow" },
+  { path: "/approvals", title: "Token Approvals | HERO Dapp", description: "See which contracts can spend the tokens in your wallet on PulseChain and Base.", changefreq: "monthly", priority: "0.6", index: false, robots: "noindex, follow" },
   { path: "/bootcamp", title: "Boot Camp | HERO Dapp", description: "HERO Boot Camp: learn and participate in the HERO ecosystem programs.", changefreq: "weekly", priority: "0.7", index: true },
-  { path: "/stake", title: "Stake HERO | HERO Dapp", description: "Stake HERO and view staking options in the HERO Dapp.", changefreq: "weekly", priority: "0.8", index: true },
-  { path: "/stake/base", title: "Stake on Base | HERO Dapp", description: "Stake HERO on Base in the HERO Dapp.", changefreq: "weekly", priority: "0.7", index: true },
-  { path: "/stake/dai", title: "Stake HERO to DAI | HERO Dapp", description: "Stake HERO and earn DAI in the HERO Dapp.", changefreq: "weekly", priority: "0.7", index: true },
+  { path: "/stake", title: "Stake HERO | HERO Dapp", description: "HERO pools on PulseChain and Base: what they earned lately, and what happens when the price moves.", changefreq: "weekly", priority: "0.8", index: true },
+  { path: "/stake/base", title: "Stake on Base | HERO Dapp", description: "HERO pools on Base: what they earned lately, and what happens when the price moves.", changefreq: "weekly", priority: "0.7", index: true },
+  { path: "/stake/dai", title: "Stake HERO to DAI | HERO Dapp", description: "Stake HERO and get paid in DAI. See what it pays, how the lock works, and how to leave without a penalty.", changefreq: "weekly", priority: "0.7", index: true },
   { path: "/media", title: "Media | HERO Dapp", description: "News, videos and media from the HERO ecosystem and VIC Foundation.", changefreq: "weekly", priority: "0.6", index: true },
-  { path: "/ai", title: "AI Assistant | HERO Dapp", description: "Ask the HERO AI assistant about the Dapp, tokenomics and ecosystem.", changefreq: "monthly", priority: "0.6", index: false, robots: "noindex, follow" },
+  { path: "/ai", title: "AI Assistant | HERO Dapp", description: "Ask about HERO, liquidity pools and common scams. An AI writes the answers, so check anything that costs you money.", changefreq: "monthly", priority: "0.6", index: false, robots: "noindex, follow" },
   { path: "/tokenomics", title: "Tokenomics | HERO Dapp", description: "HERO tokenomics: supply, utility and how the token supports the VIC Foundation mission.", changefreq: "monthly", priority: "0.8", index: true },
-  { path: "/nft", title: "NFT Collection | HERO Dapp", description: "Explore the HERO military-rank NFT collection.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, nofollow" },
+  { path: "/nft", title: "NFT Collection | HERO Dapp", description: "HERO Cards: troops, first responders and warriors from history, drawn as collectible cards.", changefreq: "weekly", priority: "0.7", index: false, robots: "noindex, nofollow" },
   { path: "/ecosystem", title: "Ecosystem | HERO Dapp", description: "Discover projects and partners in the HERO and VIC Foundation ecosystem.", changefreq: "monthly", priority: "0.6", index: true },
   { path: "/community", title: "Community | HERO Dapp", description: "Community updates, posts and resources from HERO and the VIC Foundation.", changefreq: "weekly", priority: "0.7", index: true },
   { path: "/community-hub", title: "Community Hub | HERO Dapp", description: "The HERO Community Hub for galleries, events and member highlights.", changefreq: "weekly", priority: "0.6", index: true },
   { path: "/dao", title: "DAO | HERO Dapp", description: "HERO DAO overview: governance, proposals, delegates and treasury.", changefreq: "weekly", priority: "0.7", index: true },
-  { path: "/dao/proposals", title: "DAO Proposals | HERO Dapp", description: "Browse and vote on HERO DAO proposals.", changefreq: "weekly", priority: "0.6", index: true },
-  { path: "/dao/proposals/create", title: "Create a Proposal | HERO Dapp", description: "Create a new HERO DAO proposal.", changefreq: "monthly", priority: "0.4", index: false },
-  { path: "/dao/treasury", title: "DAO Treasury | HERO Dapp", description: "View the HERO DAO treasury.", changefreq: "monthly", priority: "0.6", index: true },
-  { path: "/dao/delegates", title: "DAO Delegates | HERO Dapp", description: "View and choose HERO DAO delegates.", changefreq: "monthly", priority: "0.6", index: true },
+  { path: "/dao/proposals", title: "DAO Proposals | HERO Dapp", description: "Read ideas from the HERO community and see how people voted. Votes guide the team and don’t move money.", changefreq: "weekly", priority: "0.6", index: true },
+  { path: "/dao/proposals/create", title: "Create a Proposal | HERO Dapp", description: "Put an idea in front of the HERO community.", changefreq: "monthly", priority: "0.4", index: false },
+  { path: "/dao/treasury", title: "DAO Treasury | HERO Dapp", description: "Where to see the VIC Foundation’s own books, and what a community vote can and can’t do.", changefreq: "monthly", priority: "0.6", index: true },
+  { path: "/dao/delegates", title: "DAO Delegates | HERO Dapp", description: "Past HERO DAO delegates, kept as a public record. Delegating is switched off.", changefreq: "monthly", priority: "0.6", index: true },
   { path: "/bots", title: "ABLE Bots | HERO Dapp", description: "Learn about ABLE bots in the HERO ecosystem.", changefreq: "monthly", priority: "0.6", index: true },
   { path: "/start", title: "Start Here | HERO Dapp", description: "Get started with the HERO Dapp: a short onboarding for veterans and new users.", changefreq: "monthly", priority: "0.5", index: true },
   { path: "/explainer", title: "Explainer | HERO Dapp", description: "Watch the HERO Dapp explainer and learn how the ecosystem works.", changefreq: "monthly", priority: "0.5", index: true },
   { path: "/directory", title: "Ecosystem Directory | HERO Dapp", description: "Directory of HERO and VIC Foundation ecosystem projects.", changefreq: "monthly", priority: "0.6", index: true },
-  { path: "/dex-analytics", title: "DEX Analytics | HERO Dapp", description: "DEX analytics and pool insights for the HERO aggregator.", changefreq: "weekly", priority: "0.6", index: true },
-  { path: "/burn", title: "Buy and Burn | HERO Dapp", description: "Follow HERO buy-and-burn activity.", changefreq: "weekly", priority: "0.6", index: true },
-  { path: "/nft-mint", title: "NFT Mint | HERO Dapp", description: "Mint HERO military-rank NFTs.", changefreq: "monthly", priority: "0.5", index: true },
-  { path: "/dao-proposals", title: "Vote | HERO Dapp", description: "Vote on HERO DAO proposals.", changefreq: "weekly", priority: "0.5", index: false, robots: "noindex, follow" },
+  { path: "/dex-analytics", title: "DEX Analytics | HERO Dapp", description: "Where HERO and VETS trade on PulseChain and Base, how deep each pool is, and how busy it was today.", changefreq: "weekly", priority: "0.6", index: true },
+  { path: "/burn", title: "Buy and Burn | HERO Dapp", description: "How much HERO has been burned for good, read straight from PulseChain.", changefreq: "weekly", priority: "0.6", index: true },
+  { path: "/nft-mint", title: "NFT Mint | HERO Dapp", description: "How minting a HERO Card works, and whether minting is open.", changefreq: "monthly", priority: "0.5", index: true },
+  { path: "/dao-proposals", title: "Vote | HERO Dapp", description: "What the HERO community is deciding right now.", changefreq: "weekly", priority: "0.5", index: false, robots: "noindex, follow" },
   { path: "/giveaways", title: "Giveaways | HERO Dapp", description: "Current HERO community giveaways.", changefreq: "weekly", priority: "0.5", index: true },
   { path: "/holder-rewards", title: "Holder Rewards | HERO Dapp", description: "HERO holder rewards and benefits.", changefreq: "weekly", priority: "0.5", index: true },
-  { path: "/spin", title: "Spin Wheel | HERO Dapp", description: "The HERO spin wheel.", changefreq: "weekly", priority: "0.4", index: false, robots: "noindex, follow" },
+  { path: "/spin", title: "Spin Wheel | HERO Dapp", description: "One free HERO spin a day. See your chances before you play.", changefreq: "weekly", priority: "0.4", index: false, robots: "noindex, follow" },
   { path: "/beta-disclaimer", title: "Beta Disclaimer | HERO Dapp", description: "Beta software disclaimer for the HERO Dapp.", changefreq: "yearly", priority: "0.3", index: true },
   { path: "/disclaimer", title: "Disclaimer | HERO Dapp", description: "Software disclaimer for the HERO Dapp.", changefreq: "yearly", priority: "0.3", index: true },
-  { path: "/login", title: "Login | HERO Dapp", description: "Sign in to the HERO Dapp.", changefreq: "yearly", priority: "0.1", index: false, robots: "noindex, follow" },
+  { path: "/login", title: "Login | HERO Dapp", description: "Sign-in for the site’s operator.", changefreq: "yearly", priority: "0.1", index: false, robots: "noindex, follow" },
 ];
 
 /** Client-side Redirect routes in App.tsx — served as nginx 301s. */
@@ -141,88 +141,86 @@ export const APP_ONLY_NOINDEX = [
 
 export const SEO_CONTENT = {
   "/stake": {
-    h1: "Stake HERO and VETS",
+    h1: "Pool staking for HERO and VETS",
     body: [
-      "The HERO Stake page lists the staking options for $HERO and $VETS across PulseChain and Base, with live pool data, prices and liquidity for the HERO/VETS pairs.",
-      "On PulseChain, native HERO staking pools run through MasterChef V2, alongside partner staking protocols that use liquidity bonding to support the HERO/VETS community.",
-      "On Base, HERO liquidity pairs trade on Uniswap V3 and Aerodrome, and the HERO Stake DApp adds Zap deposits, a leaderboard and the Buy &amp; Burn controls.",
-      "Buy &amp; Burn: when the burn period elapses, anyone can trigger the buyAndBurn() function to buy HERO from the market and burn it permanently, reducing supply.",
-      "HERO supports the VIC Foundation, a 501(c)(3) nonprofit supporting military veterans and first responders.",
+      "See the pools HERO trades in on PulseChain and Base: how much is in each one, how much traded in the last 24 hours, and what the fees would add up to over a year at that pace.",
+      "Add HERO and a second token to a pool and you earn a cut of every trade. Some pools can also be staked at a partner farm for extra rewards. Farms are run by other teams, and HERO can’t get tokens back from them.",
+      "Pools carry a real risk. When one token rises or falls against the other, you can end up with less than if you’d just held both. The page has a slider that shows how much.",
+      "Nothing on this page is financial advice.",
     ],
-    links: [["/stake/dai", "HERO staking (earn DAI)"], ["/stake/base", "Stake on Base"], ["/burn", "Buy &amp; Burn"], ["/tokenomics", "Tokenomics"]],
+    links: [["/stake/dai", "Stake HERO, earn DAI"], ["/stake/base", "Pools on Base"], ["/burn", "Burn tracker"], ["/tokenomics", "Tokenomics"]],
   },
   "/stake/base": {
-    h1: "HERO Stake on Base",
+    h1: "HERO pools on Base",
     body: [
-      "Provide liquidity for HERO on the Base network (chain ID 8453) and earn rewards. This page is marked BETA.",
-      "The ZAP feature lets you add liquidity with a single token, with no need to split 50/50 manually: Aerodrome handles the split automatically.",
-      "Pool cards show live status, liquidity and charts, with links to BaseScan and DexScreener for on-chain verification.",
+      "The HERO pools on the Base network, with how much is in each one, how much traded in the last 24 hours, and what the fees would add up to over a year at that pace.",
+      "Each pool links to its chart, so you can check the numbers yourself. Rewards from partner farms come on top, and those farms are run by other teams.",
+      "If HERO’s price moves a lot against the other token, a pool can leave you with less than just holding. Nothing on this page is financial advice.",
     ],
-    links: [["/stake", "All staking options"], ["/burn", "Buy &amp; Burn"], ["/ecosystem", "Ecosystem"]],
+    links: [["/stake", "All pools"], ["/stake/dai", "Stake HERO, earn DAI"], ["/dex-analytics", "Every HERO and VETS pool"]],
   },
   "/stake/dai": {
-    h1: "HERO Staking: Earn DAI",
+    h1: "Stake HERO, earn DAI",
     body: [
-      "Stake HERO to earn DAI rewards. Connect a wallet to stake, view your position, and claim rewards when they are available.",
-      "When the reward pool is paused pending funding, new stakes and reward claims are temporarily disabled, while emergency withdrawals remain available. The page shows the current pool status.",
-      "Staking requires a Web3 wallet on a supported network. Nothing on this page is financial advice.",
+      "Lock HERO in the staking contract on PulseChain or Base and it pays you DAI, a coin built to track the dollar. The page reads what it pays right now from the contract, and says so when it pays nothing.",
+      "Staked HERO is locked for a set time. Taking out part of it early costs a penalty. The full withdrawal collects your DAI and returns everything you staked, with no penalty, at any time.",
+      "The page shows whether new stakes are open. Never send HERO or DAI to a wallet address because someone says it will top up the pool. Nothing here is financial advice.",
     ],
-    links: [["/stake", "All staking options"], ["/tokenomics", "Tokenomics"], ["/dao", "HERO DAO"]],
+    links: [["/stake", "Pool staking"], ["/tokenomics", "Tokenomics"], ["/dao", "HERO DAO"]],
   },
   "/dao/proposals": {
-    h1: "HERO DAO Proposals",
+    h1: "HERO community proposals",
     body: [
-      "Review advisory-v1 proposals, frozen legacy records, and external Snapshot proposals for the HERO DAO.",
-      "Governance in advisory v1 is non-binding: proposals and votes are community records, queued and executed proposal states are blocked, and no wallet transaction is created.",
-      "One authenticated account and its permanently bound wallet receive one advisory vote. New advisory proposals can be drafted from the New Advisory Proposal page, and external votes live on Snapshot (hero-dao.eth).",
+      "Ideas from the HERO community and how people voted on them. The list holds votes run here, older records that are now frozen, and votes held on Snapshot, an outside voting site.",
+      "Each signed-in account gets one vote. The number of tokens you hold doesn’t change that.",
+      "Votes are advice. They guide the team, but they can’t move money, change a contract or start a transaction.",
     ],
-    links: [["/dao", "DAO overview"], ["/dao/treasury", "DAO Treasury"], ["/dao/delegates", "DAO Delegates"]],
+    links: [["/dao", "About the DAO"], ["/dao/treasury", "Treasury"], ["/dao/delegates", "Old delegate records"]],
   },
   "/dao/treasury": {
-    h1: "HERO DAO Treasury Reference",
+    h1: "Follow the money",
     body: [
-      "Read-only external information. Advisory v1 has no treasury execution authority.",
-      "This application does not verify, hold, spend, transfer, queue, or execute treasury assets through advisory governance. No token-weighted or NFT-boosted treasury authority is enabled.",
-      "The embedded VIC Foundation external dashboard is an unverified external source: its values, balances, wallet ownership and update timing are not governance receipts or application-verified treasury state.",
-      "Any actual treasury wallets, custody policies, spending controls and nonprofit operations exist outside this advisory application and require separate verification.",
+      "HERO gives to the VIC Foundation, a 501(c)(3) nonprofit for military veterans and first responders. The foundation runs its own books, and its dashboard is where to look for balances, wallets and update times.",
+      "This app doesn’t hold, move or check that money. A community vote here is advice, and it can’t spend anything.",
+      "We link to the foundation’s dashboard and documents instead of repeating their figures, so you always see them at the source.",
     ],
-    links: [["/dao", "DAO overview"], ["/dao/proposals", "DAO Proposals"], ["https://dashboard.vicfoundation.com", "VIC Foundation external dashboard"]],
+    links: [["/dao", "About the DAO"], ["/dao/proposals", "Proposals"], ["https://dashboard.vicfoundation.com", "VIC Foundation dashboard"]],
   },
   "/dao/delegates": {
-    h1: "HERO DAO Historical Delegates",
+    h1: "Past HERO DAO delegates",
     body: [
-      "Delegate and delegation records are retained for historical transparency only.",
-      "Delegation is disabled in advisory v1. Register, update, create and revoke operations fail closed server-side, and no voting weight is transferred.",
-      "Under the current advisory model, one authenticated account and its permanently bound wallet receive one advisory vote. Token-weighted delegation and binding execution remain disabled until a separately audited release.",
+      "People who once voted on behalf of others in the HERO DAO, with their old voting weight and how many votes they cast. We keep the list so the history stays public.",
+      "Delegating is switched off. Each account now has one vote, and you can’t hand yours to someone else.",
+      "Nothing on this page carries any weight in a vote today.",
     ],
-    links: [["/dao", "DAO overview"], ["/dao/proposals", "DAO Proposals"], ["/dao/treasury", "DAO Treasury"]],
+    links: [["/dao", "About the DAO"], ["/dao/proposals", "Proposals"], ["/dao/treasury", "Treasury"]],
   },
   "/dex-analytics": {
-    h1: "DEX Analytics for HERO and VETS",
+    h1: "Every HERO and VETS pool",
     body: [
-      "DEX analytics and pool insights for the HERO aggregator: HERO and VETS liquidity, 24-hour trading volume, and the list of HERO and VETS liquidity pools.",
-      "Pool rows link out to DexScreener so liquidity and volume can be checked against public market data.",
-      "Figures load live in the app and change over time. Nothing on this page is financial advice.",
+      "Where HERO and VETS trade on PulseChain and Base. Sort the pools by how much is in them, how much traded in the last 24 hours, or how the price moved today.",
+      "Each pool links to its chart on DexScreener, where the figures come from. A pool with little in it moves a lot on small trades, so check the depth before you buy.",
+      "The figures load live and change all day. Nothing on this page is financial advice.",
     ],
-    links: [["/stake", "Stake"], ["/burn", "Buy &amp; Burn"], ["/tokenomics", "Tokenomics"]],
+    links: [["/stake", "Pool staking"], ["/burn", "Burn tracker"], ["/tokenomics", "Tokenomics"]],
   },
   "/burn": {
-    h1: "HERO Buy and Burn",
+    h1: "HERO burn tracker",
     body: [
-      "Follow HERO buy-and-burn activity: burn progress, total burned against the 100M total supply, burn percentage, circulating supply and the current HERO price.",
-      "How it works: fees from HERO ecosystem services (swaps, farms, staking) generate revenue. That revenue is used to buy HERO tokens from the open market, and the bought HERO is sent to the dead address (0x000...dEaD), permanently removing it from supply.",
-      "Burn totals are shown with on-chain verification links so the burned amounts can be checked independently.",
+      "How much HERO has been burned, read straight from PulseChain. Burned HERO sits at an address nobody holds the key to, so it can never be spent.",
+      "HERO’s own fee on PulseChain trades is split a few ways, and one part buys HERO from the market to burn it. More trading means more burned.",
+      "A smaller supply doesn’t guarantee a higher price. You can check the total yourself on PulseScan.",
     ],
-    links: [["/tokenomics", "Tokenomics"], ["/stake", "Stake"], ["/dex-analytics", "DEX Analytics"]],
+    links: [["/tokenomics", "Tokenomics"], ["/stake", "Pool staking"], ["/dex-analytics", "Every HERO and VETS pool"]],
   },
   "/nft-mint": {
-    h1: "Mint HERO Military-Rank NFT Cards",
+    h1: "Mint a HERO Card",
     body: [
-      "Mint HERO Cards, the HERO military-rank NFT collection. The actual card is assigned randomly at mint through on-chain randomization, and the collection is capped at 1,500 cards.",
-      "How minting works: connect your wallet on Base or PulseChain, choose a quantity (1-20) and confirm the transaction. After all 1,500 cards are minted, the collection owner triggers on-chain randomization using a future block hash. Each card is then revealed with its unique artwork from IPFS.",
-      "Holder utility: a 2% fee discount on HeroBase DEX swaps for holders, spin wheel access for holders of at least 1 HERO Card, and tiered rewards. Minting may not be open yet; the mint button shows the current status.",
+      "HERO Cards are collectible cards of troops, first responders and warriors from history. 1,500 can ever exist, on Base and PulseChain.",
+      "You pick up to 20 and confirm in your wallet. Which cards you got stays hidden until the whole set is gone. Then a future block shuffles the order, so nobody can pick the rare ones.",
+      "Today a card is art you own. Ideas for holder extras aren’t live. The page shows whether minting is open, and you should never buy or mint from a card contract it says is being replaced.",
     ],
-    links: [["/ecosystem", "Ecosystem"], ["/start", "Start Here"]],
+    links: [["/ecosystem", "Ecosystem"], ["/start", "Start here"]],
   },
 };
 
@@ -231,10 +229,10 @@ export function seoContentHtml(path) {
   if (!c) return "";
   const paras = c.body.map((t) => `<p style="margin:0 0 10px 0">${t}</p>`).join("");
   const links = (c.links || [])
-    .map(([href, label]) => `<a href="${href}" style="color:#ff8c00">${label}</a>`)
+    .map(([href, label]) => `<a href="${href}" style="color:#43c0b6">${label}</a>`)
     .join(" · ");
   return (
-    `<section id="hero-seo-content" data-route="${path}" aria-label="About this page" style="background:#0a0a0a;color:#d4d4d4;padding:20px;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.6;border-top:1px solid rgba(255,140,0,0.25)">` +
+    `<section id="hero-seo-content" data-route="${path}" aria-label="About this page" style="background:#0a0a0c;color:#a7abb4;padding:36px 20px;font-family:Overpass,system-ui,sans-serif;font-size:16px;line-height:1.6;border-top:1px solid rgba(212,175,55,0.28)">` +
     `<div style="max-width:960px;margin:0 auto"><h2 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${c.h1}</h2>${paras}` +
     (links ? `<p style="margin:0">${links}</p>` : "") +
     `</div></section>\n`
@@ -244,8 +242,8 @@ export function seoContentHtml(path) {
 export function navHtml() {
   const links = NAV_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join(" · ");
   return (
-    `<footer id="hero-seo-nav" style="background:#0a0a0a;color:#fafafa;padding:16px 20px;font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.7;border-top:1px solid rgba(255,140,0,0.25)">` +
-    `<nav aria-label="Site"><p style="margin:0 0 8px 0;color:#ff8c00;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">HERO Dapp</p>${links}</nav>` +
+    `<footer id="hero-seo-nav" style="background:#0a0a0c;color:#a7abb4;padding:24px max(20px,calc((100% - 960px) / 2));font-family:Overpass,system-ui,sans-serif;font-size:15px;line-height:2;border-top:1px solid rgba(212,175,55,0.28)">` +
+    `<nav aria-label="Site"><p style="margin:0 0 8px 0;color:#f5c842;font-weight:700">HERO Dapp</p>${links}</nav>` +
     `<p style="margin:12px 0 0 0"><a href="https://vicfoundation.com/">VIC Foundation</a></p>` +
     `</footer>\n` +
     `<noscript><nav aria-label="Site">${NAV_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join(" · ")}</nav></noscript>\n`

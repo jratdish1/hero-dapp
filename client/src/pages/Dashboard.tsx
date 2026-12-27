@@ -1,449 +1,180 @@
+/** Dashboard: what you hold, what the market is doing, and what a trade would really cost. Real data only. */
+import { useMemo } from "react";
+import { Link } from "wouter";
+import { Go } from "@/mission/Go";
+import { useNetwork } from "@/contexts/NetworkContext";
+import { WalletButton } from "@/components/WalletButton";
 import TreasuryDisplay from "@/components/TreasuryDisplay";
-import { useAccount, useBalance, useReadContracts, useChainId } from "wagmi";
-import { formatUnits } from "viem";
-import TradingViewChart from "@/components/TradingViewChart";
-import PortfolioDashboard from "@/components/PortfolioDashboard";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  BarChart3,
-  Fuel,
-  TrendingUp,
-  Activity,
-  DollarSign,
-  Zap,
-  ArrowUpRight,
-  ArrowDownRight,
-  RefreshCw,
-  Droplets,
-  Flame,
-} from "lucide-react";
-import { useMarketOverview, formatPrice, formatCompact, formatChange } from "@/hooks/usePrices";
-import { getHeroAddress, getVETSAddress } from "@/lib/config";
-import { HERO_TOKEN, VETS_TOKEN, FEATURED_TOKENS } from "@shared/tokens";
+import { HERO_INCIDENT_MAINTENANCE } from "@/lib/incident-flags";
+import { gradeImpact, NATIVE, POOL_FEE, quoteSwap, type Pool } from "@/mission/amm";
+import { pct, qty, usd, whole } from "@/mission/format";
+import { usePools, usePriceBook, useVolumes, type Price } from "@/mission/market";
+import { Fresh, Move, Spark, Token } from "@/mission/ui";
+import { useWallet } from "@/mission/wallet";
+import { chainName, HoldingsTable, WalletRibbon } from "@/mission/Holdings";
 
-export default function Dashboard() {
-  const { data: market, isLoading, refetch, isRefetching } = useMarketOverview();
-
-  const heroPrice = market?.heroPrice;
-  const vetsPrice = market?.vetsPrice;
-  const plsPrice = market?.plsPrice;
-
-  // Wallet integration — show user balances when connected
-  const { address, isConnected } = useAccount();
-  const currentChainId = useChainId();
-  const { data: plsBalance } = useBalance({ address });
-  
-  // Use shared config for token addresses
-  const heroAddr = getHeroAddress(currentChainId);
-  const vetsAddr = currentChainId === 369 ? getVETSAddress() : undefined;
-  const isSupportedChain = currentChainId === 369 || currentChainId === 8453;
-
-  const balanceContracts = address && isSupportedChain ? [
-    ...(heroAddr ? [{
-      address: heroAddr,
-      abi: [{ name: "balanceOf", type: "function", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ name: "", type: "uint256" }] }] as const,
-      functionName: "balanceOf" as const,
-      args: [address] as const,
-    }] : []),
-    ...(vetsAddr ? [{
-      address: vetsAddr,
-      abi: [{ name: "balanceOf", type: "function", stateMutability: "view", inputs: [{ name: "account", type: "address" }], outputs: [{ name: "", type: "uint256" }] }] as const,
-      functionName: "balanceOf" as const,
-      args: [address] as const,
-    }] : []),
-  ] : undefined;
-
-  const { data: tokenBalances } = useReadContracts({
-    contracts: balanceContracts,
-    query: { enabled: isConnected && !!address && isSupportedChain && !!balanceContracts?.length },
-  });
-
-  const heroBalance = tokenBalances?.[0]?.result ? Number(formatUnits(tokenBalances[0].result as bigint, 18)) : 0;
-  // VETS is only on PulseChain — on BASE the second contract doesn't exist
-  const vetsBalance = (currentChainId === 369 && tokenBalances?.[1]?.result)
-    ? Number(formatUnits(tokenBalances[1].result as bigint, 18))
-    : 0;
-  const nativeBalance = plsBalance ? Number(formatUnits(plsBalance.value, plsBalance.decimals)) : 0;
-  const nativeSymbol = currentChainId === 8453 ? "ETH" : "PLS";
-
+function PriceCard({ symbol, price, per, unit }: { symbol: string; price?: Price; per: number; unit: string }) {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-          <p className="text-sm text-muted-foreground">
-            Live market data{" "}
-            {market?.lastUpdated && (
-              <span className="text-xs opacity-60">
-                · Updated {new Date(market.lastUpdated).toLocaleTimeString()}
-              </span>
-            )}
-          </p>
-        </div>
-        <button
-          onClick={() => refetch()}
-          className="p-2 rounded-lg bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-          title="Refresh data"
-        >
-          <RefreshCw className={`w-4 h-4 ${isRefetching ? "animate-spin" : ""}`} />
-        </button>
-      </div>
-
-      {/* Wallet Summary — shows when connected */}
-      {isConnected && address && (
-        <Card className="border-hero-orange/30 bg-gradient-to-r from-hero-orange/5 to-transparent">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Zap className="h-4 w-4 text-hero-orange" />
-              Your Wallet
-              <span className="text-xs text-muted-foreground font-mono">
-                {address.slice(0, 6)}...{address.slice(-4)}
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <p className="text-xs text-muted-foreground">HERO Balance</p>
-                <p className="text-lg font-bold text-foreground">
-                  {heroBalance > 0 ? heroBalance.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—"}
-                </p>
-                {heroBalance > 0 && heroPrice?.priceUsd && (
-                  <p className="text-xs text-muted-foreground">
-                    ≈ ${(heroBalance * parseFloat(heroPrice.priceUsd)).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                  </p>
-                )}
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">VETS Balance</p>
-                <p className="text-lg font-bold text-foreground">
-                  {vetsBalance > 0 ? vetsBalance.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—"}
-                </p>
-                {vetsBalance > 0 && vetsPrice?.priceUsd && (
-                  <p className="text-xs text-muted-foreground">
-                    ≈ ${(vetsBalance * parseFloat(vetsPrice.priceUsd)).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                  </p>
-                )}
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">{nativeSymbol} Balance</p>
-                <p className="text-lg font-bold text-foreground">
-                  {nativeBalance > 0 ? nativeBalance.toLocaleString(undefined, { maximumFractionDigits: nativeSymbol === "ETH" ? 4 : 0 }) : "—"}
-                </p>
-                {nativeBalance > 0 && plsPrice?.priceUsd && nativeSymbol === "PLS" && (
-                  <p className="text-xs text-muted-foreground">
-                    ≈ ${(nativeBalance * parseFloat(plsPrice.priceUsd)).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                  </p>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-card border-border hover:hero-glow transition-shadow">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-secondary">
-                <DollarSign className="w-5 h-5 text-[var(--hero-orange)]" />
-              </div>
-              {heroPrice && (
-                <span className={`text-xs font-medium flex items-center gap-0.5 ${heroPrice.priceChange24h >= 0 ? "text-emerald-400" : "text-amber-400"}`}>
-                  {heroPrice.priceChange24h >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                  {formatChange(heroPrice.priceChange24h).text}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">HERO Price</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : formatPrice(heroPrice?.priceUsd)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border hover:hero-glow transition-shadow">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-secondary">
-                <BarChart3 className="w-5 h-5 text-[var(--hero-green)]" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">HERO Market Cap</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : formatCompact(market?.heroMarketCap)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border hover:hero-glow transition-shadow">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-secondary">
-                <Droplets className="w-5 h-5 text-[var(--hero-green)]" />
-              </div>
-              {vetsPrice && (
-                <span className={`text-xs font-medium flex items-center gap-0.5 ${vetsPrice.priceChange24h >= 0 ? "text-emerald-400" : "text-amber-400"}`}>
-                  {vetsPrice.priceChange24h >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                  {formatChange(vetsPrice.priceChange24h).text}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">VETS Price</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : formatPrice(vetsPrice?.priceUsd)}
-            </p>
-            {vetsPrice && <p className="text-xs text-muted-foreground mt-0.5">Liq: {formatCompact(market?.totalVetsLiquidity)}</p>}
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border hover:hero-glow transition-shadow">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-secondary">
-                <Activity className="w-5 h-5 text-[var(--hero-green)]" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">HERO 24h Volume</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : formatCompact(heroPrice?.volume24h)}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Token Prices — Live from DexScreener */}
-      <Card className="bg-card border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-[var(--hero-orange)]" />
-            Live Token Prices
-            <span className="ml-auto text-xs text-muted-foreground font-normal flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[var(--hero-green)] animate-pulse" />
-              DexScreener
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="text-center py-8 text-muted-foreground animate-pulse">Loading live prices...</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left text-xs text-muted-foreground font-medium py-3 px-2">Token</th>
-                    <th className="text-right text-xs text-muted-foreground font-medium py-3 px-2">Price</th>
-                    <th className="text-right text-xs text-muted-foreground font-medium py-3 px-2">24h Change</th>
-                    <th className="text-right text-xs text-muted-foreground font-medium py-3 px-2">24h Volume</th>
-                    <th className="text-right text-xs text-muted-foreground font-medium py-3 px-2">Liquidity</th>
-                    <th className="text-right text-xs text-muted-foreground font-medium py-3 px-2">Market Cap</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {/* HERO */}
-                  {heroPrice && (
-                    <tr className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
-                      <td className="py-3 px-2">
-                        <div className="flex items-center gap-3">
-                          <img src={HERO_TOKEN.logoURI} alt="HERO" className="w-8 h-8 rounded-full" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=HERO&background=random&size=32`; }} />
-                          <div>
-                            <p className="font-semibold text-foreground">HERO</p>
-                            <p className="text-xs text-muted-foreground">HERO Token for Veterans</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="text-right py-3 px-2 font-mono font-medium text-foreground">{formatPrice(heroPrice.priceUsd)}</td>
-                      <td className="text-right py-3 px-2">
-                        <PriceChangeCell change={heroPrice.priceChange24h} />
-                      </td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(heroPrice.volume24h)}</td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(heroPrice.liquidity)}</td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(heroPrice.marketCap)}</td>
-                    </tr>
-                  )}
-                  {/* VETS */}
-                  {vetsPrice && (
-                    <tr className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
-                      <td className="py-3 px-2">
-                        <div className="flex items-center gap-3">
-                          <img src={VETS_TOKEN.logoURI} alt="VETS" className="w-8 h-8 rounded-full" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=VETS&background=random&size=32`; }} />
-                          <div>
-                            <p className="font-semibold text-foreground">VETS</p>
-                            <p className="text-xs text-muted-foreground">VETERANS</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="text-right py-3 px-2 font-mono font-medium text-foreground">{formatPrice(vetsPrice.priceUsd)}</td>
-                      <td className="text-right py-3 px-2">
-                        <PriceChangeCell change={vetsPrice.priceChange24h} />
-                      </td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(vetsPrice.volume24h)}</td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(vetsPrice.liquidity)}</td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(vetsPrice.marketCap)}</td>
-                    </tr>
-                  )}
-                  {/* PLS */}
-                  {plsPrice && (
-                    <tr className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
-                      <td className="py-3 px-2">
-                        <div className="flex items-center gap-3">
-                          <img src={FEATURED_TOKENS[0].logoURI} alt="PLS" className="w-8 h-8 rounded-full" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=PLS&background=random&size=32`; }} />
-                          <div>
-                            <p className="font-semibold text-foreground">PLS</p>
-                            <p className="text-xs text-muted-foreground">Pulse</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="text-right py-3 px-2 font-mono font-medium text-foreground">{formatPrice(plsPrice.priceUsd)}</td>
-                      <td className="text-right py-3 px-2">
-                        <PriceChangeCell change={plsPrice.priceChange24h} />
-                      </td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(plsPrice.volume24h)}</td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(plsPrice.liquidity)}</td>
-                      <td className="text-right py-3 px-2 text-sm text-muted-foreground">{formatCompact(plsPrice.marketCap)}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* TradingView-Style Price Charts */}
-      {/* Community Treasury */}
-      <TreasuryDisplay />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <TradingViewChart
-              pairAddress="0x34948e125033a697332202964de96af85becd78f"
-              chain="pulsechain"
-              title="HERO/PLS (PulseChain)"
-              height={350}
-            />
-          </CardContent>
-        </Card>
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <TradingViewChart
-              pairAddress="0x3bb159de8604ab7e0148edc24f2a568c430476cf"
-              chain="base"
-              title="HERO/ETH (BASE)"
-              height={350}
-            />
-          </CardContent>
-        </Card>
-      </div>
-      {/* LP Pairs */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="bg-card border-border">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Droplets className="w-5 h-5 text-[var(--hero-green)]" />
-              HERO LP Pairs
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-4 text-muted-foreground animate-pulse">Loading...</div>
-            ) : market?.heroLpPairs && market.heroLpPairs.length > 0 ? (
-              <div className="space-y-3">
-                {market.heroLpPairs.map((pair) => (
-                  <div key={pair.pairAddress} className="flex justify-between items-center py-2 border-b border-border/50 last:border-0">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{pair.baseToken.symbol}/{pair.quoteToken.symbol}</p>
-                      <p className="text-xs text-muted-foreground">{pair.dexId}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-foreground">{formatCompact(pair.liquidity.usd)}</p>
-                      <p className="text-xs text-muted-foreground">Vol: {formatCompact(pair.volume24h)}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">No LP pairs found</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Flame className="w-5 h-5 text-[var(--hero-orange)]" />
-              VETS LP Pairs
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="text-center py-4 text-muted-foreground animate-pulse">Loading...</div>
-            ) : market?.vetsLpPairs && market.vetsLpPairs.length > 0 ? (
-              <div className="space-y-3">
-                {market.vetsLpPairs.map((pair) => (
-                  <div key={pair.pairAddress} className="flex justify-between items-center py-2 border-b border-border/50 last:border-0">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{pair.baseToken.symbol}/{pair.quoteToken.symbol}</p>
-                      <p className="text-xs text-muted-foreground">{pair.dexId}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-foreground">{formatCompact(pair.liquidity.usd)}</p>
-                      <p className="text-xs text-muted-foreground">Vol: {formatCompact(pair.volume24h)}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">No LP pairs found</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* My Portfolio */}
-      <PortfolioDashboard />
-
-      {/* 24h Transaction Activity */}
-      <Card className="bg-card border-border">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Activity className="w-5 h-5 text-[var(--hero-green)]" />
-            24h Transaction Activity
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="text-center p-3 rounded-lg bg-secondary">
-              <p className="text-xs text-muted-foreground mb-1">HERO Buys</p>
-              <p className="text-lg font-bold text-[var(--hero-green)]">{heroPrice?.txns24h?.buys ?? "—"}</p>
-            </div>
-            <div className="text-center p-3 rounded-lg bg-secondary">
-              <p className="text-xs text-muted-foreground mb-1">HERO Sells</p>
-              <p className="text-lg font-bold text-amber-400">{heroPrice?.txns24h?.sells ?? "—"}</p>
-            </div>
-            <div className="text-center p-3 rounded-lg bg-secondary">
-              <p className="text-xs text-muted-foreground mb-1">VETS Buys</p>
-              <p className="text-lg font-bold text-[var(--hero-green)]">{vetsPrice?.txns24h?.buys ?? "—"}</p>
-            </div>
-            <div className="text-center p-3 rounded-lg bg-secondary">
-              <p className="text-xs text-muted-foreground mb-1">VETS Sells</p>
-              <p className="text-lg font-bold text-amber-400">{vetsPrice?.txns24h?.sells ?? "—"}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <section className="pane kpi">
+      <span>{symbol} price</span>
+      <b className="num">{price ? usd(price.usd * per) : "Not available"}</b>
+      <span className="flex flex-wrap gap-x-2.5">
+        <span className="dim">{unit}</span>
+        {price && <span><Move value={price.change} /> <span className="dim">today</span></span>}
+      </span>
+      {price?.trail && <Spark points={price.trail} label={`${symbol} price a day ago, six hours ago, an hour ago and now`} />}
+    </section>
   );
 }
 
-function PriceChangeCell({ change }: { change: number | undefined | null }) {
-  const { text, positive } = formatChange(change);
+/** What $100 of the network's own coin buys right now, from the pools themselves. */
+function ImpactCard({ pools, native }: { pools?: Pool[]; native?: Price }) {
+  const { chainId } = useNetwork();
+  const q = pools?.length && native ? quoteSwap(pools, NATIVE[chainId], "HERO", 100 / native.usd) : null;
+  const g = q && gradeImpact(q.impact);
   return (
-    <span className={`text-sm font-medium flex items-center justify-end gap-0.5 ${positive ? "text-emerald-400" : "text-amber-400"}`}>
-      {positive ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-      {text}
-    </span>
+    <section className="pane kpi">
+      <span>Price impact of a $100 buy</span>
+      <b className="num" data-tone={g?.tone}>{q && g ? `${g.label}, ${pct(q.impact * 100)}` : "Not available"}</b>
+      <span className="dim">HERO pools are small. Trade in small bites.</span>
+    </section>
+  );
+}
+
+function PoolTable({ pools, loading, failed }: { pools?: Pool[]; loading: boolean; failed: boolean }) {
+  const { chainId } = useNetwork();
+  const { book } = usePriceBook();
+  const volumes = useVolumes();
+  if (loading) return <p className="dim">Reading the pools…</p>;
+  if (failed || !pools?.length) return <p className="dim">The {chainName(chainId)} pools didn’t answer. They’ll be tried again in 30 seconds.</p>;
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Pool</th>
+          <th scope="col">In the pool</th>
+          <th scope="col">24h volume</th>
+          <th scope="col" className="hide">Fees per year</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pools.map((p) => {
+          const side = book[`${chainId}:${p.b}`]?.usd;
+          const tvl = side ? p.reserveB * side * 2 : undefined;
+          const vol = volumes[p.address.toLowerCase()];
+          return (
+            <tr key={p.id}>
+              <td><Token symbol={p.a} name={`${p.a} / ${p.b}`} sub={p.dex} /></td>
+              <td>{tvl === undefined ? "No price" : usd(tvl)}</td>
+              <td>{vol === undefined ? "No data" : usd(vol)}</td>
+              <td className="hide">{tvl && vol !== undefined ? pct(((vol * POOL_FEE[chainId] * 365) / tvl) * 100) : "No data"}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function MyWallet() {
+  const w = useWallet();
+  if (!w.connected) {
+    return (
+      <section className="pane key empty">
+        <h2 className="!text-5xl">See everything you hold in one place</h2>
+        <p>Connect a wallet to see your HERO, VETS and coins on PulseChain and Base, with one total in dollars. Connecting only lets this page read your address. It can’t move anything.</p>
+        <WalletButton />
+        <Go href="/start">Never had a wallet? Start here</Go>
+      </section>
+    );
+  }
+  if (w.loading) return <section className="pane"><p className="dim">Reading your wallet on PulseChain and Base…</p></section>;
+  const { worth, holdings, stakes } = w;
+  const owed = stakes.reduce((s, x) => s + x.dai, 0);
+  return (
+    <section className="pane">
+      <div className="split-h !pb-0">
+        <span className="dim">Everything you hold</span>
+        <Fresh at={w.readAt} onRefresh={w.refresh} what="Read" />
+      </div>
+      <div className="total num">{worth.known ? usd(worth.total) : "No prices"}</div>
+      {holdings.length > 0 && worth.known && (
+        <p>
+          <Move value={worth.changePct} /> <span className="dim">today, {worth.changeUsd < 0 ? "down" : "up"} {usd(Math.abs(worth.changeUsd))}</span>
+        </p>
+      )}
+      {w.failed.length > 0 && <p className="warned pt-2">{w.failed.map(chainName).join(" and ")} didn’t answer in full, so something may be missing from this total.</p>}
+      {!w.stakesRead && <p className="warned pt-2">The staking contracts didn’t answer, so staked HERO may be missing.</p>}
+      {!worth.known && <p className="warned pt-2">Your tokens are still there. The price feed isn’t answering, so there’s no dollar total right now.</p>}
+      {worth.known && worth.unpriced.length > 0 && <p className="hint pt-2">Not counted, because there’s no price for it right now: {worth.unpriced.map((r) => `${qty(r.amount)} ${r.symbol}`).join(", ")}.</p>}
+      {holdings.length > 0 ? (
+        <>
+          <WalletRibbon rows={holdings} />
+          <HoldingsTable rows={holdings} />
+        </>
+      ) : (
+        <p className="pt-3">This wallet holds none of the tokens this page tracks. <Go href="/start">Learn how to get started</Go></p>
+      )}
+      {owed > 0 && (
+        <p className="pt-4">
+          The staking contracts show {usd(owed)} in DAI owed to you. They can only pay what’s been funded. <Link href="/stake/dai">Go to staking</Link>
+        </p>
+      )}
+    </section>
+  );
+}
+
+export default function Dashboard() {
+  const { chainId, isPulseChain } = useNetwork();
+  const prices = usePriceBook();
+  const pools = usePools(chainId);
+  const { book, market } = prices;
+  const native = book[`${chainId}:${NATIVE[chainId]}`];
+  const second = isPulseChain ? { symbol: "VETS", price: book["369:VETS"], per: 1000, unit: "per 1,000 VETS" } : { symbol: "ETH", price: book["8453:ETH"], per: 1, unit: "per ETH" };
+  const flow = useMemo(() => {
+    const t = market?.heroPrice?.txns24h;
+    return t ? { ...t, volume: market?.heroPrice?.volume24h ?? 0 } : null;
+  }, [market]);
+
+  return (
+    <div className="mcp">
+      <header>
+        <div>
+          <h1>Dashboard</h1>
+          <p>{prices.isError ? "The price feed isn’t answering right now, so dollar values may be missing." : "Your wallet and the HERO market, side by side."}</p>
+        </div>
+        <Fresh at={prices.updatedAt} onRefresh={() => { prices.refetch(); void pools.refetch(); }} busy={prices.isLoading} what="Prices updated" />
+      </header>
+      <div className="two">
+        <div className="stack">
+          <MyWallet />
+          <section className="pane">
+            <h2>Where HERO trades on {chainName(chainId)}</h2>
+            <PoolTable pools={pools.data} loading={pools.isLoading} failed={pools.isError} />
+            <p className="hint pt-4">“Fees per year” is what the last 24 hours of trading would pay the pool’s owners if every day looked the same. It won’t.</p>
+          </section>
+        </div>
+        <div className="stack">
+          <div className="kpis">
+            <PriceCard symbol="HERO" price={book[`${chainId}:HERO`]} per={1e6} unit="per million HERO" />
+            <PriceCard {...second} />
+            <ImpactCard pools={pools.data} native={native} />
+            {isPulseChain && flow && (
+              <section className="pane kpi">
+                <span>HERO trades today</span>
+                <b className="num">{whole(flow.buys + flow.sells)}</b>
+                <span className="dim">{flow.buys} buys and {flow.sells} sells, {usd(flow.volume)} in the biggest pool</span>
+              </section>
+            )}
+          </div>
+          <section className="pane key">
+            <h2>{HERO_INCIDENT_MAINTENANCE ? "Worth doing today" : "Trade HERO"}</h2>
+            <p className="dim">{HERO_INCIDENT_MAINTENANCE ? "Trading is paused, so it’s a good time to see which contracts can still spend your tokens." : "See what a swap really costs before you sign anything."}</p>
+            <Link href={HERO_INCIDENT_MAINTENANCE ? "/approvals" : "/swap"} className="act big mt-4">{HERO_INCIDENT_MAINTENANCE ? "Check my approvals" : "Open Swap"}</Link>
+          </section>
+          <TreasuryDisplay />
+        </div>
+      </div>
+    </div>
   );
 }

@@ -17,8 +17,9 @@ export const pulsechain = {
   rpcUrls: {
     default: {
       http: [
-        "https://rpc-pulsechain.g4mm4.io",
+        // First on purpose: a wallet that adds the network is handed only this one.
         "https://rpc.pulsechain.com",
+        "https://rpc-pulsechain.g4mm4.io",
         "https://pulsechain-rpc.publicnode.com",
       ],
     },
@@ -92,12 +93,13 @@ if (wcProjectId) {
 // This ensures the dapp stays functional even if one RPC provider goes down.
 
 const pulseChainTransport = fallback([
-  http("https://rpc-pulsechain.g4mm4.io", {
+  // First because the site's Content-Security-Policy allows it.
+  http("https://rpc.pulsechain.com", {
     timeout: 10_000,
     retryCount: 1,
     retryDelay: 500,
   }),
-  http("https://rpc.pulsechain.com", {
+  http("https://rpc-pulsechain.g4mm4.io", {
     timeout: 10_000,
     retryCount: 1,
     retryDelay: 500,

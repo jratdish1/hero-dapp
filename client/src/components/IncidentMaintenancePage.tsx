@@ -15,17 +15,23 @@ export default function IncidentMaintenancePage({ feature }: { feature?: string 
     <div
       data-testid="hero-incident-route-paused"
       data-route={location}
-      className="max-w-2xl mx-auto mt-8 rounded-xl border border-amber-500/40 bg-amber-500/10 p-6 text-center"
+      className="mx-auto mt-6 grid max-w-3xl justify-items-start gap-4 rounded-md border border-[rgba(255,154,61,0.55)] bg-card p-7 md:p-12"
     >
-      {feature && <p className="text-sm font-semibold tracking-wide text-amber-200/80 mb-1">{feature}</p>}
-      <h1 className="text-2xl font-bold text-amber-300 mb-3">Paused for Maintenance</h1>
-      <p className="text-sm text-amber-100/90 mb-4">
-        This feature is paused for maintenance. No wallet transactions, approvals, or signatures can be made here right now.
+      <h1 className="text-5xl font-extrabold leading-none md:text-6xl">
+        {feature ? `${feature} is paused` : "Paused for maintenance"}
+      </h1>
+      <p className="max-w-prose text-lg">
+        No wallet transactions, approvals, or signatures can be made here right now. Contract keys are being rotated after a security incident.
       </p>
-      <p className="text-xs text-amber-200/80 mb-6">{HERO_INCIDENT_MESSAGE}</p>
-      <Link href="/" className="text-sm text-amber-300 underline hover:text-amber-200">
-        Back to Home
-      </Link>
+      <p className="max-w-prose text-muted-foreground">{HERO_INCIDENT_MESSAGE}</p>
+      <p className="flex flex-wrap gap-x-7 gap-y-1">
+        <Link href="/approvals" className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">
+          Check what your wallet has approved
+        </Link>
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">
+          Go to the dashboard
+        </Link>
+      </p>
     </div>
   );
 }

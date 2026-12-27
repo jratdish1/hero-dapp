@@ -1,313 +1,171 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Clock, Plus, Pause, Play, Trash2, Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { trpc } from "@/lib/trpc";
-import { useNetwork } from "../contexts/NetworkContext";
-import { FEATURED_TOKENS, type TokenInfo } from "@shared/tokens";
+/** Repeat buys: plan them, see what they'd get you, put them in a calendar. The app never buys on its own. */
+import { useMemo, useState } from "react";
+import { CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
-import { isValidChainId } from "../lib/validation";
 import { useAccount } from "wagmi";
-import { CommaInput } from "@/components/CommaInput";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useNetwork } from "@/contexts/NetworkContext";
+import { getHeroAddress, getTokenAddress, type SupportedChainId } from "@/lib/config";
+import { trpc } from "@/lib/trpc";
+import { isValidDcaAmount } from "@/lib/validation";
+import { NATIVE, quoteSwap } from "@/mission/amm";
+import { qty, usd } from "@/mission/format";
+import { Go } from "@/mission/Go";
+import { chainName } from "@/mission/Holdings";
+import { usePools, usePriceBook } from "@/mission/market";
+import { firstBuy, lastBuy, reminders, RHYTHMS, type Rhythm } from "@/mission/plan";
+import { AmountField, Choice } from "@/mission/ui";
+import { WPLS_TOKEN } from "@shared/tokens";
 
-interface DcaOrderUI {
-  id: number;
-  tokenIn: TokenInfo;
-  tokenOut: TokenInfo;
-  amountPerInterval: string;
-  interval: string;
-  totalIntervals: number;
-  completedIntervals: number;
-  status: "active" | "paused" | "completed" | "cancelled";
+const COUNTS = [4, 8, 12, 26, 52] as const;
+const CHOICES = (Object.keys(RHYTHMS) as Rhythm[]).map((r) => [r, RHYTHMS[r].label] as const);
+const date = (d: Date) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+/** Plans kept on the server, for people who can sign in. They're notes: nothing on the server places the buys. */
+function Saved({ wallet }: { wallet: string }) {
+  const { chainId } = useNetwork();
+  const list = trpc.dca.list.useQuery({ wallet, chainId });
+  const change = trpc.dca.updateStatus.useMutation({
+    onSuccess: () => void list.refetch(),
+    onError: (e) => toast.error("That plan wasn’t changed", { description: e.message }),
+  });
+  if (list.isError) return <section className="pane"><h2>Saved plans</h2><p className="warned">Your plans didn’t load. {list.error.message}</p></section>;
+  if (!list.data?.length) return null;
+  return (
+    <section className="pane">
+      <h2>Saved plans</h2>
+      <p className="hint pb-3">These are notes. Nobody buys for you when a date comes up.</p>
+      <ul className="rows">
+        {list.data.map((o) => {
+          const every = Object.values(RHYTHMS).find((r) => r.seconds === o.intervalSeconds)?.label.toLowerCase() ?? `every ${Math.round(o.intervalSeconds / 3600)} hours`;
+          return (
+            <li key={o.id}>
+              <span>
+                <b>{qty(Number(o.amountPerInterval))} {o.tokenInSymbol} into {o.tokenOutSymbol}, {every}</b>
+                <small>{o.totalIntervals} buys planned. {o.status === "active" ? "Active" : o.status === "paused" ? "On hold" : o.status === "completed" ? "Finished" : "Cancelled"}, saved {date(new Date(o.createdAt))}</small>
+              </span>
+              {(o.status === "active" || o.status === "paused") && (
+                <span className="flex flex-wrap justify-end gap-2">
+                  <button type="button" className="act ghost" disabled={change.isPending} onClick={() => change.mutate({ orderId: o.id, status: o.status === "active" ? "paused" : "active" })}>{o.status === "active" ? "Hold" : "Resume"}</button>
+                  <button type="button" className="act ghost" disabled={change.isPending} onClick={() => change.mutate({ orderId: o.id, status: "cancelled" })}>Cancel plan</button>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 export default function DcaOrders() {
-  const { chainId, isPulseChain, isBase } = useNetwork();
-  const { address, isConnected, chain } = useAccount();
-  
-  // Filter tokens based on active chain
-  const BASE_TOKENS = FEATURED_TOKENS.filter((t: any) => 
-    ['HERO', 'WETH', 'USDC', 'BRETT', 'ZORA'].includes(t.symbol) || 
-    t.symbol.toLowerCase().includes('eth')
-  );
-  const PLS_TOKENS = FEATURED_TOKENS;
-  const activeTokens = isBase ? BASE_TOKENS : PLS_TOKENS;
-  
-  const [showCreate, setShowCreate] = useState(false);
-  const [tokenIn, setTokenIn] = useState<string>(FEATURED_TOKENS[5]?.address || "");
-  const [tokenOut, setTokenOut] = useState<string>(FEATURED_TOKENS[1]?.address || "");
+  const { chainId: current } = useNetwork();
+  const chainId: SupportedChainId = current === 8453 ? 8453 : 369;
+  const native = NATIVE[chainId];
+  const { address } = useAccount();
+  const { user } = useAuth();
+  const { book } = usePriceBook();
+  const pools = usePools(chainId);
+  const [want, setWant] = useState<"HERO" | "VETS">("HERO");
+  const token = chainId === 8453 ? "HERO" : want;
   const [amount, setAmount] = useState("");
-  const [dcaInterval, setDcaInterval] = useState("daily");
-  const [totalOrders, setTotalOrders] = useState("7");
+  const [every, setEvery] = useState<Rhythm>("week");
+  const [count, setCount] = useState<number>(12);
 
-  // Live DCA orders from tRPC backend
-  const { data: liveOrders } = (trpc as any).dca.list.useQuery(
-    { wallet: address || "", chainId: chainId || 369 },
-    { enabled: !!address }
-  );
-  const createDcaMutation = trpc.dca.create.useMutation();
+  const each = Number(amount) || 0;
+  const start = useMemo(() => firstBuy(new Date(), every), [every]);
+  const end = lastBuy(start, every, count);
+  const nativeUsd = book[`${chainId}:${native}`]?.usd;
+  const one = quoteSwap(pools.data ?? [], native, token, each);
+  const all = quoteSwap(pools.data ?? [], native, token, each * count);
+  const spread = one ? one.amountOut * count : 0;
+  const extra = all ? spread - all.amountOut : 0;
+  const ok = each > 0;
 
-  const statusColors: Record<string, string> = {
-    active: "bg-[var(--hero-green)]/10 text-[var(--hero-green)] border-[var(--hero-green)]/20",
-    paused: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
-    completed: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-    cancelled: "bg-destructive/10 text-destructive border-destructive/20",
+  const utils = trpc.useUtils();
+  const save = trpc.dca.create.useMutation({
+    onSuccess: () => {
+      toast.success("Plan saved", { description: "It’s a note to yourself. You still make each buy." });
+      void utils.dca.list.invalidate();
+    },
+    onError: (e) => toast.error("The plan wasn’t saved", { description: e.message }),
+  });
+  const savePlan = () => {
+    const check = isValidDcaAmount(amount);
+    if (!check.valid || !address) return void toast.error(check.error ?? "Connect a wallet first");
+    save.mutate({
+      walletAddress: address,
+      tokenInAddress: chainId === 369 ? WPLS_TOKEN.address : getTokenAddress(8453, "WETH")!,
+      tokenInSymbol: native,
+      tokenOutAddress: token === "HERO" ? getHeroAddress(chainId)! : getTokenAddress(369, "VETS")!,
+      tokenOutSymbol: token,
+      amountPerInterval: amount.replace(/\.$/, ""),
+      intervalSeconds: RHYTHMS[every].seconds,
+      totalIntervals: count,
+    });
   };
-
-  const handleCreate = async () => {
-    // ─── STRICT VALIDATION ─────────────────────────────────────
-    if (!isConnected || !address) {
-      toast.error("Wallet not connected", { description: "Please connect your wallet first" });
-      return;
-    }
-    // Amount validation: must be positive decimal, max 18 decimals, reasonable bounds
-    const cleanAmount = amount.replace(/,/g, '');
-    const numAmount = parseFloat(cleanAmount);
-    if (!cleanAmount || isNaN(numAmount) || numAmount <= 0 || !isFinite(numAmount)) {
-      toast.error("Invalid amount", { description: "Enter a positive number greater than 0" });
-      return;
-    }
-    if (numAmount > 1_000_000_000) {
-      toast.error("Amount too large", { description: "Maximum 1 billion per order" });
-      return;
-    }
-    // Validate decimal precision (max 18 decimals for ERC20)
-    const decimalParts = cleanAmount.split('.');
-    if (decimalParts.length > 1 && decimalParts[1].length > 18) {
-      toast.error("Too many decimals", { description: "Maximum 18 decimal places allowed" });
-      return;
-    }
-    // TotalOrders validation
-    const numOrders = parseInt(totalOrders);
-    if (isNaN(numOrders) || numOrders < 1 || numOrders > 100) {
-      toast.error("Invalid order count", { description: "Must be between 1 and 100 orders" });
-      return;
-    }
-    // Token selection validation
-    if (tokenIn === tokenOut) {
-      toast.error("Same token selected", { description: "Input and output tokens must be different" });
-      return;
-    }
-    // ─── ORDER CREATION ─────────────────────────────────────────
-    try {
-      // Call real backend DCA creation
-      const selectedIn = activeTokens.find((t: any) => t.address === tokenIn);
-      const selectedOut = activeTokens.find((t: any) => t.address === tokenOut);
-      const intervalMap: Record<string, number> = { daily: 86400, weekly: 604800, biweekly: 1209600, monthly: 2592000 };
-      await createDcaMutation.mutateAsync({
-        walletAddress: address,
-        tokenInAddress: tokenIn,
-        tokenInSymbol: selectedIn?.symbol || "???",
-        tokenOutAddress: tokenOut,
-        tokenOutSymbol: selectedOut?.symbol || "???",
-        amountPerInterval: cleanAmount,
-        intervalSeconds: intervalMap[dcaInterval] || 86400,
-        totalIntervals: numOrders,
-      });
-      return; // mutation handles success/error via callbacks
-      toast.success("DCA Order Created", {
-        description: `${cleanAmount} ${tokenIn} → ${tokenOut} every ${dcaInterval.toLowerCase()} for ${numOrders} orders`,
-      });
-      // Reset form
-      setAmount("");
-      setTotalOrders("7");
-      setShowCreate(false);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Unknown error";
-      toast.error("Order creation failed", { description: msg });
-    }
+  const toCalendar = () => {
+    const file = reminders({
+      start, every, count, now: new Date(), url: "https://herobase.io/swap",
+      title: `Buy ${token} with ${qty(each)} ${native}`,
+      notes: `Your repeat buy on ${chainName(chainId)}. Check the price and the fees first: https://herobase.io/swap`,
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([file], { type: "text/calendar" }));
+    link.download = `${token.toLowerCase()}-repeat-buys.ics`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    toast.success("Calendar file ready", { description: "Open it to add the reminders." });
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="mcp">
+      <header>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">DCA Orders</h1>
-          <p className="text-sm text-muted-foreground">Dollar Cost Average into your favorite tokens</p>
+          <h1>Repeat buys</h1>
+          <p>Buy the same amount on a rhythm instead of guessing the right day. Traders call it dollar-cost averaging, or DCA.</p>
         </div>
-        <Button
-          onClick={() => setShowCreate(!showCreate)}
-          className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0"
-        >
-          <Plus className="w-4 h-4 mr-1.5" />
-          New DCA
-        </Button>
+      </header>
+      <div className="note">
+        <b>You make each buy yourself.</b>
+        <p>This page plans them and reminds you. It never holds your money and never trades for you.</p>
       </div>
-
-      {/* Info banner */}
-      <Card className="bg-[var(--hero-orange)]/5 border-[var(--hero-orange)]/20">
-        <CardContent className="p-4 flex items-start gap-3">
-          <Info className="w-5 h-5 text-[var(--hero-orange)] mt-0.5 shrink-0" />
-          <div className="text-sm text-foreground">
-            <p className="font-medium mb-1">How DCA Works</p>
-            <p className="text-muted-foreground">
-              Dollar Cost Averaging automatically buys a fixed amount of a token at regular intervals,
-              reducing the impact of volatility. Set your budget, pick your interval, and let the system
-              handle the rest.
-            </p>
+      <div className="two">
+        <section className="pane key">
+          <h2>Your plan</h2>
+          <div className="stack-s">
+            {chainId === 369 && <Choice label="What to buy" value={want} onChange={setWant} options={[["HERO", "Buy HERO"], ["VETS", "Buy VETS"]]} />}
+            <AmountField id="dca-amount" label="Spend each time" unit={native} value={amount} onChange={setAmount} under={nativeUsd && ok ? usd(each * nativeUsd) : "\u00a0"} />
+            <Choice label="How often" value={every} onChange={setEvery} options={CHOICES} />
+            <Choice label="How many buys" value={String(count)} onChange={(v) => setCount(Number(v))} options={COUNTS.map((n) => [String(n), `${n} buys`] as const)} />
+            <button type="button" className="act big" disabled={!ok} onClick={toCalendar}><CalendarPlus className="h-5 w-5" aria-hidden="true" />Add reminders to my calendar</button>
+            {user && address && <button type="button" className="act ghost" disabled={!ok || save.isPending} onClick={savePlan}>{save.isPending ? "Saving…" : "Save this plan to my account"}</button>}
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Create form */}
-      {showCreate && (<>
-            {!isConnected && <div className="mb-4 p-3 rounded-lg bg-orange-500/10 border border-orange-500/30"><p className="text-sm text-orange-300">⚠️ Connect your wallet to create DCA orders</p></div>}
-        <Card className="bg-card border-border hero-glow">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[var(--hero-orange)]" />
-              Create DCA Order
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-foreground">Spend Token</Label>
-                <Select value={tokenIn} onValueChange={setTokenIn}>
-                  <SelectTrigger className="bg-secondary border-border">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border">
-                    {FEATURED_TOKENS.map((t) => (
-                      <SelectItem key={t.address} value={t.address}>
-                        <div className="flex items-center gap-2">
-                          <img src={t.logoURI} alt={t.symbol} className="w-5 h-5 rounded-full" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${t.symbol}&background=random&size=20`; }} />
-                          {t.symbol}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Buy Token</Label>
-                <Select value={tokenOut} onValueChange={setTokenOut}>
-                  <SelectTrigger className="bg-secondary border-border">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border">
-                    {FEATURED_TOKENS.map((t) => (
-                      <SelectItem key={t.address} value={t.address}>
-                        <div className="flex items-center gap-2">
-                          <img src={t.logoURI} alt={t.symbol} className="w-5 h-5 rounded-full" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${t.symbol}&background=random&size=20`; }} />
-                          {t.symbol}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label className="text-foreground">Amount Per Order</Label>
-                <CommaInput value={amount} onChange={setAmount} placeholder="0.00" className="text-lg" />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Frequency</Label>
-                <Select value={dcaInterval} onValueChange={setDcaInterval}>
-                  <SelectTrigger className="bg-secondary border-border">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border">
-                    <SelectItem value="hourly">Hourly</SelectItem>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Total Orders</Label>
-                <Input
-                  
-                  placeholder="7"
-                  value={totalOrders}
-                  onChange={(e) => { const v = e.target.value; if (v === "" || (/^[0-9]+$/.test(v) && parseInt(v) >= 1 && parseInt(v) <= 100)) setTotalOrders(v); }}
-                  className="bg-secondary border-border"
-                />
-              </div>
-            </div>
-
-            <Button onClick={handleCreate} className="w-full bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0 h-11">
-              Create DCA Order
-            </Button>
-          </CardContent>
-        </Card>
-      </>)}
-
-      {/* Existing orders */}
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Active Orders</h2>
-        {(liveOrders || []).map((order: any) => (
-          <Card key={order.id} className="bg-card border-border hover:border-[var(--hero-orange)]/20 transition-colors">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2">
-                    <img src={order.tokenIn.logoURI} alt={order.tokenIn.symbol} className="w-8 h-8 rounded-full border-2 border-card" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${order.tokenIn.symbol}&background=random&size=32`; }} />
-                    <img src={order.tokenOut.logoURI} alt={order.tokenOut.symbol} className="w-8 h-8 rounded-full border-2 border-card" onError={(e) => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${order.tokenOut.symbol}&background=random&size=32`; }} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">
-                      {order.tokenIn.symbol} → {order.tokenOut.symbol}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {order.amountPerInterval} · {order.interval}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-foreground">
-                      {order.completedIntervals}/{order.totalIntervals}
-                    </p>
-                    <div className="w-24 h-1.5 bg-secondary rounded-full mt-1">
-                      <div
-                        className="h-full bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] rounded-full"
-                        style={{ width: `${(order.completedIntervals / order.totalIntervals) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                  <Badge variant="outline" className={statusColors[order.status]}>
-                    {order.status}
-                  </Badge>
-                  <div className="flex gap-1">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button className="p-1.5 rounded hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
-                          {order.status === "active" ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent>{order.status === "active" ? "Pause" : "Resume"}</TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button className="p-1.5 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent>Cancel Order</TooltipContent>
-                    </Tooltip>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+        </section>
+        <section className="pane" aria-live="polite">
+          <h2>What it adds up to</h2>
+          {!ok ? <p className="dim">Enter an amount to see the whole plan.</p> : (
+            <>
+              <p className="say2">{qty(each * count)} {native} over {count} buys{nativeUsd ? `, about ${usd(each * count * nativeUsd)} today` : ""}.</p>
+              <dl className="facts">
+                <div><dt>First reminder</dt><dd>{date(start)}</dd></div>
+                <div><dt>Last one</dt><dd>{date(end)}</dd></div>
+                {one && <div><dt>Each buy gets, at today’s price</dt><dd>{qty(one.amountOut)} {token}</dd></div>}
+                {one && <div><dt>All of them</dt><dd>{qty(spread)} {token}</dd></div>}
+              </dl>
+              {!one ? <p className="hint">{pools.isLoading ? "Reading the pools…" : "The pools aren’t answering, so there’s no estimate right now."}</p> : (
+                <>
+                  {one.heroFee === null && token === "HERO" && <p className="warned">HERO’s own fee couldn’t be read, so you’ll probably get less than this.</p>}
+                  {all && extra / all.amountOut > 0.005 && <p>One big buy today would get you about {qty(all.amountOut)}. Smaller buys push the price less, so the plan comes out {qty(extra)} {token} ahead if the price stays put.</p>}
+                  <p className="hint pt-3">The price won’t stay put. You could end up with more or less than this. Network fees are extra, once per buy.</p>
+                </>
+              )}
+              <p className="pt-4"><Go href="/swap" className="act ghost">Make the first buy now</Go></p>
+            </>
+          )}
+        </section>
       </div>
+      {user && address && <Saved wallet={address} />}
     </div>
   );
 }

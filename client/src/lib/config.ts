@@ -63,7 +63,8 @@ export const CHAINS: Record<SupportedChainId, ChainConfig> = {
     explorer: "https://scan.pulsechain.com",
     explorerName: "PulseScan",
     color: "#00FF88",
-    rpcs: ["https://rpc-pulsechain.g4mm4.io", "https://rpc.pulsechain.com", "https://pulsechain-rpc.publicnode.com"],
+    // The site's Content-Security-Policy allows rpc.pulsechain.com, so it goes first. The others only work where the policy allows them.
+    rpcs: ["https://rpc.pulsechain.com", "https://rpc-pulsechain.g4mm4.io", "https://pulsechain-rpc.publicnode.com"],
     tokens: [
       { symbol: "PLS", ca: "0x0000000000000000000000000000000000000000", decimals: 18, isNative: true, name: "Pulse" },
       { symbol: "VETS", ca: "0x4013abBf94A745EfA7cc848989Ee83424A770060", decimals: 18, name: "VETERANS" },

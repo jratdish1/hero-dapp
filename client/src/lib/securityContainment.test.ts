@@ -154,10 +154,11 @@ describe("row 216: site-wide DO-NOT-FUND notice", () => {
   });
 
   it("sits below dialogs, so it can't cover the wallet list on a phone", () => {
-    const layer = Number(/<div role="region"[^>]*class="relative z-(\d+) /.exec(renderToStaticMarkup(React.createElement(SecurityNotice)))?.[1]);
-    const dialog = Number(/fixed inset-0 z-(\d+)/.exec(read("components/ui/dialog.tsx"))?.[1]);
-    expect(layer).toBeGreaterThan(0);
-    expect(layer).toBeLessThan(dialog);
+    // It has no layer of its own, so anything fixed over the page, such as a dialog, covers it.
+    expect(renderToStaticMarkup(React.createElement(SecurityNotice))).not.toMatch(/z-\[?\d/);
+    const own = /\.mc-alert \{[^}]*\}/.exec(read("mission/notice.css"))?.[0];
+    expect(own).toBeTruthy();
+    expect(own).not.toMatch(/z-index|position/);
   });
 
   it("is mounted on the public landing page (/) too", () => {

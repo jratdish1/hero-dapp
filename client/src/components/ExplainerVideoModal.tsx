@@ -213,14 +213,14 @@ export default function ExplainerVideoModal() {
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-card/50 shrink-0">
                 <div className="flex items-center gap-2">
-                  <img src={HERO_LOGO_URL} alt="HERO" className="w-7 h-7 rounded-full object-cover border border-orange-500/40" />
+                  <img src={HERO_LOGO_URL} alt="HERO" className="w-7 h-7 rounded-full object-cover border border-[var(--gold)]" />
                   <div>
                     <h3 className="font-bold text-sm text-foreground">Welcome to HERO Dapp</h3>
                     <p className="text-xs text-muted-foreground">Quick overview of the ecosystem</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" onClick={handleContinue} className="text-xs h-7 border-orange-500/40 text-orange-400 hover:bg-orange-500/10">
+                  <Button size="sm" variant="outline" onClick={handleContinue} className="text-xs h-7 border-[var(--gold)] text-[var(--gold-hi)] hover:bg-[var(--lift)]">
                     Continue →
                   </Button>
                   <button onClick={handleClose} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors" aria-label="Close">
@@ -255,11 +255,11 @@ export default function ExplainerVideoModal() {
                     className="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/40"
                     onClick={handlePlay}
                   >
-                    <div className="w-16 h-16 rounded-full bg-orange-500/90 flex items-center justify-center shadow-lg hover:bg-orange-500 transition-colors">
+                    <div className="w-16 h-16 rounded-full bg-[var(--gold)] flex items-center justify-center shadow-lg hover:bg-[var(--gold-hi)] transition-colors">
                       {isLoading ? (
-                        <div className="h-7 w-7 animate-spin rounded-full border-2 border-white border-t-transparent" aria-label="Loading video" />
+                        <div className="h-7 w-7 animate-spin rounded-full border-2 border-black border-t-transparent" aria-label="Loading video" />
                       ) : (
-                        <Play className="w-7 h-7 text-white ml-1" />
+                        <Play className="w-7 h-7 text-black ml-1" />
                       )}
                     </div>
                   </div>
@@ -278,14 +278,14 @@ export default function ExplainerVideoModal() {
                       Your network or a security check may be blocking the video file. You can retry, open the video directly, or continue.
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2">
-                      <Button size="sm" onClick={handleRetry} className="bg-orange-500 hover:bg-orange-600 text-white text-xs h-8">
+                      <Button size="sm" onClick={handleRetry} className="bg-[var(--gold)] hover:bg-[var(--gold-hi)] text-black text-xs h-8">
                         Retry
                       </Button>
                       <a
                         href={VIDEO_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center rounded-md border border-orange-500/40 px-3 h-8 text-xs text-orange-400 hover:bg-orange-500/10"
+                        className="inline-flex items-center rounded-md border border-[var(--gold)] px-3 h-8 text-xs text-[var(--gold-hi)] hover:bg-[var(--lift)]"
                       >
                         Open video directly
                       </a>
@@ -312,7 +312,7 @@ export default function ExplainerVideoModal() {
               <div className="px-4 py-2.5 border-t border-border bg-card/50 flex items-center justify-between shrink-0">
                 <p className="text-xs text-muted-foreground">
                   Join:{" "}
-                  <a href="https://t.me/VetsInCrypto/1" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:underline">
+                  <a href="https://t.me/VetsInCrypto/1" target="_blank" rel="noopener noreferrer" className="text-[var(--gold-hi)] hover:underline">
                     t.me/VetsInCrypto
                   </a>
                 </p>
@@ -327,7 +327,7 @@ export default function ExplainerVideoModal() {
             <>
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-card/50 shrink-0">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-orange-500" />
+                  <Shield className="w-5 h-5 text-[var(--gold-hi)]" />
                   <div>
                     <h3 className="font-bold text-sm text-foreground">Beta Disclaimer</h3>
                     <p className="text-xs text-muted-foreground">Please read before proceeding</p>
@@ -359,7 +359,7 @@ export default function ExplainerVideoModal() {
                 <p className="text-xs text-muted-foreground hidden sm:block">
                   By clicking "I Understand & Accept", you agree to the above terms.
                 </p>
-                <Button size="sm" onClick={handleAcceptDisclaimer} className="bg-orange-500 hover:bg-orange-600 text-white whitespace-nowrap w-full sm:w-auto">
+                <Button size="sm" onClick={handleAcceptDisclaimer} className="bg-[var(--gold)] hover:bg-[var(--gold-hi)] text-black whitespace-nowrap w-full sm:w-auto">
                   I Understand & Accept
                 </Button>
               </div>
