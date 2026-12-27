@@ -11,59 +11,59 @@ type SeoDocument = Pick<Document, "title" | "querySelector">;
 const PAGE_SEO_MAP: Record<string, PageSEO> = {
   "/": {
     title: "HERO Dapp — PulseChain & BASE DApp | Trade $HERO & $VETS",
-    description: "Trade $HERO and $VETS on PulseChain and BASE. DEX aggregator with gasless swaps, DCA orders, limit orders, portfolio tracking, and LP staking. Built for veterans, by veterans.",
+    description: "HERO and VETS on PulseChain and Base. See what a trade really costs, plan repeat buys, place limit orders and check any wallet. Built for veterans, by veterans.",
   },
   "/swap": {
-    title: "Swap — Best DEX Rates on PulseChain & BASE | HERO Dapp",
-    description: "Swap tokens at the best rates across PulseX, 9inch, Liberty Swap and more. Gasless transactions with ERC-4337 Paymaster.",
+    title: "Swap to HERO: see the real cost first",
+    description: "See what buying HERO costs at any size, fees and price impact included, then finish on PulseX, Aerodrome or Uniswap.",
   },
   "/dashboard": {
-    title: "Live Dashboard — PulseChain Stats & Analytics | HERO Dapp",
-    description: "Real-time PulseChain stats: gas prices, TVL, volume, and network activity. Track $HERO and $VETS performance live.",
+    title: "Dashboard: HERO and VETS prices, live",
+    description: "Your holdings, HERO and VETS prices, and the pools behind them, on one screen.",
   },
   "/portfolio": {
-    title: "Portfolio Tracker — Track Your PulseChain & BASE Holdings | HERO Dapp",
-    description: "Track your PulseChain and BASE token holdings, LP positions, and portfolio performance in one place.",
+    title: "Portfolio: see inside any wallet",
+    description: "Paste a wallet address to see its HERO, VETS and coins on PulseChain and Base. No connection needed.",
   },
   "/dca": {
-    title: "DCA Orders — Dollar Cost Average into $HERO & $VETS | HERO Dapp",
-    description: "Set up automated Dollar Cost Averaging into HERO, VETS, or any PulseChain token. Automate your investment strategy.",
+    title: "Repeat buys: plan your DCA into HERO",
+    description: "Plan regular buys of HERO or VETS, see what they’d get you, and add reminders to your calendar. You make each buy yourself.",
   },
   "/limits": {
-    title: "Limit Orders — Set Target Prices on PulseChain | HERO Dapp",
-    description: "Set your target price and let the system execute when the market hits it. Limit orders for PulseChain and BASE tokens.",
+    title: "Limit orders on PulseChain: HERO",
+    description: "Name your price and let SquirrelSwap’s keepers fill the order if the market gets there. PulseChain only.",
   },
   "/approvals": {
-    title: "Approval Manager — Revoke Token Approvals | HERO Dapp",
-    description: "Review and revoke token approvals to protect your wallet from exploits. Manage your PulseChain and BASE token permissions.",
+    title: "Approvals: who can spend your tokens?",
+    description: "See which contracts your wallet has approved on PulseChain and Base, and close the ones you don’t trust.",
   },
   "/stake": {
-    title: "Stake $HERO — Earn Rewards on PulseChain | HERO Dapp",
-    description: "Stake HERO and VETS across Emit Farm, RhinoFi, and TruFarms. All staking pairs in one place. Earn passive income.",
+    title: "Pool staking: HERO pools and farms",
+    description: "HERO pools on PulseChain and Base, what they earned lately, and what happens when the price moves.",
   },
   "/stake/base": {
-    title: "Stake on BASE — HERO LP Staking | HERO Dapp",
-    description: "Stake HERO tokens on BASE network. Provide liquidity and earn rewards on BASE chain.",
+    title: "Pool staking on Base: HERO",
+    description: "HERO pools on Base, what they earned lately, and what happens when the price moves.",
   },
   "/stake/dai": {
-    title: "Stake HERO to DAI — Earn Stablecoins | HERO Dapp",
-    description: "Stake HERO tokens and earn DAI stablecoin rewards. Stable yield from your HERO holdings.",
+    title: "Stake HERO, earn DAI",
+    description: "Stake HERO and get paid in DAI. New stakes are paused for security. Existing stakers can leave without a penalty.",
   },
   "/tokenomics": {
     title: "Tokenomics — $HERO & $VETS Token Economics | HERO Dapp",
     description: "Closed-loop flywheel: farm, stake, earn stablecoins, buy HERO. Explore the HERO and VETS token economics, supply, and distribution.",
   },
   "/nft": {
-    title: "NFT Collection — 1,000 Military-Themed NFTs | HERO Dapp",
-    description: "1,000 military-themed NFTs with rank-based utility. Hold more HERO, earn higher rank. Exclusive veteran-inspired digital collectibles.",
+    title: "HERO Cards: collectible cards of real heroes",
+    description: "Troops, first responders and warriors from history, drawn as collectible cards. 1,500 can ever exist. Minting is paused.",
   },
   "/media": {
     title: "Media Hub — Press, Influencers & Coverage | HERO Dapp",
     description: "Influencer mentions, guest posts, and press coverage of the HERO ecosystem. Stay updated with the latest HERO media.",
   },
   "/ai": {
-    title: "AI Assistant — Smart Trading Helper | HERO Dapp",
-    description: "AI-powered trading assistant for PulseChain and BASE. Get market insights, token analysis, and trading suggestions.",
+    title: "Ask about HERO: AI assistant",
+    description: "Ask about HERO, liquidity pools and common scams. An AI writes the answers, so check anything that costs you money.",
   },
   "/ecosystem": {
     title: "Ecosystem — HERO Partners & Integrations | HERO Dapp",
@@ -78,16 +78,16 @@ const PAGE_SEO_MAP: Record<string, PageSEO> = {
     description: "Participate in HERO DAO governance. Vote on proposals, delegate voting power, and shape the future of the HERO ecosystem.",
   },
   "/dao/proposals": {
-    title: "DAO Proposals — Vote on HERO Governance | HERO Dapp",
-    description: "Browse and vote on active HERO DAO governance proposals. Your voice matters in shaping the ecosystem.",
+    title: "Proposals: HERO community votes",
+    description: "Read and vote on ideas from the HERO community. Votes guide the team and don’t move money.",
   },
   "/dao/treasury": {
-    title: "DAO Treasury — HERO Fund Management | HERO Dapp",
-    description: "View the HERO DAO treasury holdings, allocations, and spending. Full transparency on community funds.",
+    title: "Treasury: follow the money",
+    description: "Where to see the VIC Foundation’s own books, and what a vote here can and can’t do.",
   },
   "/dao/delegates": {
-    title: "DAO Delegates — HERO Voting Power | HERO Dapp",
-    description: "Delegate your HERO voting power or become a delegate. Participate in governance without voting on every proposal.",
+    title: "Delegates: the old record",
+    description: "Past delegate records, kept so the history stays public. Delegating is switched off.",
   },
   "/bots": {
     title: "ABLE Bots — Automated Trading on PulseChain | HERO Dapp",
@@ -100,6 +100,34 @@ const PAGE_SEO_MAP: Record<string, PageSEO> = {
   "/explainer": {
     title: "Explainer — How HERO Dapp Works | HERO Dapp",
     description: "Learn how HERO Dapp works. Video explainer covering the DEX aggregator, staking, DCA, limit orders, and the veteran mission.",
+  },
+  "/wallet": {
+    title: "Wallet tools: check before you send",
+    description: "Copy your address, catch a bad one before you send, and find the official PulseChain and Base bridges.",
+  },
+  "/dex-analytics": {
+    title: "DEX analytics: every HERO and VETS pool",
+    description: "Where HERO and VETS trade on PulseChain and Base, how deep each pool is, and how busy it was today.",
+  },
+  "/burn": {
+    title: "Burn tracker: HERO gone for good",
+    description: "How much HERO has been destroyed, read straight from PulseChain.",
+  },
+  "/nft-mint": {
+    title: "Mint a HERO Card",
+    description: "Minting is paused while the card contracts are replaced.",
+  },
+  "/spin": {
+    title: "Daily spin: HERO",
+    description: "One free spin a day. See your chances before you play.",
+  },
+  "/dao-proposals": {
+    title: "Open votes: HERO community",
+    description: "What the HERO community is deciding right now.",
+  },
+  "/dao/proposals/create": {
+    title: "Suggest something: HERO community",
+    description: "Put an idea in front of the HERO community and let people vote on it.",
   },
 };
 

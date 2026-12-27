@@ -81,7 +81,7 @@ export function getLiquidityUrl(chainId: SupportedChainId, tokenAddress?: string
 export function getBridgeUrl(fromChainId?: SupportedChainId, toChainId?: SupportedChainId): string {
   // Common bridges
   if (fromChainId === 8453 || toChainId === 8453) {
-    return "https://bridge.base.org";
+    return "https://superbridge.app/?fromChainId=1&toChainId=8453";
   }
   if (fromChainId === 369 || toChainId === 369) {
     return "https://bridge.pulsechain.com";

@@ -81,7 +81,7 @@ export interface Tool {
 
 export const TOOLS: readonly Tool[] = [
   { name: "Swap", path: "/swap", stripes: "g3 k1 g1 t1", say: "See what buying HERO really costs at any size, then finish on PulseX, Aerodrome or Uniswap." },
-  { name: "Repeat buys", path: "/dca", stripes: "t4 k1 g1", say: "Buy a fixed amount on a schedule instead of guessing the right moment. Traders call it dollar-cost averaging, or DCA." },
+  { name: "Repeat buys", path: "/dca", stripes: "t4 k1 g1", say: "Plan regular buys, see what they’d get you, and put reminders in your calendar. You make each buy yourself." },
   { name: "Limit orders", path: "/limits", stripes: "s2 k1 t2 g1", say: "Name your price and let SquirrelSwap’s keepers fill the order if the market gets there. PulseChain only for now." },
   { name: "Pool staking", path: "/stake", stripes: "z2 g1 k1 g2", say: "Put pool tokens to work at partner farms: Emit Farm, RhinoFi and TruFarms." },
   { name: "Stake HERO", path: "/stake/dai", stripes: "g4 z1 k1", say: "HERO in, DAI out. New stakes are paused during the security work, but anyone already staked can leave with no penalty." },
