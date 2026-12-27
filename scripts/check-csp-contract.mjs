@@ -40,7 +40,6 @@ const approvedStyleAttributeFiles = new Set([
   'client/src/components/NetworkSwitcher.tsx',
   'client/src/components/PriceImpactWarning.tsx',
   'client/src/components/PriceTicker.tsx',
-  'client/src/components/QuickVote.tsx',
   'client/src/components/SquirrelSwapWidget.tsx',
   'client/src/components/WalletButton.tsx',
   'client/src/components/WalletIdentity.tsx',
@@ -50,17 +49,9 @@ const approvedStyleAttributeFiles = new Set([
   'client/src/components/ui/sonner.tsx',
   'client/src/lib/csp-safe-remove-scroll-bar.tsx',
   'client/src/lib/walletSecurity.ts',
-  'client/src/pages/BaseFarm.tsx',
-  'client/src/pages/Blog.tsx',
-  'client/src/pages/Farm.tsx',
-  'client/src/pages/Giveaways.tsx',
   'client/src/pages/Home.tsx',
-  'client/src/pages/MediaHub.tsx',
-  'client/src/pages/Onboarding.tsx',
   'client/src/pages/Portfolio.tsx',
-  'client/src/pages/Subdomains.tsx',
   'client/src/pages/Swap.tsx',
-  'client/src/pages/Tokenomics.tsx',
   'client/src/pages/dao/DaoDashboard.tsx',
 ]);
 
@@ -304,7 +295,6 @@ if (!viteConfig.includes('csp-safe-remove-scroll-bar.tsx')) {
 
 for (const file of [
   'client/src/pages/AiAssistant.tsx',
-  'client/src/pages/Blog.tsx',
   'client/src/components/AIChatBox.tsx',
 ]) {
   const text = readFileSync(path.join(root, file), 'utf8');

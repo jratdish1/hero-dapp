@@ -16,36 +16,26 @@ import { HERO_INCIDENT_MAINTENANCE } from "./lib/incident-flags";
 
 // Lazy-loaded pages (code-split chunks loaded on demand)
 const NotFound = React.lazy(() => import("./pages/NotFound"));
+/** Every path WordPress serves; see the file for why. */
+const SitePage = React.lazy(() => import("./pages/SitePage"));
 const LoginPage = React.lazy(() => import("./pages/LoginPage"));
-const Farm = React.lazy(() => import("./pages/Farm"));
 const Swap = React.lazy(() => import("./pages/Swap"));
 const Portfolio = React.lazy(() => import("./pages/Portfolio"));
 const DcaOrders = React.lazy(() => import("./pages/DcaOrders"));
 const LimitOrders = React.lazy(() => import("./pages/LimitOrders"));
 const Approvals = React.lazy(() => import("./pages/ApprovalsEnhanced"));
 const Stake = React.lazy(() => import("./pages/Stake"));
-const Blog = React.lazy(() => import("./pages/Blog"));
 const AiAssistant = React.lazy(() => import("./pages/AiAssistant"));
-const Tokenomics = React.lazy(() => import("./pages/Tokenomics"));
 const NftCollection = React.lazy(() => import("./pages/NftCollection"));
-const Ecosystem = React.lazy(() => import("./pages/Subdomains"));
-const MediaHub = React.lazy(() => import("./pages/MediaHub"));
 const AppLayout = React.lazy(() => import("./components/AppLayout"));
-const CommunityHub = React.lazy(() => import("./pages/CommunityHub"));
-const Explainer = React.lazy(() => import("./pages/Explainer"));
 const BaseStake = React.lazy(() => import("./pages/BaseStake"));
 const HeroStake = React.lazy(() => import("./pages/HeroStake"));
-const Onboarding = React.lazy(() => import("./pages/Onboarding"));
 const ExplainerVideoModal = React.lazy(() => import("./components/ExplainerVideoModal"));
 const BetaDisclaimer = React.lazy(() => import("./pages/BetaDisclaimer"));
-const AbleBots = React.lazy(() => import("./pages/AbleBots"));
-const EcosystemDirectory = React.lazy(() => import("./pages/EcosystemDirectory"));
 const DexAnalytics = React.lazy(() => import("./pages/DexAnalytics"));
 const BuyAndBurn = React.lazy(() => import("./pages/BuyAndBurn"));
 const NFTMint = React.lazy(() => import("./pages/NFTMint"));
 const DAOProposals = React.lazy(() => import("./pages/DAOProposals"));
-const Giveaways = React.lazy(() => import("./pages/Giveaways"));
-const HolderRewards = React.lazy(() => import("./pages/HolderRewards"));
 const SpinWheel = React.lazy(() => import("./pages/SpinWheel"));
 const HeroWallet = React.lazy(() => import("./pages/HeroWallet"));
 const Dashboard = React.lazy(() => import("./pages/Dashboard"));
@@ -120,15 +110,15 @@ function Router() {
       <Route path="/dca" component={withLayout(paused(DcaOrders, "DCA Orders"))} />
       <Route path="/limits" component={withLayout(paused(LimitOrders, "Limit Orders"))} />
       <Route path="/approvals" component={withLayout(Approvals)} />
-      <Route path="/bootcamp" component={withLayout(paused(Farm, "Boot Camp"))} />
+      <Route path="/bootcamp" component={withLayout(paused(SitePage, "Boot Camp"))} />
       <Route path="/stake" component={withLayout(paused(Stake, "HERO Stake"))} />
-      <Route path="/media" component={withLayout(MediaHub)} />
+      <Route path="/media" component={withLayout(SitePage)} />
       <Route path="/ai" component={withLayout(AiAssistant)} />
-      <Route path="/tokenomics" component={withLayout(Tokenomics)} />
+      <Route path="/tokenomics" component={withLayout(SitePage)} />
       <Route path="/nft" component={withLayout(paused(NftCollection, "HERO Cards"))} />
-      <Route path="/ecosystem" component={withLayout(Ecosystem)} />
-      <Route path="/community" component={withLayout(Blog)} />
-      <Route path="/community-hub" component={withLayout(CommunityHub)} />
+      <Route path="/ecosystem" component={withLayout(SitePage)} />
+      <Route path="/community" component={withLayout(SitePage)} />
+      <Route path="/community-hub" component={withLayout(SitePage)} />
       <Route path="/dao" component={withLayout(paused(DaoDashboard, "HERO Advisory Governance"))} />
       <Route path="/dao/proposals" component={withLayout(paused(Proposals, "DAO Proposals"))} />
       <Route path="/dao/proposals/create" component={withLayout(paused(CreateProposal, "Create DAO Proposal"))} />
@@ -138,16 +128,16 @@ function Router() {
       <Route path="/stake/base" component={withLayout(paused(BaseStake, "HERO Stake (Base)"))} />
       {/* /stake/dai stays live so existing stakers can exit; new approve/stake is blocked in useStakingActions. */}
       <Route path="/stake/dai" component={withLayout(HeroStake)} />
-      <Route path="/bots" component={withLayout(paused(AbleBots, "ABLE Bots"))} />
-      <Route path="/start" component={withLayout(Onboarding)} />
-      <Route path="/explainer" component={withLayout(Explainer)} />
-      <Route path="/directory" component={withLayout(EcosystemDirectory)} />
+      <Route path="/bots" component={withLayout(paused(SitePage, "ABLE Bots"))} />
+      <Route path="/start" component={withLayout(SitePage)} />
+      <Route path="/explainer" component={withLayout(SitePage)} />
+      <Route path="/directory" component={withLayout(SitePage)} />
       <Route path="/dex-analytics" component={withLayout(DexAnalytics)} />
       <Route path="/burn" component={withLayout(paused(BuyAndBurn, "Buy & Burn"))} />
       <Route path="/nft-mint" component={withLayout(paused(NFTMint, "HERO Cards NFT Mint"))} />
       <Route path="/dao-proposals" component={withLayout(paused(DAOProposals, "DAO Voting"))} />
-      <Route path="/giveaways" component={withLayout(paused(Giveaways, "Giveaways"))} />
-      <Route path="/holder-rewards" component={withLayout(paused(HolderRewards, "Holder Rewards"))} />
+      <Route path="/giveaways" component={withLayout(paused(SitePage, "Giveaways"))} />
+      <Route path="/holder-rewards" component={withLayout(paused(SitePage, "Holder Rewards"))} />
       <Route path="/spin" component={withLayout(paused(SpinWheel, "Spin the Wheel"))} />
       <Route path="/beta-disclaimer" component={withSuspense(BetaDisclaimer)} />
       <Route path="/disclaimer" component={withSuspense(BetaDisclaimer)} />
@@ -155,10 +145,10 @@ function Router() {
       <Route path="/stake-base"><Redirect to="/stake/base" /></Route>
       <Route path="/stake-dai"><Redirect to="/stake/dai" /></Route>
       <Route path="/nfts"><Redirect to="/nft" /></Route>
-      <Route path="/farm"><Redirect to="/bootcamp" /></Route>
-      <Route path="/dapp-farm"><Redirect to="/bootcamp" /></Route>
+      <Route path="/farm"><PageRedirect to="/bootcamp" /></Route>
+      <Route path="/dapp-farm"><PageRedirect to="/bootcamp" /></Route>
       <Route path="/ai-assistant"><Redirect to="/ai" /></Route>
-      <Route path="/able-bots"><Redirect to="/bots" /></Route>
+      <Route path="/able-bots"><PageRedirect to="/bots" /></Route>
       <Route path="/liberty-swap"><Redirect to="/swap" /></Route>
       <Route path="/whitepaper"><ExternalRedirect url="https://docs.vicfoundation.com" /></Route>
       <Route path="/buy-and-burn"><Redirect to="/burn" /></Route>
@@ -172,6 +162,11 @@ function Router() {
 
 // Safe external redirect component with domain whitelist validation
 const ALLOWED_REDIRECT_DOMAINS = ["docs.vicfoundation.com", "vicfoundation.com", "herobase.io"];
+/** For old addresses of pages WordPress serves: a real page load, or the app would draw its own copy. */
+function PageRedirect({ to }: { to: string }) {
+  React.useEffect(() => window.location.replace(to), [to]);
+  return null;
+}
 function ExternalRedirect({ url }: { url: string }) {
   React.useEffect(() => {
     try {
