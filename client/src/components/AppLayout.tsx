@@ -98,6 +98,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   useEffect(close, [location]);
 
+  // Past the phone width the menu is hidden, but an open dialog would still block the page behind it.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 821px)");
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+
   return (
     <>
       <IntroOverlay />
