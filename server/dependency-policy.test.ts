@@ -34,6 +34,17 @@ describe("dependency policy stays in sync", () => {
     expect(pkg.pnpm.overrides.axios).toBe(pin);
   });
 
+  it("CI workflow axios checks use the same pin (regression: #161 bump left ci.yml on the old pin)", () => {
+    const pin = policyPin("axios");
+    const ci = readFileSync(resolve(ROOT, ".github/workflows/ci.yml"), "utf8");
+    const resolved = [...ci.matchAll(/axios\/package\.json'\)\.version;if\(v!=='([^']+)'\)/g)].map((m) => m[1]);
+    const locked = [...ci.matchAll(/grep -q "axios@([^"]+)" pnpm-lock\.yaml/g)].map((m) => m[1]);
+    expect(resolved.length).toBeGreaterThan(0);
+    expect(locked.length).toBeGreaterThan(0);
+    for (const v of [...resolved, ...locked]) expect(v).toBe(pin);
+    expect(lockVersions("axios")).toEqual([pin]);
+  });
+
   it("axios is patched for GHSA-6746-99mh-37fc (>= 1.21.0)", () => {
     const versions = lockVersions("axios");
     expect(versions.length).toBeGreaterThan(0);
