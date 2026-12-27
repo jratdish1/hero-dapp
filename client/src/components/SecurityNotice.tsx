@@ -3,6 +3,8 @@
  * Read-only text. Renders on every route (mounted in App above the router),
  * independent of the selected chain. Dismissal lasts for the browser session
  * only. Addresses are DEFANGED so they cannot be copied into a wallet.
+ * It stays below dialogs (z-50): on phones it used to cover the wallet list, and
+ * stakers need that list to connect and leave.
  */
 import React, { useState } from "react";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -26,7 +28,7 @@ export default function SecurityNotice() {
       role="region"
       aria-label="Security notice"
       data-testid="security-notice"
-      className="relative z-[10000] w-full border-b-4 border-yellow-400 bg-red-800 text-white"
+      className="relative z-40 w-full border-b-4 border-yellow-400 bg-red-800 text-white"
     >
       <div className="mx-auto max-w-6xl px-4 py-3">
         <div className="flex items-start justify-between gap-3">
