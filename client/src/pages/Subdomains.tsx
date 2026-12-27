@@ -37,7 +37,7 @@ const HERO_PRODUCTS: ProductConfig[] = [
       "PulseChain & BASE DEX aggregator with best swap rates, gasless mode, and smart routing across multiple DEXs for $HERO and $VETS.",
     icon: ArrowLeftRight,
     status: "live",
-    url: "/swap",
+    url: "/dex-analytics",
     color: "var(--hero-orange)",
     tag: "Core",
   },

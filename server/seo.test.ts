@@ -17,7 +17,9 @@ describe('SEO Improvements', () => {
     it('has crawlable footer nav links outside #root', () => {
       expect(indexHtml).toContain('id="hero-seo-nav"');
       expect(indexHtml).toContain('href="/bootcamp"');
-      expect(indexHtml).toContain('href="/swap"');
+      expect(indexHtml).toContain('href="/dex-analytics"');
+      expect(indexHtml).not.toContain('href="/swap"');
+      expect(indexHtml).not.toContain('href="/nft"');
       const rootIdx = indexHtml.indexOf('id="root"');
       const navIdx = indexHtml.indexOf('id="hero-seo-nav"');
       expect(navIdx).toBeGreaterThan(rootIdx);
@@ -98,14 +100,18 @@ describe('SEO Improvements', () => {
     });
 
     it('includes all core DeFi pages', () => {
-      const corePages = ['/swap', '/dashboard', '/stake', '/tokenomics', '/portfolio', '/dca', '/limits'];
+      const corePages = ['/stake', '/stake/base', '/stake/dai', '/tokenomics'];
       for (const page of corePages) {
         expect(sitemapXml).toContain(`<loc>https://herobase.io${page}</loc>`);
       }
     });
 
-    it('includes NFT and community pages', () => {
-      expect(sitemapXml).toContain('<loc>https://herobase.io/nft</loc>');
+    it('omits the paused /swap and /nft routes (incident maintenance, noindex)', () => {
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/swap</loc>');
+      expect(sitemapXml).not.toContain('<loc>https://herobase.io/nft</loc>');
+    });
+
+    it('includes media and community pages', () => {
       expect(sitemapXml).toContain('<loc>https://herobase.io/media</loc>');
       expect(sitemapXml).toContain('<loc>https://herobase.io/community</loc>');  // /blog was renamed to /community
     });
@@ -117,21 +123,27 @@ describe('SEO Improvements', () => {
       }
     });
 
-    it('includes ecosystem and AI pages', () => {
+    it('includes ecosystem pages', () => {
       expect(sitemapXml).toContain('<loc>https://herobase.io/ecosystem</loc>');
-      expect(sitemapXml).toContain('<loc>https://herobase.io/ai</loc>');
     });
 
-    it('has lastmod on every entry and 34 indexable URLs', () => {
+    it('has lastmod on every entry and 25 indexable URLs', () => {
       const urlCount = (sitemapXml.match(/<url>/g) || []).length;
       const lastmodCount = (sitemapXml.match(/<lastmod>/g) || []).length;
-      expect(urlCount).toBe(34);
-      expect(lastmodCount).toBe(34);
+      expect(urlCount).toBe(25);
+      expect(lastmodCount).toBe(25);
       expect(sitemapXml).toContain('<loc>https://herobase.io/bootcamp</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/farm</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/login</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/swap</loc>');
       expect(sitemapXml).not.toContain('<loc>https://herobase.io/nft</loc>');
+    });
+
+    it('omits app-only, wallet-gated and legacy DApp shells (soft-404 fix 2026-12-16)', () => {
+      const appOnly = ['/wallet', '/portfolio', '/dashboard', '/dca', '/limits', '/approvals', '/ai', '/dao-proposals', '/spin'];
+      for (const page of appOnly) {
+        expect(sitemapXml).not.toContain(`<loc>https://herobase.io${page}</loc>`);
+      }
     });
   });
 

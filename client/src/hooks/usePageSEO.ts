@@ -1,120 +1,137 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 
 interface PageSEO {
   title: string;
   description: string;
+  robots: string;
 }
 
-type SeoDocument = Pick<Document, "title" | "querySelector">;
+type SeoDocument = Pick<Document, "title" | "querySelector"> &
+  Partial<Pick<Document, "getElementById">>;
 
-const PAGE_SEO_MAP: Record<string, PageSEO> = {
-  "/": {
-    title: "HERO Dapp — PulseChain & BASE DApp | Trade $HERO & $VETS",
-    description: "Trade $HERO and $VETS on PulseChain and BASE. DEX aggregator with gasless swaps, DCA orders, limit orders, portfolio tracking, and LP staking. Built for veterans, by veterans.",
-  },
-  "/swap": {
-    title: "Swap — Best DEX Rates on PulseChain & BASE | HERO Dapp",
-    description: "Swap tokens at the best rates across PulseX, 9inch, Liberty Swap and more. Gasless transactions with ERC-4337 Paymaster.",
-  },
-  "/dashboard": {
-    title: "Live Dashboard — PulseChain Stats & Analytics | HERO Dapp",
-    description: "Real-time PulseChain stats: gas prices, TVL, volume, and network activity. Track $HERO and $VETS performance live.",
-  },
-  "/portfolio": {
-    title: "Portfolio Tracker — Track Your PulseChain & BASE Holdings | HERO Dapp",
-    description: "Track your PulseChain and BASE token holdings, LP positions, and portfolio performance in one place.",
-  },
-  "/dca": {
-    title: "DCA Orders — Dollar Cost Average into $HERO & $VETS | HERO Dapp",
-    description: "Set up automated Dollar Cost Averaging into HERO, VETS, or any PulseChain token. Automate your investment strategy.",
-  },
-  "/limits": {
-    title: "Limit Orders — Set Target Prices on PulseChain | HERO Dapp",
-    description: "Set your target price and let the system execute when the market hits it. Limit orders for PulseChain and BASE tokens.",
-  },
-  "/approvals": {
-    title: "Approval Manager — Revoke Token Approvals | HERO Dapp",
-    description: "Review and revoke token approvals to protect your wallet from exploits. Manage your PulseChain and BASE token permissions.",
-  },
-  "/stake": {
-    title: "Stake $HERO — Earn Rewards on PulseChain | HERO Dapp",
-    description: "Stake HERO and VETS across Emit Farm, RhinoFi, and TruFarms. All staking pairs in one place. Earn passive income.",
-  },
-  "/stake/base": {
-    title: "Stake on BASE — HERO LP Staking | HERO Dapp",
-    description: "Stake HERO tokens on BASE network. Provide liquidity and earn rewards on BASE chain.",
-  },
-  "/stake/dai": {
-    title: "Stake HERO to DAI — Earn Stablecoins | HERO Dapp",
-    description: "Stake HERO tokens and earn DAI stablecoin rewards. Stable yield from your HERO holdings.",
-  },
-  "/tokenomics": {
-    title: "Tokenomics — $HERO & $VETS Token Economics | HERO Dapp",
-    description: "Closed-loop flywheel: farm, stake, earn stablecoins, buy HERO. Explore the HERO and VETS token economics, supply, and distribution.",
-  },
-  "/nft": {
-    title: "NFT Collection — 1,000 Military-Themed NFTs | HERO Dapp",
-    description: "1,000 military-themed NFTs with rank-based utility. Hold more HERO, earn higher rank. Exclusive veteran-inspired digital collectibles.",
-  },
-  "/media": {
-    title: "Media Hub — Press, Influencers & Coverage | HERO Dapp",
-    description: "Influencer mentions, guest posts, and press coverage of the HERO ecosystem. Stay updated with the latest HERO media.",
-  },
-  "/ai": {
-    title: "AI Assistant — Smart Trading Helper | HERO Dapp",
-    description: "AI-powered trading assistant for PulseChain and BASE. Get market insights, token analysis, and trading suggestions.",
-  },
-  "/ecosystem": {
-    title: "Ecosystem — HERO Partners & Integrations | HERO Dapp",
-    description: "Explore the HERO ecosystem: partner protocols, integrations, and the growing network of veteran-focused DeFi projects.",
-  },
-  "/community": {
-    title: "Community — Blog & Updates | HERO Dapp",
-    description: "Latest news, updates, and community posts from the HERO ecosystem. Stay connected with the veteran crypto community.",
-  },
-  "/dao": {
-    title: "DAO Dashboard — HERO Governance | HERO Dapp",
-    description: "Participate in HERO DAO governance. Vote on proposals, delegate voting power, and shape the future of the HERO ecosystem.",
-  },
-  "/dao/proposals": {
-    title: "DAO Proposals — Vote on HERO Governance | HERO Dapp",
-    description: "Browse and vote on active HERO DAO governance proposals. Your voice matters in shaping the ecosystem.",
-  },
-  "/dao/treasury": {
-    title: "DAO Treasury — HERO Fund Management | HERO Dapp",
-    description: "View the HERO DAO treasury holdings, allocations, and spending. Full transparency on community funds.",
-  },
-  "/dao/delegates": {
-    title: "DAO Delegates — HERO Voting Power | HERO Dapp",
-    description: "Delegate your HERO voting power or become a delegate. Participate in governance without voting on every proposal.",
-  },
-  "/bots": {
-    title: "ABLE Bots — Automated Trading on PulseChain | HERO Dapp",
-    description: "ABLE automated trading bots for PulseChain. Arbitrage and market-making bots supporting the HERO ecosystem.",
-  },
-  "/start": {
-    title: "Get Started — Onboarding Guide | HERO Dapp",
-    description: "New to HERO Dapp? Follow our step-by-step onboarding guide to start trading on PulseChain and BASE.",
-  },
-  "/explainer": {
-    title: "Explainer — How HERO Dapp Works | HERO Dapp",
-    description: "Learn how HERO Dapp works. Video explainer covering the DEX aggregator, staking, DCA, limit orders, and the veteran mission.",
-  },
+/**
+ * Route metadata mirrors scripts/prerender-seo-routes.mjs REAL_ROUTES so that a
+ * client-side (wouter) navigation leaves the same <title>, description, canonical
+ * and robots directive that a direct load of the prerendered route serves.
+ * redteam-p1-routes.test.ts asserts the two tables stay identical.
+ */
+export const ROUTE_SEO: Record<string, PageSEO> = {
+  "/": { title: "HERO Dapp - PulseChain DEX Aggregator", description: "Trade $HERO and $VETS on PulseChain and BASE. DEX aggregator with gasless swaps, DCA orders, limit orders, portfolio tracking, and LP staking.", robots: "index, follow" },
+  "/swap": { title: "Swap | HERO Dapp", description: "Swap $HERO, $VETS and other tokens on PulseChain and BASE with the HERO DEX aggregator.", robots: "noindex, nofollow" },
+  "/wallet": { title: "Wallet | HERO Dapp", description: "Open the in-app HERO Wallet to view balances and manage assets in the HERO ecosystem.", robots: "noindex, follow" },
+  "/portfolio": { title: "Portfolio | HERO Dapp", description: "Track your HERO and VETS portfolio, balances and performance in the HERO Dapp.", robots: "noindex, follow" },
+  "/dashboard": { title: "Dashboard | HERO Dapp", description: "Your HERO Dapp dashboard for trading, staking and ecosystem activity.", robots: "noindex, follow" },
+  "/dca": { title: "DCA Orders | HERO Dapp", description: "Set dollar-cost averaging orders for $HERO and $VETS on PulseChain and BASE.", robots: "noindex, follow" },
+  "/limits": { title: "Limit Orders | HERO Dapp", description: "Place limit orders on the HERO DEX aggregator.", robots: "noindex, follow" },
+  "/approvals": { title: "Token Approvals | HERO Dapp", description: "Review and manage token approvals for the HERO Dapp. Use a trusted revoke tool before connecting a wallet.", robots: "noindex, follow" },
+  "/bootcamp": { title: "Boot Camp | HERO Dapp", description: "HERO Boot Camp: learn and participate in the HERO ecosystem programs.", robots: "index, follow" },
+  "/stake": { title: "Stake HERO | HERO Dapp", description: "Stake HERO and view staking options in the HERO Dapp.", robots: "index, follow" },
+  "/stake/base": { title: "Stake on Base | HERO Dapp", description: "Stake HERO on Base in the HERO Dapp.", robots: "index, follow" },
+  "/stake/dai": { title: "Stake HERO to DAI | HERO Dapp", description: "Stake HERO and earn DAI in the HERO Dapp.", robots: "index, follow" },
+  "/media": { title: "Media | HERO Dapp", description: "News, videos and media from the HERO ecosystem and VIC Foundation.", robots: "index, follow" },
+  "/ai": { title: "AI Assistant | HERO Dapp", description: "Ask the HERO AI assistant about the Dapp, tokenomics and ecosystem.", robots: "noindex, follow" },
+  "/tokenomics": { title: "Tokenomics | HERO Dapp", description: "HERO tokenomics: supply, utility and how the token supports the VIC Foundation mission.", robots: "index, follow" },
+  "/nft": { title: "NFT Collection | HERO Dapp", description: "Explore the HERO military-rank NFT collection.", robots: "noindex, nofollow" },
+  "/ecosystem": { title: "Ecosystem | HERO Dapp", description: "Discover projects and partners in the HERO and VIC Foundation ecosystem.", robots: "index, follow" },
+  "/community": { title: "Community | HERO Dapp", description: "Community updates, posts and resources from HERO and the VIC Foundation.", robots: "index, follow" },
+  "/community-hub": { title: "Community Hub | HERO Dapp", description: "The HERO Community Hub for galleries, events and member highlights.", robots: "index, follow" },
+  "/dao": { title: "DAO | HERO Dapp", description: "HERO DAO overview: governance, proposals, delegates and treasury.", robots: "index, follow" },
+  "/dao/proposals": { title: "DAO Proposals | HERO Dapp", description: "Browse and vote on HERO DAO proposals.", robots: "index, follow" },
+  "/dao/proposals/create": { title: "Create a Proposal | HERO Dapp", description: "Create a new HERO DAO proposal.", robots: "noindex, follow" },
+  "/dao/treasury": { title: "DAO Treasury | HERO Dapp", description: "View the HERO DAO treasury.", robots: "index, follow" },
+  "/dao/delegates": { title: "DAO Delegates | HERO Dapp", description: "View and choose HERO DAO delegates.", robots: "index, follow" },
+  "/bots": { title: "ABLE Bots | HERO Dapp", description: "Learn about ABLE bots in the HERO ecosystem.", robots: "index, follow" },
+  "/start": { title: "Start Here | HERO Dapp", description: "Get started with the HERO Dapp: a short onboarding for veterans and new users.", robots: "index, follow" },
+  "/explainer": { title: "Explainer | HERO Dapp", description: "Watch the HERO Dapp explainer and learn how the ecosystem works.", robots: "index, follow" },
+  "/directory": { title: "Ecosystem Directory | HERO Dapp", description: "Directory of HERO and VIC Foundation ecosystem projects.", robots: "index, follow" },
+  "/dex-analytics": { title: "DEX Analytics | HERO Dapp", description: "DEX analytics and pool insights for the HERO aggregator.", robots: "index, follow" },
+  "/burn": { title: "Buy and Burn | HERO Dapp", description: "Follow HERO buy-and-burn activity.", robots: "index, follow" },
+  "/nft-mint": { title: "NFT Mint | HERO Dapp", description: "Mint HERO military-rank NFTs.", robots: "index, follow" },
+  "/dao-proposals": { title: "Vote | HERO Dapp", description: "Vote on HERO DAO proposals.", robots: "noindex, follow" },
+  "/giveaways": { title: "Giveaways | HERO Dapp", description: "Current HERO community giveaways.", robots: "index, follow" },
+  "/holder-rewards": { title: "Holder Rewards | HERO Dapp", description: "HERO holder rewards and benefits.", robots: "index, follow" },
+  "/spin": { title: "Spin Wheel | HERO Dapp", description: "The HERO spin wheel.", robots: "noindex, follow" },
+  "/beta-disclaimer": { title: "Beta Disclaimer | HERO Dapp", description: "Beta software disclaimer for the HERO Dapp.", robots: "index, follow" },
+  "/disclaimer": { title: "Disclaimer | HERO Dapp", description: "Software disclaimer for the HERO Dapp.", robots: "index, follow" },
+  "/login": { title: "Login | HERO Dapp", description: "Sign in to the HERO Dapp.", robots: "noindex, follow" },
 };
+
+/** Direct loads of /dao/proposals/<id> are served the generic detail shell. */
+export const PROPOSAL_DETAIL_SEO: PageSEO = {
+  title: "DAO Proposal | HERO Dapp",
+  description: "A HERO DAO proposal.",
+  robots: "noindex, follow",
+};
+const PROPOSAL_DETAIL_CANONICAL = "https://herobase.io/dao/proposals";
+
+/** Unknown client routes render the SPA not-found view: never index them. */
+export const NOT_FOUND_SEO: PageSEO = {
+  title: "Page not found | HERO Dapp",
+  description: "This page does not exist on herobase.io.",
+  robots: "noindex, follow",
+};
+
+export interface ResolvedRouteSEO extends PageSEO {
+  canonical: string;
+}
+
+export function resolveRouteSEO(location: string): ResolvedRouteSEO {
+  const path = normalizeRoutePath(location);
+  const known = ROUTE_SEO[path];
+  if (known) {
+    return { ...known, canonical: "https://herobase.io" + (path === "/" ? "/" : path) };
+  }
+  if (/^\/dao\/proposals\/[^/]+$/.test(path) && path !== "/dao/proposals/create") {
+    return { ...PROPOSAL_DETAIL_SEO, canonical: PROPOSAL_DETAIL_CANONICAL };
+  }
+  return { ...NOT_FOUND_SEO, canonical: "https://herobase.io" + path };
+}
+
+/**
+ * Prerendered pages carry a static route summary (`#hero-seo-content`, with the
+ * route it was written for in `data-route`) outside `#root`. Client-side (wouter)
+ * navigation keeps that element, so after an in-app route change it would show the
+ * landing route's summary under a different page. Remove it once the current
+ * pathname no longer matches its `data-route` (trailing slashes ignored).
+ */
+export function normalizeRoutePath(path: string): string {
+  const p = (path || "/").split(/[?#]/)[0];
+  const trimmed = p.replace(/\/+$/, "");
+  return trimmed === "" ? "/" : trimmed;
+}
+
+export function removeStaleSeoContent(
+  location: string,
+  targetDocument: SeoDocument = document,
+): boolean {
+  const el =
+    typeof targetDocument.getElementById === "function"
+      ? targetDocument.getElementById("hero-seo-content")
+      : targetDocument.querySelector("#hero-seo-content");
+  if (!el) return false;
+  const route = el.getAttribute("data-route");
+  if (route !== null && normalizeRoutePath(route) === normalizeRoutePath(location)) {
+    return false;
+  }
+  el.remove();
+  return true;
+}
 
 /**
  * Applies route metadata to a supplied document. Passing the document makes
  * navigation behavior deterministic and directly testable without a browser.
+ * Every route is covered: known routes get their prerendered metadata, and
+ * unknown routes get the not-found metadata with `noindex, follow`, so a
+ * client-side navigation can never leave the previous route's title or an
+ * `index, follow` robots directive behind (red-team P1-3).
  */
 export function applyPageSEO(
   location: string,
   targetDocument: SeoDocument = document,
 ): void {
-  const seo = PAGE_SEO_MAP[location];
-  if (!seo) return;
+  const seo = resolveRouteSEO(location);
 
-  const routeUrl = "https://herobase.io" + (location === "/" ? "" : location);
   targetDocument.title = seo.title;
 
   const setAttribute = (selector: string, name: string, value: string) => {
@@ -122,23 +139,51 @@ export function applyPageSEO(
   };
 
   setAttribute("meta[name=description]", "content", seo.description);
+  setAttribute('meta[name="robots"]', "content", seo.robots);
   setAttribute('meta[property="og:title"]', "content", seo.title);
   setAttribute('meta[property="og:description"]', "content", seo.description);
-  setAttribute('meta[property="og:url"]', "content", routeUrl);
+  setAttribute('meta[property="og:url"]', "content", seo.canonical);
   setAttribute('meta[name="twitter:title"]', "content", seo.title);
   setAttribute('meta[name="twitter:description"]', "content", seo.description);
-  setAttribute(
-    "link[rel=canonical]",
-    "href",
-    "https://herobase.io" + (location === "/" ? "/" : location),
-  );
+  setAttribute("link[rel=canonical]", "href", seo.canonical);
+}
+
+export const GA4_MEASUREMENT_ID = "G-2LFXMC315P";
+
+type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
+
+/**
+ * GA4 records the landing page via `gtag("config")`. Client-side route changes
+ * do not reload the document, so send a page_view for each later SPA route.
+ * No-op until gtag has loaded (and on hosts where /ga4.js skips init).
+ */
+export function trackSpaPageView(
+  location: string,
+  win: GtagWindow | undefined = typeof window === "undefined" ? undefined : window,
+): boolean {
+  if (!win || typeof win.gtag !== "function") return false;
+  const path = normalizeRoutePath(location);
+  win.gtag("event", "page_view", {
+    page_path: path,
+    page_location: win.location ? `${win.location.origin}${win.location.pathname}` : undefined,
+    page_title: win.document?.title,
+    send_to: GA4_MEASUREMENT_ID,
+  });
+  return true;
 }
 
 export function usePageSEO() {
   const [location] = useLocation();
+  const previousLocation = useRef<string | null>(null);
 
   useEffect(() => {
     applyPageSEO(location);
+    removeStaleSeoContent(location);
+    const path = normalizeRoutePath(location);
+    if (previousLocation.current !== null && previousLocation.current !== path) {
+      trackSpaPageView(location);
+    }
+    previousLocation.current = path;
   }, [location]);
 }
 
