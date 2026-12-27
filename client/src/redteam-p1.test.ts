@@ -5,6 +5,7 @@ import {
   applyPageSEO,
   resolveRouteSEO,
   ROUTE_SEO,
+  trackNavigation,
   trackSpaPageView,
 } from "./hooks/usePageSEO";
 import { isExplainerIntroPending, EXPLAINER_COMPLETED_KEY } from "./lib/introGate";
@@ -110,6 +111,17 @@ describe("P1-2 GA4 on DApp prerender shell", () => {
     expect(trackSpaPageView("/wallet/", win)).toBe(true);
     expect(gtag).toHaveBeenCalledWith("event", "page_view", expect.objectContaining({ page_path: "/wallet", send_to: "G-2LFXMC315P" }));
     expect(trackSpaPageView("/wallet", { } as any)).toBe(false);
+  });
+
+  it("counts each move once, also from the landing page into the app and back", () => {
+    const gtag = vi.fn();
+    const win = { gtag } as any;
+    // The landing page and the app mount separate copies of the hook, so nothing may live in the hook.
+    expect(trackNavigation("/", win)).toBe(false);
+    expect(trackNavigation("/dashboard", win)).toBe(true);
+    expect(trackNavigation("/dashboard/", win)).toBe(false);
+    expect(trackNavigation("/", win)).toBe(true);
+    expect(gtag.mock.calls.map((c) => c[2].page_path)).toEqual(["/dashboard", "/"]);
   });
 });
 
