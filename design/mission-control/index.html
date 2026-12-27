@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HeroBase</title>
+<meta name="claude:search" content="Website for HERO and VETS, two crypto tokens on PulseChain and Base built by a Marine veteran. A 3D challenge coin you can spin and flip hangs on a medal ribbon whose stripes show where the token supply sits. Mission Control, a DeFi dashboard, has swap, stake, portfolio, repeat-buy, limit and approval screens with a demo wallet at real prices. Also a toolkit, rank finder and boot camp. Charcoal and gold.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="HERO is a crypto token on PulseChain and Base, built by a Marine veteran for veterans and first responders. See where the supply sits, learn the ropes and check every contract.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://herobase.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HeroBase">
+<meta property="og:title" content="HERO: the challenge coin, on chain">
+<meta property="og:description" content="A crypto token on PulseChain and Base, built by a Marine veteran for veterans and first responders.">
+<meta property="og:url" content="https://herobase.io/">
+<link rel="icon" type="image/png" href="art/icon.png">
+<link rel="preload" href="fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Shown by default, so the warning survives a script failure. site.js removes it when data.js says "live". -->
+<details class="status" id="status">
+  <summary><strong id="status-line">Trading is paused while a security incident is handled.</strong> <span>What to do</span></summary>
+  <ol id="status-steps"></ol>
+</details>
+
+<div id="site">
+<div class="hero" id="top">
+  <canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
+  <header class="nav">
+    <a class="brand" href="#top"><img src="art/mark.webp" width="44" height="44" alt="">HERO</a>
+    <nav id="menu" aria-label="Main">
+      <a href="#supply">Supply</a><a href="#toolkit">Toolkit</a><a href="#ranks">Ranks</a><a href="#bootcamp">Boot Camp</a><a href="#mission">Mission</a><a href="#verify">Contracts</a>
+    </nav>
+    <a class="btn" href="#overview">Mission Control</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+  </header>
+
+  <main id="main" class="front">
+    <div class="pitch">
+      <h1>The challenge coin, on chain</h1>
+      <p class="lede">HERO is a crypto token on PulseChain and Base, built by a Marine veteran for veterans and first responders.</p>
+      <p class="acts" id="acts"></p>
+    </div>
+    <div class="stage" id="stage">
+      <div class="rings" aria-hidden="true"></div>
+      <div class="ribbon" id="ribbon" aria-hidden="true"></div>
+      <div class="coin" id="coin">
+        <img src="art/coin.webp" width="720" height="720" alt="The HERO coin: a soldier running forward over a black star, with green, blue, red and orange behind him" fetchpriority="high">
+      </div>
+      <button class="flip" id="flip">Flip the coin</button>
+    </div>
+    <div class="token" id="token" aria-live="polite"></div>
+  </main>
+</div>
+
+<section class="supply" id="supply">
+  <div class="wrap flowgrid">
+    <svg class="flow" id="flow" aria-hidden="true"></svg>
+    <div class="say">
+      <h2>That ribbon is the supply</h2>
+      <p>Every stripe is drawn to scale. Follow it down to see where all 100 million PulseChain HERO sit right now.</p>
+    </div>
+    <div class="buckets" id="buckets" role="tablist" aria-label="Where HERO sits"></div>
+    <div class="ledger" id="ledger" role="tabpanel" tabindex="0"></div>
+    <p class="fine" id="snapshot"></p>
+  </div>
+</section>
+
+<section class="toolkit" id="toolkit">
+  <div class="wrap">
+    <h2>Pick a ribbon, get a tool</h2>
+    <div class="kit">
+      <div class="brief" id="brief" aria-live="polite"></div>
+      <div class="rack" id="rack"></div>
+    </div>
+  </div>
+</section>
+
+<section class="ranks" id="ranks">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <h2>What’s your rank?</h2>
+        <p>HERO Cards carry a military rank based on how much HERO your wallet holds. The collection tops out at 1,500 cards, with 555 artworks finished so far: troops from more than 50 nations, first responders and warriors from history. Minting is paused for now.</p>
+      </div>
+      <div class="finder">
+        <label for="held">How much HERO do you hold?</label>
+        <input id="held" inputmode="numeric" autocomplete="off" value="60,000">
+        <output id="verdict" for="held"></output>
+      </div>
+    </div>
+    <ol class="ladder" id="ladder"></ol>
+  </div>
+</section>
+
+<section class="camp" id="bootcamp">
+  <div class="wrap">
+    <h2>Boot Camp: five steps, no experience needed</h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<section class="mission" id="mission">
+  <div class="photo"><img src="art/formation.webp" width="1785" height="429" loading="lazy" alt="A soldier, a firefighter, a police officer and a rescue worker stand in front of an American flag at sunset"></div>
+  <div class="wrap">
+    <h2>The mission is people</h2>
+    <p class="lede">VIC Foundation is a 501(c)(3) nonprofit founded by a United States Marine Corps veteran. HERO and VETS are its community tokens.</p>
+    <dl class="programs">
+      <div><dt>Direct Action Fund</dt><dd>Emergency money for veterans and first responders facing sudden hardship.</dd></div>
+      <div><dt>Crypto Literacy Initiative</dt><dd>Free lessons on blockchain and crypto for veterans.</dd></div>
+      <div><dt>Community Connect</dt><dd>Mentoring, events and peer support between veterans, first responders and their neighbors.</dd></div>
+    </dl>
+    <p class="acts"><a class="btn" href="https://vicfoundation.com/#donate">Donate to VIC Foundation</a><a class="link" href="https://vicfoundation.com/#programs">Read about the programs</a></p>
+    <p class="fine">Buying HERO or VETS is not a donation. To give, use the Foundation’s donation page.</p>
+  </div>
+</section>
+
+<section class="verify" id="verify">
+  <div class="wrap">
+    <div class="split">
+      <h2>Don’t take our word for it</h2>
+      <p>Fake tokens copy names and logos. They can’t copy an address. Match every character before you sign anything.</p>
+    </div>
+    <ul class="contracts" id="contracts"></ul>
+    <div class="avoid"><h3>Don’t send anything to these</h3><p>HERO Cards minting is paused while the contracts are replaced. Addresses are shortened on purpose so they can’t be pasted into a wallet.</p><ul id="avoid"></ul></div>
+    <p class="proof"><a class="link" href="https://spywolf.co/audits/HERO_0x35a51Dfc82032682E4Bda8AAcA87B9Bc386C3D27(PULSE).pdf">SpyWolf token audit, November 2025</a><a class="link" href="https://spywolf.co/kyc-verification/KYC_Hero_0x00Fa69ED03d3337085A6A87B691E8a02d04Eb5f8.pdf">SpyWolf KYC certificate</a><a class="link" href="https://github.com/jratdish1/hero-dapp">Source code on GitHub</a><a class="link" href="https://docs.vicfoundation.com/">Whitepaper</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot" id="foot"></div>
+    <p class="fine">Nothing here is financial advice. Crypto prices swing hard and you can lose everything you put in. Never share your seed phrase with anyone, including us.</p>
+    <p class="fine">© 2026 VIC Foundation, a 501(c)(3) nonprofit organization.</p>
+  </div>
+  <div class="hem" aria-hidden="true"></div>
+</footer>
+</div>
+
+<div id="mc" hidden></div>
+<dialog id="flow-box" aria-labelledby="flow-title"></dialog>
+
+<script src="data.js"></script>
+<script src="market.js"></script>
+<script src="site.js"></script>
+<script src="app.js"></script>
+<script type="module" src="coin.js"></script>
+</body>
+</html>
