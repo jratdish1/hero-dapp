@@ -3,7 +3,7 @@
  * HERO's own trading fee, read from the token contracts so the page is right even after the owner changes it.
  *
  * The answer is kept for 15 minutes. If a network doesn't reply, the last good answer stays up with its date.
- * Before the first reply, the page shows the values read by hand on December 27, 2026.
+ * Before the first reply, the page shows the values read by hand on December 26, 2026 (Pacific).
  */
 defined( 'ABSPATH' ) || exit;
 

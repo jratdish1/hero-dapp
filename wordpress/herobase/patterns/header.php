@@ -6,6 +6,8 @@
  * Block Types: core/template-part/header
  * Inserter: no
  */
+defined( 'ABSPATH' ) || exit;
+
 $hero_nav = '';
 foreach ( array( 'Start here' => '/start', 'Boot Camp' => '/bootcamp', 'Tokenomics' => '/tokenomics', 'Ecosystem' => '/ecosystem', 'Votes' => '/dao', 'Community' => '/community-hub', 'Media' => '/media' ) as $hero_label => $hero_path ) {
 	$hero_nav .= m_block( 'navigation-link', array( 'label' => $hero_label, 'url' => $hero_path, 'kind' => 'custom', 'isTopLevelLink' => true ) );

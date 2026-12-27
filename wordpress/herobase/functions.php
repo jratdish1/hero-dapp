@@ -98,7 +98,10 @@ foreach ( array( 'wpseo_opengraph_image', 'wpseo_twitter_image' ) as $hook ) {
 	add_filter( $hook, fn( $img ) => is_page() && get_post_meta( get_queried_object_id(), HERO_BACKUP, true ) ? hero_share_image() : $img );
 }
 
-/** Visitor counts carry on after the switch. Only on the real site, so test copies don't add to them. */
+/**
+ * The same Google Analytics tag the old pages have. Only on the real site, so test copies don't add to the counts.
+ * It counts nothing until the site's security header allows Google. See "Visitor counts" in wordpress/README.md.
+ */
 add_action( 'wp_enqueue_scripts', function () {
 	$id = hero_option( 'ga' );
 	if ( ! $id || 'herobase.io' !== wp_parse_url( home_url(), PHP_URL_HOST ) || is_user_logged_in() ) {

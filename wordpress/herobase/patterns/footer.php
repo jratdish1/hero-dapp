@@ -6,6 +6,8 @@
  * Block Types: core/template-part/footer
  * Inserter: no
  */
+defined( 'ABSPATH' ) || exit;
+
 $hero_cols = array();
 foreach ( hero_facts()['footer'] as $hero_title => $hero_links ) {
 	$hero_cols[] = array( 0, m_h( $hero_title, 3 ) . m_list( array_map( fn( $l ) => m_link( $l[0], $l[1] ), $hero_links ) ) );

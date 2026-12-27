@@ -35,6 +35,15 @@ The Tokenomics page reads the fee from both token contracts every 15 minutes. Wh
 
 This needs the web server to reach `rpc.pulsechain.com` and `mainnet.base.org`. If it can't, the page shows the values read by hand on December 26, 2026 (Pacific).
 
+## Visitor counts
+
+The theme puts the same Google Analytics tag on its pages as the old ones. Google only counts a visit if the site's security header lets the tag load, and the header in this repo doesn't. The live header is a Cloudflare rule, so changing it needs its own go. It has to allow:
+
+- `script-src`: `https://www.googletagmanager.com`
+- `connect-src`: `https://www.googletagmanager.com`, `https://*.google-analytics.com` and `https://*.analytics.google.com`
+
+Until then the pages work normally, but visits aren't counted.
+
 ## News posts
 
 `/community` shows each post in full, so it works with today's setup. Single posts have their own address, and the public web server doesn't send those to WordPress yet. If you want links to single posts, set **Settings > Permalinks** to `/blog/%postname%` and add a `location ^~ /blog/` rule next to the web server's existing WordPress rules. That's a server change, so it needs its own go.
@@ -45,4 +54,5 @@ This needs the web server to reach `rpc.pulsechain.com` and `mainnet.base.org`. 
 - `herobase/inc/pages.php` holds the starting text of all 16 pages. Editing it doesn't change pages that are already switched on.
 - `herobase/inc/setup.php` does the switching. It saves a backup, reads it back, and stops if the two don't match.
 - The site's security headers may block styles written inside a page. The theme moves them to `wp-content/uploads/hero/`. If that folder can't be written, pages still work with the theme's own files.
+- Each changed page adds one file of about 50 KB to that folder, and old ones stay. To tidy up, delete the folder's contents and clear the Cloudflare cache straight away. The files come back as pages are opened.
 - Needs WordPress 6.6 and PHP 8.0 or newer. Tested on WordPress 7.1.5 with PHP 8.3.

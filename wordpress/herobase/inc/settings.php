@@ -91,7 +91,7 @@ function hero_settings_screen(): void {
 					<th scope="row"><label for="hero-ga">Google Analytics ID</label></th>
 					<td>
 						<input id="hero-ga" type="text" class="regular-text" name="<?php echo $name( 'ga' ); // phpcs:ignore ?>" value="<?php echo esc_attr( hero_option( 'ga' ) ); ?>">
-						<p class="description">The same ID the site uses today, so your numbers carry on. Clear it to stop counting visits.</p>
+						<p class="description">The same ID the old pages use. Visits only count if the site’s security header in Cloudflare allows Google. Clear this to leave the tag out.</p>
 					</td>
 				</tr>
 			</table>

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -26,5 +26,11 @@ describe("WordPress theme", () => {
   it("doesn't carry over the old site's made-up figures or flagged addresses", () => {
     const pages = read("inc/pages.php") + read("inc/facts.json");
     for (const bad of ["348,321", "99.7%", "1,247", "$45,200", "47/100", "221.14", "152.97", "0x5e6f", "9mm.pro", "dextop.pro", "https://rhino.fi", "trufarms.com", "bridge.base.org"]) expect(pages).not.toContain(bad);
+  });
+
+  it("does nothing when a theme file is opened on its own", () => {
+    const files = readdirSync(theme, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".php"));
+    expect(files.length).toBeGreaterThan(8);
+    expect(files.filter((f) => !/defined\( 'ABSPATH' \) \|\| exit;/.test(read(f)))).toEqual([]);
   });
 });
