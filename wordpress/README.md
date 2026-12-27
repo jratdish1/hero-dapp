@@ -6,6 +6,8 @@ Nothing here deploys itself. Installing the theme needs the owner's go.
 
 ## Put it on the site
 
+**Do this before the next app deploy.** The old WordPress pages load the app's files by exact build name, such as `/assets/index-ZEXsqj-K.js`. A deploy deletes those files and makes new ones, which would leave the old pages without styling. Pages on this theme use only the theme's own files, so a deploy can't affect them. For the same reason, don't put an old page back after a deploy without pointing it at the new files.
+
 1. Take a full WordPress backup.
 2. In WordPress, go to **Appearance > Themes > Add New Theme > Upload Theme**. Pick `herobase.zip` and choose **Install Now**.
 3. Choose **Activate**. The 16 pages look exactly the same as before. Blog posts, search and the "not found" page change right away.
