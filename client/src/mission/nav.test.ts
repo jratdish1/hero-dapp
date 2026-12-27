@@ -1,10 +1,11 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { MAIN_NAV, NAV_GROUPS } from "./nav";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
+import { askedServerFor } from "../pages/SitePage";
 import { Go, SITE_PAGES } from "./Go";
 import { PAUSED_PATHS, SERVER_PAUSED } from "./pausedPaths";
 
@@ -48,6 +49,35 @@ describe("Mission Control navigation", () => {
 
   it("has a route for every page WordPress serves, for when it is down", () => {
     for (const path of SITE_PAGES) expect(app, path).toContain(`<Route path="${path}" component=`);
+    const own = [...app.matchAll(/<Route path="([^"]+)" component=\{with\w+\((?:paused\()?(\w+)/g)].filter(([, path, page]) => SITE_PAGES.has(path) && page !== "SitePage").map((m) => m[1]);
+    // The app keeps its own version of only these: live votes, and the legal text.
+    expect(own.sort()).toEqual(["/beta-disclaimer", "/dao", "/disclaimer"]);
+  });
+
+  it("asks the server for a WordPress page when the visitor arrives from inside the app", () => {
+    expect(askedServerFor("/media", "https://herobase.io/dashboard")).toBe(false);
+    expect(askedServerFor("/media", "https://herobase.io/media/?x=1#y")).toBe(true);
+    // Unknown counts as asked, so a page can never reload itself in a loop.
+    expect(askedServerFor("/media", undefined)).toBe(true);
+    expect(askedServerFor("/media", "about:blank")).toBe(false);
+  });
+
+  it("draws AI answers only through AiText, with raw HTML and pictures off", () => {
+    const src = resolve(import.meta.dirname, "..");
+    const users = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.") && readFileSync(resolve(src, f), "utf8").includes('from "streamdown"'));
+    expect(users).toEqual(["mission/AiText.tsx"]);
+    const text = readFileSync(resolve(src, users[0]), "utf8");
+    expect(text).toContain("rehypePlugins={SAFE}");
+    expect(text).toContain("allowedImagePrefixes: []");
+    expect(text).not.toMatch(/\.raw\b|rehype-raw/);
+  });
+
+  it("ships no example, demo or randomly made figures", () => {
+    const src = resolve(import.meta.dirname, "..");
+    const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|components\/ui\//.test(f));
+    for (const f of files) {
+      expect(readFileSync(resolve(src, f), "utf8"), f).not.toMatch(/mock(Data|Approvals|[A-Z])|\b(mock|demo) (data|metrics|feed|raffles?)\b/i);
+    }
   });
 
   it("never links to a WordPress page with a link that skips the page load", () => {

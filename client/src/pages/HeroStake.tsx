@@ -60,7 +60,7 @@ export default function HeroStake() {
     try {
       const amountBigInt = parseUnits(stakeAmount, 18);
       // Balance check before transaction
-      if (user.heroBalance && amountBigInt > user.heroBalance) {
+      if (user.heroBalance !== undefined && amountBigInt > user.heroBalance) {
         toast.error("Insufficient HERO balance", { description: `You have ${formatHero(user.heroBalance)} HERO but tried to stake ${stakeAmount}` });
         return;
       }
@@ -93,7 +93,7 @@ export default function HeroStake() {
     try {
       const amountBigInt = parseUnits(unstakeAmount, 18);
       // Balance check before unstake
-      if (user.stakedAmount && amountBigInt > user.stakedAmount) {
+      if (user.stakedAmount !== undefined && amountBigInt > user.stakedAmount) {
         toast.error("Insufficient staked balance", { description: `You have ${formatHero(user.stakedAmount)} HERO staked but tried to unstake ${unstakeAmount}` });
         return;
       }

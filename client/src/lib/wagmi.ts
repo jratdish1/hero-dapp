@@ -17,8 +17,9 @@ export const pulsechain = {
   rpcUrls: {
     default: {
       http: [
-        "https://rpc-pulsechain.g4mm4.io",
+        // First on purpose: a wallet that adds the network is handed only this one.
         "https://rpc.pulsechain.com",
+        "https://rpc-pulsechain.g4mm4.io",
         "https://pulsechain-rpc.publicnode.com",
       ],
     },

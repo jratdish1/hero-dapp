@@ -1,10 +1,8 @@
 /** Ask about HERO. Answers come from an AI model on our server, and it can be wrong. */
 import { useState, useRef, useEffect } from "react";
-import { Streamdown } from "streamdown";
 import { useNetwork } from "@/contexts/NetworkContext";
 import { trpc } from "@/lib/trpc";
-import { disableMermaidDiagrams } from "@/lib/csp-safe-markdown";
-import { sanitizeString } from "@/lib/validation";
+import { AiText } from "@/mission/AiText";
 import { Out } from "@/mission/ui";
 
 interface ChatMessage {
@@ -109,7 +107,7 @@ export default function AiAssistant() {
             {messages.map((msg, i) => (
               <div key={i} data-who={msg.role === "user" ? "you" : "ai"}>
                 {msg.role === "assistant" ? (
-                  <div className="prose prose-invert max-w-none"><Streamdown>{disableMermaidDiagrams(sanitizeString(msg.content))}</Streamdown></div>
+                  <div className="prose prose-invert max-w-none"><AiText>{msg.content}</AiText></div>
                 ) : <p>{msg.content}</p>}
                 <small>{msg.role === "user" ? "You" : "AI"}, {msg.timestamp.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small>
               </div>

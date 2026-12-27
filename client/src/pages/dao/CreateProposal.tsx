@@ -6,7 +6,6 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { WalletButton } from "@/components/WalletButton";
 import { HERO_INCIDENT_MAINTENANCE, HERO_INCIDENT_WRITE_BLOCKED_ERROR } from "@/lib/incident-flags";
 import { trpc } from "@/lib/trpc";
-import { sanitizeString } from "@/lib/validation";
 import { Go } from "@/mission/Go";
 import { Advisory, SIGN_IN_NOTE } from "./parts";
 
@@ -70,8 +69,8 @@ export default function CreateProposal() {
     setError("");
     if (HERO_INCIDENT_MAINTENANCE) { setError(HERO_INCIDENT_WRITE_BLOCKED_ERROR); return; }
 
-    if (!sanitizeString(title.trim())) { setError("Title is required"); return; }
-    if (!sanitizeString(description.trim())) { setError("Description is required"); return; }
+    if (!title.trim()) { setError("Title is required"); return; }
+    if (!description.trim()) { setError("Description is required"); return; }
     if (!isConnected || !address) { setError("Connect your wallet to create a proposal"); return; }
     if (!user) { setError("Sign in to create a proposal"); return; }
 
@@ -86,8 +85,8 @@ export default function CreateProposal() {
     }
 
     createProposal.mutate({
-      title: sanitizeString(title.trim()),
-      description: sanitizeString(description.trim()),
+      title: title.trim(),
+      description: description.trim(),
       walletAddress: address,
       category,
       chain,

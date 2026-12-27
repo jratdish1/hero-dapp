@@ -1,3 +1,4 @@
+import { csrfHeaders } from "@/lib/csrf";
 import { isValidChainId } from "@/lib/validation";
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from "@shared/const";
@@ -34,20 +35,16 @@ queryClient.getMutationCache().subscribe((event) => {
   }
 });
 
-function getCsrfToken(): string | null {
-  const match = document.cookie.match(/csrf_token=([^;]+)/);
-  return match ? match[1] : null;
-}
-
 const trpcClient = trpc.createClient({
   links: [
     httpBatchLink({
       url: "/api/trpc",
       transformer: superjson,
-      fetch(input, init) {
-        const csrfToken = getCsrfToken();
+      async fetch(input, init) {
         const headers = new Headers((init as RequestInit)?.headers || {});
-        if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
+        if ((init as RequestInit)?.method === "POST") {
+          for (const [name, value] of Object.entries(await csrfHeaders())) headers.set(name, value);
+        }
         return globalThis.fetch(input, {
           ...(init ?? {}),
           credentials: "include",

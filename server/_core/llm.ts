@@ -271,6 +271,8 @@ const normalizeResponseFormat = ({
   };
 };
 
+const LLM_TIMEOUT_MS = 90_000;
+
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   assertApiKey();
 
@@ -302,7 +304,8 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.tool_choice = normalizedToolChoice;
   }
 
-  payload.max_tokens = (process.env.OPENAI_API_KEY && !process.env.BUILT_IN_FORGE_API_KEY) ? 4096 : 32768
+  const modelMaxTokens = (process.env.OPENAI_API_KEY && !process.env.BUILT_IN_FORGE_API_KEY) ? 4096 : 32768;
+  payload.max_tokens = Math.min(params.maxTokens ?? params.max_tokens ?? modelMaxTokens, modelMaxTokens);
   if (process.env.BUILT_IN_FORGE_API_KEY) {
     payload.thinking = {
       "budget_tokens": 128
@@ -327,6 +330,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
       authorization: `Bearer ${ENV.forgeApiKey}`,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
   });
 
   if (!response.ok) {
