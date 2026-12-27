@@ -206,17 +206,16 @@ describe("public bootstrap resilience", () => {
     );
 
     applyPageSEO("/", fakeDocument);
-    expect(fakeDocument.title).toBe(
-      "HERO Dapp — PulseChain & BASE DApp | Trade $HERO & $VETS",
-    );
+    // SPA metadata now mirrors the prerendered direct-load metadata (red-team P1-3).
+    expect(fakeDocument.title).toBe("HERO Dapp - PulseChain DEX Aggregator");
     expect(elements.get("meta[name=description]")?.getAttribute("content")).toContain(
-      "Built for veterans, by veterans.",
+      "DEX aggregator with gasless swaps",
     );
     expect(elements.get('meta[property="og:title"]')?.getAttribute("content")).toBe(
       fakeDocument.title,
     );
     expect(elements.get('meta[property="og:url"]')?.getAttribute("content")).toBe(
-      "https://herobase.io",
+      "https://herobase.io/",
     );
     expect(elements.get("link[rel=canonical]")?.getAttribute("href")).toBe(
       "https://herobase.io/",

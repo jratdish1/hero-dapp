@@ -29,6 +29,7 @@ import { useWalletBalances } from "../hooks/useWalletBalances";
 
 // ─── Error Boundary ─────────────────────────────────────────────────────────
 import { Component, type ReactNode, type ErrorInfo } from "react";
+import { isJsonResponse } from "@/lib/isJsonResponse";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   constructor(props: { children: ReactNode }) {
@@ -188,7 +189,7 @@ export default function HeroWallet() {
     gasAbortController.current = abortController;
     try {
       const res = await fetch(`${WALLET_API}/api/wallet/gas`, { signal: abortController.signal });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         const data = await res.json();
         setGasData(data.gas || []);
       }
@@ -206,7 +207,7 @@ export default function HeroWallet() {
     approvalsAbortController.current = abortController;
     try {
       const res = await fetch(`${WALLET_API}/api/wallet/approvals?address=${encodeURIComponent(address)}`, { signal: abortController.signal });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         const data = await res.json();
         setApprovals(data.approvals || []);
       }
@@ -224,7 +225,7 @@ export default function HeroWallet() {
     privacyAbortController.current = abortController;
     try {
       const res = await fetch(`${WALLET_API}/api/wallet/privacy/balance?address=${encodeURIComponent(address)}`, { signal: abortController.signal });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         const data = await res.json();
         setPrivacyBalances(data.balances || []);
       }
@@ -274,7 +275,7 @@ export default function HeroWallet() {
           chain: sendChain
         })
       });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         const data = await res.json();
         toast.success(`TX sent: ${data.txHash?.slice(0, 10)}...`);
         setSendTo("");
@@ -311,7 +312,7 @@ export default function HeroWallet() {
           chain: walletApiChain
         })
       });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         toast.success("Tokens shielded successfully (Railgun)");
         setShieldAmount("");
         setShieldToken("HERO");
@@ -336,7 +337,7 @@ export default function HeroWallet() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address, amount, token, chain: walletApiChain })
       });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         toast.success("Tokens unshielded");
         fetchPrivacyBalance();
         fetchBalances();
@@ -378,7 +379,7 @@ export default function HeroWallet() {
           slippage
         })
       });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         toast.success("Bridge initiated!");
         setBridgeAmount("");
         setBridgeToken("HERO");
@@ -398,7 +399,7 @@ export default function HeroWallet() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address, token, spender, chain: walletApiChain })
       });
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         toast.success("Approval revoked");
         fetchApprovals();
       } else {

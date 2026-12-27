@@ -134,7 +134,7 @@ function buildCspDirectives() {
   // pre-built external bundles and does not permit inline or eval-based scripts.
   const scriptSrc = isDev
     ? ["'self'", "'unsafe-inline'", "'unsafe-eval'"]
-    : ["'self'"];
+    : ["'self'", "https://www.googletagmanager.com"];
 
   // Base connect sources — dev needs ws: for Vite HMR websocket
   const connectSrc = [
@@ -146,6 +146,8 @@ function buildCspDirectives() {
     "https://*.reown.com",
     "https://*.manus.computer", "https://*.manus.space",
     "https://api.manus.im", "https://switch.win", "https://*.switch.win",
+    // GA4 (G-2LFXMC315P): gtag.js loader + measurement beacons (Bugbot #163 P2).
+    "https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com",
     ...(isDev ? ["ws:", "wss:"] : []),
   ];
 

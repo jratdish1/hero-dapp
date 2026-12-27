@@ -14,7 +14,6 @@ import LanguageSelector from "./LanguageSelector";
 import { useNetwork } from "../contexts/NetworkContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import {
-  ArrowLeftRight,
   BarChart3,
   Wallet,
   Clock,
@@ -43,7 +42,7 @@ import {
   Star,
   Coins,
   Layers,
-  Flame, Palette, Vote, Gift, Award, Dices,
+  Flame, Vote, Gift, Award, Dices,
   Droplets,
   Search,
   Fuel,
@@ -81,7 +80,6 @@ interface NavGroup {
 const NAV_TOP: NavItem[] = [
   { path: "/start", label: "🇺🇸 Start Here", icon: Star },
   { path: "/wallet", label: "Wallet", icon: Wallet },
-  { path: "/swap", label: "Swap", icon: ArrowLeftRight },
 ];
 
 const NAV_GROUPS: NavGroup[] = [
@@ -115,8 +113,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "NFT & Collectibles",
     icon: Gem,
     items: [
-      { path: "/nft", label: "NFT Collection", icon: Gem },
-      { path: "/nft-mint", label: "NFT Mint", icon: Palette },
+      { path: "/nft-mint", label: "NFT Mint", icon: Gem },
       { path: "/spin", label: "Spin Wheel", icon: Dices },
       { path: "/giveaways", label: "Giveaways", icon: Gift },
     ],
