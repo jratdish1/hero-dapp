@@ -153,6 +153,14 @@ describe("row 216: site-wide DO-NOT-FUND notice", () => {
     for (const a of html.match(ADDR_RE) ?? []) expect(CARD_216_HASHES.has(sha256(a))).toBe(false);
   });
 
+  it("sits below dialogs, so it can't cover the wallet list on a phone", () => {
+    // It has no layer of its own, so anything fixed over the page, such as a dialog, covers it.
+    expect(renderToStaticMarkup(React.createElement(SecurityNotice))).not.toMatch(/z-\[?\d/);
+    const own = /\.mc-alert \{[^}]*\}/.exec(read("mission/notice.css"))?.[0];
+    expect(own).toBeTruthy();
+    expect(own).not.toMatch(/z-index|position/);
+  });
+
   it("is mounted on the public landing page (/) too", () => {
     const src = read("LandingApp.tsx");
     expect(src).toContain("<SecurityNotice />");
