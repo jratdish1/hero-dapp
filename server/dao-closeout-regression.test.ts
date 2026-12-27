@@ -118,10 +118,12 @@ describe("DAO exact-head closeout regressions", () => {
       pnpm?: { overrides?: Record<string, string> };
     };
     const lockfile = readFileSync("pnpm-lock.yaml", "utf8");
-    expect(manifest.pnpm?.overrides?.["undici"]).toBe("6.28.1");
-    expect(lockfile).toContain("undici: 6.28.1");
-    expect(lockfile).toContain("undici@6.28.1:");
-    expect(lockfile).toContain("sha512-zWpdTVD54H48CIybL0rWQ3ukpb9d23wM7eH5RtfdmeP70cWHNjtfo7P4vZX+5CoDcO53J4Pu5uXp7lNfjc6DRA==");
+    // VBO-210: undici 6.29.1 is the first patched release for Dependabot #290/#291/#289/#246
+    expect(manifest.pnpm?.overrides?.["undici"]).toBe("6.29.1");
+    expect(lockfile).toContain("undici: 6.29.1");
+    expect(lockfile).toContain("undici@6.29.1:");
+    expect(lockfile).toContain("sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==");
+    expect(lockfile).not.toContain("undici@6.28.1:");
     expect(lockfile).not.toContain("undici@6.27.0:");
     expect(lockfile).not.toContain("undici@6.21.");
   });
