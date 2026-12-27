@@ -3,7 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 import { sql } from "drizzle-orm";
-import { assertDcaStatusAllowed, assertIncidentMutationAllowed } from "./incident-maintenance";
+import { assertIncidentDcaStatusAllowed, assertIncidentMutationAllowed } from "./incident-maintenance";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -19,7 +19,7 @@ const incidentMaintenanceGuard = t.middleware(async ({ path, type, next, getRawI
   // ("active") is rejected here, before the handler runs.
   if (type === "mutation" && path === "dca.updateStatus") {
     const raw = (await getRawInput()) as { status?: unknown } | undefined;
-    assertDcaStatusAllowed(String(raw?.status ?? ""));
+    assertIncidentDcaStatusAllowed(String(raw?.status ?? ""));
   }
   return next();
 });

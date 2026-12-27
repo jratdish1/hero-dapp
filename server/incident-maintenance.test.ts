@@ -6,10 +6,9 @@ import {
   INCIDENT_ALLOWED_MUTATIONS,
   INCIDENT_PAUSED_MUTATIONS,
   INCIDENT_SERVER_PAUSED_ERROR,
-  INCIDENT_DCA_RESUME_ERROR,
   V3_GATED_MUTATIONS,
   V3_NOT_LIVE_ERROR,
-  assertDcaStatusAllowed,
+  assertIncidentDcaStatusAllowed,
   assertIncidentMutationAllowed,
   isServerIncidentMaintenanceOn,
   isServerV3ContractsLive,
@@ -78,9 +77,9 @@ describe("server incident maintenance flag", () => {
   });
 
   it("dca.updateStatus may pause or cancel during maintenance but not resume", () => {
-    expect(() => assertDcaStatusAllowed("active", {})).toThrow(INCIDENT_DCA_RESUME_ERROR);
-    for (const st of ["paused", "completed", "cancelled"]) expect(() => assertDcaStatusAllowed(st, {})).not.toThrow();
-    expect(() => assertDcaStatusAllowed("active", { HERO_INCIDENT_MAINTENANCE: "false" })).not.toThrow();
+    expect(() => assertIncidentDcaStatusAllowed("active", {})).toThrow(INCIDENT_SERVER_PAUSED_ERROR);
+    for (const st of ["paused", "completed", "cancelled"]) expect(() => assertIncidentDcaStatusAllowed(st, {})).not.toThrow();
+    expect(() => assertIncidentDcaStatusAllowed("active", { HERO_INCIDENT_MAINTENANCE: "false" })).not.toThrow();
   });
 
   it("never blocks queries or unrelated mutations", () => {
@@ -141,6 +140,21 @@ describe("tRPC router honours the incident pause", () => {
     })).rejects.toThrow(INCIDENT_SERVER_PAUSED_ERROR);
   });
 
+  it("refuses to re-activate a DCA order, but still lets users pause, complete or cancel one", async () => {
+    delete process.env.HERO_INCIDENT_MAINTENANCE;
+    const caller = appRouter.createCaller(ctxWithBoundWallet());
+    const error = await caller.dca.updateStatus({ orderId: 1, status: "active" }).catch(e => e);
+    expect(error).toBeInstanceOf(TRPCError);
+    expect(error.code).toBe("PRECONDITION_FAILED");
+    expect(error.message).toBe(INCIDENT_SERVER_PAUSED_ERROR);
+    for (const status of ["paused", "completed", "cancelled"] as const) {
+      expect(() => assertIncidentDcaStatusAllowed(status, {})).not.toThrow();
+      const result = await caller.dca.updateStatus({ orderId: 1, status }).catch(e => e);
+      expect(result?.message).not.toBe(INCIDENT_SERVER_PAUSED_ERROR);
+    }
+    expect(() => assertIncidentDcaStatusAllowed("active", { HERO_INCIDENT_MAINTENANCE: "false" })).not.toThrow();
+  });
+
   it("passes through to the original handler when OFF (guard re-arms only by flag)", async () => {
     process.env.HERO_INCIDENT_MAINTENANCE = "false";
     const caller = appRouter.createCaller(ctxWithBoundWallet());
@@ -164,6 +178,6 @@ describe("tRPC router honours the incident pause", () => {
   it("rejects resuming a DCA order through the router during maintenance", async () => {
     delete process.env.HERO_INCIDENT_MAINTENANCE;
     const caller = appRouter.createCaller(ctxWithBoundWallet());
-    await expect(caller.dca.updateStatus({ orderId: 1, status: "active" })).rejects.toThrow(INCIDENT_DCA_RESUME_ERROR);
+    await expect(caller.dca.updateStatus({ orderId: 1, status: "active" })).rejects.toThrow(INCIDENT_SERVER_PAUSED_ERROR);
   });
 });
