@@ -62,9 +62,19 @@ describe("Mission Control navigation", () => {
     expect(askedServerFor("/media", "about:blank")).toBe(false);
   });
 
+  it("draws AI answers only through AiText, with raw HTML and pictures off", () => {
+    const src = resolve(import.meta.dirname, "..");
+    const users = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.") && readFileSync(resolve(src, f), "utf8").includes('from "streamdown"'));
+    expect(users).toEqual(["mission/AiText.tsx"]);
+    const text = readFileSync(resolve(src, users[0]), "utf8");
+    expect(text).toContain("rehypePlugins={SAFE}");
+    expect(text).toContain("allowedImagePrefixes: []");
+    expect(text).not.toMatch(/\.raw\b|rehype-raw/);
+  });
+
   it("ships no example, demo or randomly made figures", () => {
     const src = resolve(import.meta.dirname, "..");
-    const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|ComponentShowcase|components\/ui\//.test(f));
+    const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\.|components\/ui\//.test(f));
     for (const f of files) {
       expect(readFileSync(resolve(src, f), "utf8"), f).not.toMatch(/mock(Data|Approvals|[A-Z])|\b(mock|demo) (data|metrics|feed|raffles?)\b/i);
     }

@@ -28,7 +28,6 @@ const recoveryPaths = [
 ];
 
 const approvedStyleAttributeFiles = new Set([
-  'client/src/components/AIChatBox.tsx',
   'client/src/components/AppLayout.tsx',
   'client/src/components/BetaDisclaimer.tsx',
   'client/src/components/ChainStatsWidget.tsx',
@@ -294,8 +293,7 @@ if (!viteConfig.includes('csp-safe-remove-scroll-bar.tsx')) {
 }
 
 for (const file of [
-  'client/src/pages/AiAssistant.tsx',
-  'client/src/components/AIChatBox.tsx',
+  'client/src/mission/AiText.tsx',
 ]) {
   const text = readFileSync(path.join(root, file), 'utf8');
   if (!text.includes('disableMermaidDiagrams')) {
