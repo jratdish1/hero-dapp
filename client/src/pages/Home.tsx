@@ -11,6 +11,7 @@ import type { CoinHandle } from "@/mission/coin3d";
 import { BADGES, CONTRACTS, FOOTER, STEPS, SUPPLY, SUPPLY_TAKEN, SUPPLY_TOTAL, TOKENS, TOOLS, weave, type Side } from "@/mission/landingContent";
 import { PAUSED_PATHS } from "@/mission/pausedPaths";
 import { rankFor, RANKS } from "@/mission/ranks";
+import { Go as SiteLink } from "@/mission/Go";
 import "@/mission/landing.css";
 
 const whole = (n: number) => n.toLocaleString("en-US");
@@ -21,7 +22,7 @@ function Go({ to, className, children, label }: { to: string; className?: string
   return to.startsWith("http") ? (
     <a href={to} className={className} target="_blank" rel="noopener noreferrer" aria-label={label}>{children}</a>
   ) : (
-    <Link href={to} className={className} aria-label={label}>{children}</Link>
+    <SiteLink href={to} className={className} aria-label={label}>{children}</SiteLink>
   );
 }
 

@@ -405,7 +405,7 @@ export default function Tokenomics() {
                   description="1,000-piece military/first responder NFT collection with utility. Mint revenue flows to treasury. Holding NFTs reduces buy/sell fees."
                   icon={Shield}
                   badge="Coming Soon"
-                  link="/nft"
+                  link="/nft-mint"
                   linkText="View NFTs"
                 />
                 <RevenueCard

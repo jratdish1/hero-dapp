@@ -151,6 +151,18 @@ add_action( 'template_redirect', function () {
 	} );
 }, 1 );
 
+/**
+ * During the pause the web server answers these app pages with its own "paused" page, so nothing should send people there.
+ * Runs on every block, so it also covers links typed into a page. They come back by themselves when the pause is switched off.
+ */
+add_filter( 'render_block', function ( $html ) {
+	if ( ! str_contains( $html, 'href="/' ) || ! hero_option( 'paused' ) ) {
+		return $html;
+	}
+	$closed = implode( '|', array_map( fn( $p ) => preg_quote( $p, '#' ), hero_facts()['closed'] ) );
+	return preg_replace( '#<a\b[^>]*\bhref="(?:' . $closed . ')"[^>]*>(.*?)</a>#s', '<span aria-disabled="true">$1, paused</span>', $html ) ?? $html;
+}, 9 );
+
 /** On a test site the app isn't on the same address. HERO settings can point app links at the real one. */
 add_filter( 'render_block', function ( $html ) {
 	$base = hero_option( 'app' );

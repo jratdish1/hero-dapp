@@ -27,7 +27,7 @@ const bundle = async (code, opts) => {
 
 // Facts: tokens, supply, tools, ranks, contracts, footer links, paused routes.
 const js = await bundle(
-  `export * from "./mission/landingContent"; export { RANKS } from "./mission/ranks"; import { PAUSED_PATHS } from "./mission/pausedPaths"; export const PAUSED = [...PAUSED_PATHS];
+  `export * from "./mission/landingContent"; export { RANKS } from "./mission/ranks"; import { PAUSED_PATHS, SERVER_PAUSED } from "./mission/pausedPaths"; export const PAUSED = [...PAUSED_PATHS]; export const CLOSED = [...SERVER_PAUSED];
    export { HERO_INCIDENT_HEADLINE, HERO_INCIDENT_MESSAGE } from "./lib/incident-flags";
    export { SECURITY_NOTICE_TITLE, SECURITY_NOTICE_TEXT, SECURITY_NOTICE_DEFANG_NOTE, DO_NOT_FUND_LIST } from "./lib/securityContainment";
    export { TOKEN_AUDIT_PDF_URL, TOKEN_KYC_PDF_URL } from "./lib/external-links";`,
@@ -36,7 +36,7 @@ const js = await bundle(
 const m = await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
 const facts = {
   tokens: m.TOKENS, supply: { total: m.SUPPLY_TOTAL, taken: m.SUPPLY_TAKEN, parts: m.SUPPLY },
-  tools: m.TOOLS.map((t) => ({ ...t, weave: m.weave(t.stripes) })), ranks: m.RANKS, badges: m.BADGES, contracts: m.CONTRACTS, footer: m.FOOTER, steps: m.STEPS, paused: m.PAUSED.filter((p) => !p.includes(":")),
+  tools: m.TOOLS.map((t) => ({ ...t, weave: m.weave(t.stripes) })), ranks: m.RANKS, badges: m.BADGES, contracts: m.CONTRACTS, footer: m.FOOTER, steps: m.STEPS, paused: m.PAUSED.filter((p) => !p.includes(":")), closed: m.CLOSED,
   notice: { headline: m.HERO_INCIDENT_HEADLINE, message: m.HERO_INCIDENT_MESSAGE },
   avoid: { title: m.SECURITY_NOTICE_TITLE, text: m.SECURITY_NOTICE_TEXT, note: m.SECURITY_NOTICE_DEFANG_NOTE, list: m.DO_NOT_FUND_LIST },
   proof: { audit: m.TOKEN_AUDIT_PDF_URL, kyc: m.TOKEN_KYC_PDF_URL },

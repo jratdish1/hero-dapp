@@ -815,7 +815,8 @@
     font-size: 26px;
     padding-bottom: 8px;
   }
-  .foot a {
+  .foot a,
+  .foot [aria-disabled] {
     display: block;
     padding: 9px 0;
     line-height: 1.3;
@@ -826,6 +827,9 @@
     color: var(--bone);
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+  .foot [aria-disabled]::after {
+    content: ", paused";
   }
   footer .fine + .fine {
     padding: 8px 0 40px;

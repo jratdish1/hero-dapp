@@ -25,7 +25,7 @@ Open **Pages**, pick the page and edit it. The words are ordinary WordPress bloc
 
 | To change | Go to |
 |---|---|
-| The orange or red notice | Appearance > HERO site |
+| The orange or red notice, and the links to Swap and HERO Cards that go with the pause | Appearance > HERO site |
 | The menu, header or footer | Appearance > Editor > Patterns > Template parts |
 | Supply numbers, tools, ranks, contract addresses | `client/src/mission/landingContent.ts`, then `node wordpress/build.mjs --zip` |
 
@@ -37,7 +37,7 @@ This needs the web server to reach `rpc.pulsechain.com` and `mainnet.base.org`. 
 
 ## Visitor counts
 
-The theme puts the same Google Analytics tag on its pages as the old ones. Google only counts a visit if the site's security header lets the tag load, and the header in this repo doesn't. The live header is a Cloudflare rule, so changing it needs its own go. It has to allow:
+The theme puts the same Google Analytics tag on its pages as the old ones. Google only counts a visit if the site's security header lets the tag load. The header in this repo does. The live site also has a Cloudflare rule that sets this header, and on December 26, 2026 it didn't. Changing that rule needs its own go. It has to allow:
 
 - `script-src`: `https://www.googletagmanager.com`
 - `connect-src`: `https://www.googletagmanager.com`, `https://*.google-analytics.com` and `https://*.analytics.google.com`

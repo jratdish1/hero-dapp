@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { SERVER_PAUSED } from "./pausedPaths";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const theme = path.join(root, "wordpress/herobase");
@@ -26,6 +27,13 @@ describe("WordPress theme", () => {
   it("doesn't carry over the old site's made-up figures or flagged addresses", () => {
     const pages = read("inc/pages.php") + read("inc/facts.json");
     for (const bad of ["348,321", "99.7%", "1,247", "$45,200", "47/100", "221.14", "152.97", "0x5e6f", "9mm.pro", "dextop.pro", "https://rhino.fi", "trufarms.com", "bridge.base.org"]) expect(pages).not.toContain(bad);
+  });
+
+  it("knows which app pages the web server closes during the pause, and links every page from the footer", () => {
+    const facts = JSON.parse(read("inc/facts.json"));
+    expect(facts.closed.sort()).toEqual([...SERVER_PAUSED].sort());
+    const footer = read("patterns/footer.php") + JSON.stringify(facts.footer) + read("patterns/header.php");
+    for (const [, path] of read("inc/pages.php").matchAll(/^\t\tarray\( '(\/[a-z-]+)', /gm)) expect(footer, path).toMatch(new RegExp(`['"]${path}['"]`));
   });
 
   it("does nothing when a theme file is opened on its own", () => {

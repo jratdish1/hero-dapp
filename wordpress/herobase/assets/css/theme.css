@@ -856,7 +856,8 @@ main .hero-news .wp-block-post-title {
 .hero-foot li + li {
   margin: 0;
 }
-.hero-foot a {
+.hero-foot a,
+.hero-foot [aria-disabled] {
   display: block;
   padding: 9px 0;
   line-height: 1.3;

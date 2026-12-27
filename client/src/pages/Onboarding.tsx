@@ -47,7 +47,7 @@ const STEPS = [
         body: "Set slippage to 1-2% for HERO. Always verify the contract address before buying.",
       },
     ],
-    action: { label: "Go to Swap", href: "/swap" },
+    action: { label: "View DEX Analytics", href: "/dex-analytics" },
   },
   {
     step: 2,

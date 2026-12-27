@@ -5,6 +5,7 @@
  * Flow: Video plays -> Skip/End -> Beta Disclaimer -> Accept -> Cookie set -> Enter site
  */
 import { useState, useEffect, useRef } from 'react';
+import { isExplainerIntroPending } from '@/lib/introGate';
 const COOKIE_NAME = 'herobase_intro_seen';
 const COOKIE_DAYS = 365;
 function getCookie(name: string): string | null {
@@ -24,10 +25,23 @@ export default function IntroOverlay({ videoSrc }: IntroOverlayProps) {
   const [visible, setVisible] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
-    if (!getCookie(COOKIE_NAME)) {
-      setVisible(true);
-      document.body.style.overflow = 'hidden';
+    if (getCookie(COOKIE_NAME)) return;
+    // The explainer modal (ExplainerVideoModal) owns the first-visit flow: it opens
+    // ~5s after load and ends with its own Beta Disclaimer step. This overlay is
+    // mounted with no videoSrc, so it used to show its disclaimer immediately and,
+    // being later in the DOM at the same z-[9999], covered the explainer play
+    // control (red-team P1-1). Stay hidden while the explainer is still pending,
+    // and once the explainer flow completes, record this overlay as seen too.
+    if (isExplainerIntroPending()) {
+      const timer = window.setInterval(() => {
+        if (!isExplainerIntroPending()) {
+          window.clearInterval(timer);
+          setCookie(COOKIE_NAME, 'true', COOKIE_DAYS);
+        }
+      }, 1000);
+      return () => window.clearInterval(timer);
     }
+    setCookie(COOKIE_NAME, 'true', COOKIE_DAYS);
   }, []);
   const handleSkip = () => {
     if (videoRef.current) videoRef.current.pause();
