@@ -101,6 +101,13 @@ export const NAV_LINKS = [
   ["/bots", "ABLE Bots"],
   ["/explainer", "Explainer"],
   ["/burn", "Buy & Burn"],
+  // t347u Wave 2: inbound links for sitemap routes that had none, plus the wallet app.
+  ["/community-hub", "Community Hub"],
+  ["/giveaways", "Giveaways"],
+  ["/holder-rewards", "Holder Rewards"],
+  ["/beta-disclaimer", "Beta Disclaimer"],
+  ["/disclaimer", "Disclaimer"],
+  ["https://wallet.herobase.io/", "HERO Wallet"],
 ];
 
 export function canonicalFor(path) {
