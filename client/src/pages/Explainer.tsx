@@ -32,7 +32,7 @@ const ECOSYSTEM_PILLARS = [
     bg: "bg-orange-500/10",
     border: "border-orange-500/30",
     desc: "Best-price token swaps across PulseChain and BASE. Routes through multiple DEXes to find the lowest slippage and best rates for HERO, VETS, and all major tokens.",
-    link: "/swap",
+    link: "/dex-analytics",
     badge: "Live",
     badgeColor: "text-green-400 border-green-500/40",
   },
@@ -56,7 +56,7 @@ const ECOSYSTEM_PILLARS = [
     bg: "bg-purple-500/10",
     border: "border-purple-500/30",
     desc: "Up to 1,500 steampunk-military trading cards across 10 categories and 5 rarity tiers, featuring 555 unique artwork designs. Holders get fee reductions, governance power, and exclusive airdrops.",
-    link: "/nft",
+    link: "/nft-mint",
     badge: "Minting Soon",
     badgeColor: "text-yellow-400 border-yellow-500/40",
   },
@@ -310,7 +310,7 @@ export default function Explainer() {
           <h3 className="text-foreground font-bold text-xl mb-2">Ready to Join the Mission?</h3>
           <p className="text-muted-foreground text-sm mb-4 max-w-md mx-auto">Connect your wallet, get HERO tokens, and start earning while supporting veterans and first responders worldwide.</p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <a href="/swap">
+            <a href="/start">
               <Button className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
                 <Repeat className="w-4 h-4" />
                 Swap HERO
@@ -322,7 +322,7 @@ export default function Explainer() {
                 Start Farming
               </Button>
             </a>
-            <a href="/nft">
+            <a href="/nft-mint">
               <Button variant="outline" className="gap-2 border-purple-500/40 text-purple-400 hover:bg-purple-500/10">
                 <Crown className="w-4 h-4" />
                 Mint NFT

@@ -17,7 +17,9 @@ describe('SEO Improvements', () => {
     it('has crawlable footer nav links outside #root', () => {
       expect(indexHtml).toContain('id="hero-seo-nav"');
       expect(indexHtml).toContain('href="/bootcamp"');
-      expect(indexHtml).toContain('href="/swap"');
+      expect(indexHtml).toContain('href="/dex-analytics"');
+      expect(indexHtml).not.toContain('href="/swap"');
+      expect(indexHtml).not.toContain('href="/nft"');
       const rootIdx = indexHtml.indexOf('id="root"');
       const navIdx = indexHtml.indexOf('id="hero-seo-nav"');
       expect(navIdx).toBeGreaterThan(rootIdx);

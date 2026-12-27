@@ -37,14 +37,14 @@ const FEATURES = [
     icon: ArrowLeftRight,
     title: "Swap Aggregator",
     description: "Best rates across PulseX, 9inch, Liberty Swap and more. One click, best price.",
-    href: "/swap",
+    href: "/start",
     color: "var(--hero-orange)",
   },
   {
     icon: Zap,
     title: "Gasless Mode",
     description: "Trade without gas fees. ERC-4337 Paymaster covers your transactions.",
-    href: "/swap",
+    href: "/start",
     color: "var(--hero-green)",
   },
   {
@@ -100,7 +100,7 @@ const FEATURES = [
     icon: Gem,
     title: "NFT Collection",
     description: "1,000 military-themed NFTs with rank-based utility. Hold more HERO, earn higher rank.",
-    href: "/nft",
+    href: "/nft-mint",
     color: "var(--hero-orange)",
   },
   {
@@ -205,19 +205,19 @@ export default function Home() {
             <span className="font-bold text-lg text-foreground">HERO Dapp</span>
           </div>
           <div className="hidden md:flex items-center gap-6 text-sm">
-            <Link href="/swap" className="text-muted-foreground hover:text-foreground transition-colors">Swap</Link>
+            <Link href="/dex-analytics" className="text-muted-foreground hover:text-foreground transition-colors">DEX Analytics</Link>
             <Link href="/portfolio" className="text-muted-foreground hover:text-foreground transition-colors">Portfolio</Link>
             <Link href="/bootcamp" className="px-3 py-1 rounded-md bg-[var(--hero-orange)]/10 border border-[var(--hero-orange)]/30 text-[var(--hero-orange)] font-semibold hover:bg-[var(--hero-orange)]/20 transition-colors">Boot Camp</Link>
             <Link href="/dca" className="text-muted-foreground hover:text-foreground transition-colors">DCA</Link>
             <Link href="/limits" className="text-muted-foreground hover:text-foreground transition-colors">Limits</Link>
             <Link href="/stake" className="text-muted-foreground hover:text-foreground transition-colors">Stake</Link>
             <Link href="/tokenomics" className="text-muted-foreground hover:text-foreground transition-colors">Tokenomics</Link>
-            <Link href="/nft" className="text-muted-foreground hover:text-foreground transition-colors">NFTs</Link>
+            <Link href="/nft-mint" className="text-muted-foreground hover:text-foreground transition-colors">NFT Mint</Link>
             <a href="https://docs.vicfoundation.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">Whitepaper <ExternalLink className="w-3 h-3" /></a>
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link href="/swap">
+            <Link href="/start">
               <Button className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0 text-sm">
                 Launch App
               </Button>
@@ -251,7 +251,7 @@ export default function Home() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Link href="/swap">
+            <Link href="/start">
               <Button size="lg" className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0 h-12 px-8 text-base">
                 Start Trading <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
@@ -266,7 +266,7 @@ export default function Home() {
           {/* Featured tokens */}
           <div className="flex justify-center gap-4 flex-wrap">
             {[HERO_TOKEN, VETS_TOKEN].map((token) => (
-              <Link href="/swap"><div
+              <Link href="/start"><div
                 key={token.symbol}
                 className="flex items-center gap-3 px-5 py-3 rounded-xl bg-card border border-border hover:border-[var(--hero-orange)]/30 transition-colors cursor-pointer"
               >
@@ -414,9 +414,9 @@ export default function Home() {
         <p className="text-muted-foreground max-w-lg mx-auto mb-8">
           Connect your wallet and start trading $HERO and $VETS with the best rates on PulseChain and BASE.
         </p>
-        <Link href="/swap">
+        <Link href="/start">
           <Button size="lg" className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0 h-12 px-10 text-base">
-            Launch Swap <ArrowRight className="w-4 h-4 ml-2" />
+            Get Started <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </Link>
       </section>

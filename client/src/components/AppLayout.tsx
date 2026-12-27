@@ -80,7 +80,7 @@ interface NavGroup {
 const NAV_TOP: NavItem[] = [
   { path: "/start", label: "🇺🇸 Start Here", icon: Star },
   { path: "/wallet", label: "Wallet", icon: Wallet },
-  { path: "/swap", label: "Swap", icon: ArrowLeftRight },
+  { path: "/start", label: "Get Started", icon: ArrowLeftRight },
 ];
 
 const NAV_GROUPS: NavGroup[] = [
@@ -114,7 +114,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "NFT & Collectibles",
     icon: Gem,
     items: [
-      { path: "/nft", label: "NFT Collection", icon: Gem },
+      { path: "/nft-mint", label: "NFT Mint", icon: Gem },
       { path: "/nft-mint", label: "NFT Mint", icon: Palette },
       { path: "/spin", label: "Spin Wheel", icon: Dices },
       { path: "/giveaways", label: "Giveaways", icon: Gift },
