@@ -540,7 +540,7 @@ export default function SpinWheel() {
                   <span>1M Jackpot!</span>
                 </div>
               </div>
-              <a href="/nft" className="block mt-3 text-xs text-[var(--hero-orange)] underline">
+              <a href="/nft-mint" className="block mt-3 text-xs text-[var(--hero-orange)] underline">
                 → Get HERO NFTs to unlock better wheels
               </a>
             </div>

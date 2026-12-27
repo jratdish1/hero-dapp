@@ -82,7 +82,7 @@ export const REDIRECTS = [
 export const NAV_LINKS = [
   ["/", "Home"],
   ["/start", "Start Here"],
-  ["/swap", "Swap"],
+  ["/dex-analytics", "DEX Analytics"],
   ["/dashboard", "Dashboard"],
   ["/portfolio", "Portfolio"],
   ["/dca", "DCA"],
@@ -91,7 +91,7 @@ export const NAV_LINKS = [
   ["/bootcamp", "Boot Camp"],
   ["/stake", "Stake"],
   ["/tokenomics", "Tokenomics"],
-  ["/nft", "NFTs"],
+  ["/nft-mint", "NFT Mint"],
   ["/media", "Media"],
   ["/ai", "AI Assistant"],
   ["/ecosystem", "Ecosystem"],
