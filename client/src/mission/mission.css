@@ -95,6 +95,15 @@
   color: var(--bone);
   background: var(--panel);
 }
+#hero-seo-content h2 {
+  font-weight: 800;
+}
+.mc-link[aria-disabled],
+.mc-link[aria-disabled]:hover {
+  background: none;
+  color: var(--dim);
+  cursor: default;
+}
 .mc-link[aria-current] {
   background: var(--lift);
   color: var(--gold-hi);
@@ -839,6 +848,10 @@
   }
   .mcp .kpi b {
     font-size: 29px;
+  }
+  /* The search links under the app would otherwise sit behind the bottom bar. */
+  body:has(.mc-tabs) #hero-seo-nav {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .mc-tabs {
     display: grid;

@@ -19,6 +19,9 @@ import { NetworkSwitcher } from "./NetworkSwitcher";
 import ScrollToTop from "./ScrollToTop";
 import { WalletButton } from "./WalletButton";
 
+/** The four main tools that are open right now. The rest are under More. */
+const TABS = MAIN_NAV.filter((i) => !HERO_INCIDENT_MAINTENANCE || !PAUSED_PATHS.has(i.path)).slice(0, 4);
+
 function NavLink({ item, onGo }: { item: NavItem; onGo?: () => void }) {
   const [location] = useLocation();
   const { t } = useLanguage();
@@ -127,7 +130,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </main>
         </div>
         <nav className="mc-tabs" aria-label="Main, small screens">
-          {MAIN_NAV.slice(0, 4).map((i) => {
+          {TABS.map((i) => {
             const Icon = i.icon;
             return (
               <Link key={i.path} href={i.path} aria-current={location === i.path ? "page" : undefined}>
@@ -146,7 +149,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <b>Everything else</b>
             <button type="button" onClick={close}>Close</button>
           </header>
-          {MAIN_NAV.slice(4).map((i) => (
+          {MAIN_NAV.filter((i) => !TABS.includes(i)).map((i) => (
             <NavLink key={i.path} item={i} onGo={close} />
           ))}
           <Groups onGo={close} />

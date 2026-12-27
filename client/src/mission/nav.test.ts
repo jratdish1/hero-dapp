@@ -1,18 +1,37 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { MAIN_NAV, NAV_GROUPS } from "./nav";
-import { SITE_PAGES } from "./Go";
-import { PAUSED_PATHS } from "./pausedPaths";
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Router } from "wouter";
+import { Go, SITE_PAGES } from "./Go";
+import { PAUSED_PATHS, SERVER_PAUSED } from "./pausedPaths";
 
 const app = readFileSync(resolve(import.meta.dirname, "../App.tsx"), "utf8");
 const all = [...MAIN_NAV, ...NAV_GROUPS.flatMap((g) => g.items)];
 
 describe("Mission Control navigation", () => {
+  // The test runner compiles JSX to React.createElement, which the app's own build doesn't need.
+  beforeAll(() => void vi.stubGlobal("React", React));
+  afterAll(() => void vi.unstubAllGlobals());
+
   it("marks exactly the routes App.tsx pauses", () => {
     const paused = [...app.matchAll(/<Route path="([^"]+)" component=\{withLayout\(paused\(/g)].map((m) => m[1]);
     expect(paused.length).toBeGreaterThan(0);
     expect([...PAUSED_PATHS].sort()).toEqual(paused.sort());
+  });
+
+  it("doesn't link to a page the web server has closed, and links again after the pause", () => {
+    const nginx = readFileSync(resolve(import.meta.dirname, "../../../nginx/herobase-incident.conf"), "utf8");
+    const closed = /location ~\* \^\/\(\?:([a-z|-]+)\)/.exec(nginx)?.[1].split("|").map((p) => `/${p}`);
+    expect([...SERVER_PAUSED].sort()).toEqual(closed?.sort());
+    const draw = (href: string, paused: boolean) => renderToStaticMarkup(React.createElement(Router, { ssrPath: "/" }, React.createElement(Go, { href, paused }, "x")));
+    for (const href of SERVER_PAUSED) {
+      expect(PAUSED_PATHS.has(href), href).toBe(true);
+      expect(draw(href, true), href).not.toContain("href");
+      expect(draw(href, false), href).toContain(`href="${href}"`);
+    }
   });
 
   it("links only to routes that exist, and never lists one twice", () => {

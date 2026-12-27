@@ -38,6 +38,10 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`
       );
+      if (isApiPath(url)) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
       const page = await vite.transformIndexHtml(url, template);
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
@@ -45,6 +49,12 @@ export async function setupVite(app: Express, server: Server) {
       next(e);
     }
   });
+}
+
+/** True for /api, /api/*, /trpc and /trpc/* (query string ignored). */
+export function isApiPath(url: string): boolean {
+  const p = (url || "").split(/[?#]/)[0];
+  return p === "/api" || p.startsWith("/api/") || p === "/trpc" || p.startsWith("/trpc/");
 }
 
 export function serveStatic(app: Express) {
@@ -71,6 +81,18 @@ export function serveStatic(app: Express) {
     maxAge: "1h",
     etag: true,
   }));
+
+  // Unknown API paths must never fall through to the SPA shell: a 200 text/html
+  // makes API clients treat the response as success and then fail on res.json()
+  // (red-team P1-4). nginx proxies /api and /trpc to this server.
+  app.use("*", (req, res, next) => {
+    if (isApiPath(req.originalUrl || req.url || req.path)) {
+      res.setHeader("Cache-Control", "no-store");
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    next();
+  });
 
   // fall through to index.html if the file doesn't exist (no cache for HTML)
   app.use("*", (_req, res) => {

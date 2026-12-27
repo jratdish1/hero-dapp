@@ -125,7 +125,7 @@ function Router() {
       <Route path="/media" component={withLayout(MediaHub)} />
       <Route path="/ai" component={withLayout(AiAssistant)} />
       <Route path="/tokenomics" component={withLayout(Tokenomics)} />
-      <Route path="/nft" component={withLayout(NftCollection)} />
+      <Route path="/nft" component={withLayout(paused(NftCollection, "HERO Cards"))} />
       <Route path="/ecosystem" component={withLayout(Ecosystem)} />
       <Route path="/community" component={withLayout(Blog)} />
       <Route path="/community-hub" component={withLayout(CommunityHub)} />
@@ -155,8 +155,8 @@ function Router() {
       <Route path="/stake-base"><Redirect to="/stake/base" /></Route>
       <Route path="/stake-dai"><Redirect to="/stake/dai" /></Route>
       <Route path="/nfts"><Redirect to="/nft" /></Route>
-      <Route path="/farm"><Redirect to="/stake" /></Route>
-      <Route path="/dapp-farm"><Redirect to="/stake" /></Route>
+      <Route path="/farm"><Redirect to="/bootcamp" /></Route>
+      <Route path="/dapp-farm"><Redirect to="/bootcamp" /></Route>
       <Route path="/ai-assistant"><Redirect to="/ai" /></Route>
       <Route path="/able-bots"><Redirect to="/bots" /></Route>
       <Route path="/liberty-swap"><Redirect to="/swap" /></Route>

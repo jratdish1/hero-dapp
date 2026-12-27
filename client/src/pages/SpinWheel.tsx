@@ -317,7 +317,7 @@ export default function SpinWheel() {
                 <thead><tr><th scope="col">Prize</th><th scope="col">Chance</th></tr></thead>
                 <tbody>{[...segments].sort((a, b) => b.weight - a.weight).map((seg) => <tr key={seg.id}><td>{seg.label}</td><td>{pct((seg.weight / weight) * 100)}</td></tr>)}</tbody>
               </table>
-              <p className="hint pt-3">You’re on the {stats.nftTier} wheel. Hold 3 HERO Cards for silver or 10 for gold. <Go href="/nft">About the cards</Go></p>
+              <p className="hint pt-3">You’re on the {stats.nftTier} wheel. Hold 3 HERO Cards for silver or 10 for gold. <Go href="/nft-mint">About the cards</Go></p>
             </section>
           )}
         </div>
