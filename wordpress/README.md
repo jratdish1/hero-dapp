@@ -1,0 +1,48 @@
+# HERO Mission Control, the WordPress theme
+
+This is the new design for the 16 herobase.io pages that WordPress serves. The wallet, swap, staking and other app pages stay in the React app.
+
+Nothing here deploys itself. Installing the theme needs the owner's go.
+
+## Put it on the site
+
+1. Take a full WordPress backup.
+2. In WordPress, go to **Appearance > Themes > Add New Theme > Upload Theme**. Pick `herobase.zip` and choose **Install Now**.
+3. Choose **Activate**. The 16 pages look exactly the same as before. Blog posts, search and the "not found" page change right away.
+4. Go to **Appearance > HERO site**.
+5. Choose **Preview** next to a page. Only you can see it.
+6. Choose **Switch on** next to `/disclaimer` first. It's the quietest page.
+7. Clear the Cloudflare cache for that address, open it in a private window, and check it.
+8. If it's good, switch on the rest.
+
+To go back, choose **Put the old page back** on one page, or **Put every old page back**. The old text, title, search text and app hook come back exactly as they were.
+
+With WP-CLI: `wp hero status`, `wp hero on /start`, `wp hero off /start`, or leave the address out for all pages.
+
+## Change a page
+
+Open **Pages**, pick the page and edit it. The words are ordinary WordPress blocks. The coin, supply ribbon, fee table, tool ribbons and rank finder are blocks with their own settings on the right.
+
+| To change | Go to |
+|---|---|
+| The orange or red notice | Appearance > HERO site |
+| The menu, header or footer | Appearance > Editor > Patterns > Template parts |
+| Supply numbers, tools, ranks, contract addresses | `client/src/mission/landingContent.ts`, then `node wordpress/build.mjs --zip` |
+
+## HERO's trading fee
+
+The Tokenomics page reads the fee from both token contracts every 15 minutes. When the owner changes a fee on the blockchain, the page follows by itself. If a network doesn't answer, the last good reading stays up with its date.
+
+This needs the web server to reach `rpc.pulsechain.com` and `mainnet.base.org`. If it can't, the page shows the values read by hand on December 26, 2026 (Pacific).
+
+## News posts
+
+`/community` shows each post in full, so it works with today's setup. Single posts have their own address, and the public web server doesn't send those to WordPress yet. If you want links to single posts, set **Settings > Permalinks** to `/blog/%postname%` and add a `location ^~ /blog/` rule next to the web server's existing WordPress rules. That's a server change, so it needs its own go.
+
+## For developers
+
+- `node wordpress/build.mjs` copies shared facts, styles, fonts and art from the app into the theme. `--check` fails if they've drifted, and a test runs it.
+- `herobase/inc/pages.php` holds the starting text of all 16 pages. Editing it doesn't change pages that are already switched on.
+- `herobase/inc/setup.php` does the switching. It saves a backup, reads it back, and stops if the two don't match.
+- The site's security headers may block styles written inside a page. The theme moves them to `wp-content/uploads/hero/`. If that folder can't be written, pages still work with the theme's own files.
+- Needs WordPress 6.6 and PHP 8.0 or newer. Tested on WordPress 7.1.5 with PHP 8.3.

@@ -1,0 +1,581 @@
+{
+ "tokens": {
+  "HERO": {
+   "say": "The main token. 100 million on PulseChain, plus its own contract on Base.",
+   "at": [
+    [
+     "PulseChain",
+     "0x35a51Dfc82032682E4Bda8AAcA87B9Bc386C3D27"
+    ],
+    [
+     "Base",
+     "0x00Fa69ED03d3337085A6A87B691E8a02d04Eb5f8"
+    ]
+   ]
+  },
+  "VETS": {
+   "say": "The community token. One million in total, on PulseChain only.",
+   "at": [
+    [
+     "PulseChain",
+     "0x4013abBf94A745EfA7cc848989Ee83424A770060"
+    ]
+   ]
+  }
+ },
+ "supply": {
+  "total": 100000000,
+  "taken": "Read from PulseScan on December 26, 2026 at 9:07 PM Pacific (December 27, 05:07 UTC). Base HERO is a separate contract and isn’t counted here.",
+  "parts": [
+   {
+    "key": "pools",
+    "color": "#c9942b",
+    "amount": 48674160,
+    "label": "Liquidity pools",
+    "say": "Paired with other tokens in eight trading pools, so people can swap in and out of HERO.",
+    "rows": [
+     [
+      "HERO / WPLS",
+      14884339,
+      "0x34948E125033a697332202964DE96Af85beCd78F"
+     ],
+     [
+      "HERO / PLSX",
+      10879946,
+      "0xCC04c1c8bf3bfC686b9A64a8505f84934067366e"
+     ],
+     [
+      "HERO / pTGC",
+      5525889,
+      "0x9D7fF12175408Fc40F1829d28401316c5D2D2D3F"
+     ],
+     [
+      "HERO / HEX",
+      4443794,
+      "0xa1fC4DAE111D82Db1b5893B70251c2dA72530b0C"
+     ],
+     [
+      "HERO / VETS",
+      3835673,
+      "0x3Bb750564dF56F9589aF250cb9d0C4BF9a1D0D53"
+     ],
+     [
+      "HERO / TruFarm",
+      3446470,
+      "0x1F7FA931F4D1789c44f4a7Adc4564DE45ed96DF5"
+     ],
+     [
+      "HERO / KING2",
+      3281066,
+      "0x9d714BFeA3Af4154fB37ccB1e1D3Ea191d6131b4"
+     ],
+     [
+      "HERO / PRVX",
+      2376981,
+      "0xb5a3c2F23eCd8d88B84EF47e46bB7fd431f3d532"
+     ]
+    ]
+   },
+   {
+    "key": "contracts",
+    "color": "#17716c",
+    "amount": 29535862,
+    "label": "Other contracts",
+    "say": "Held by 12 smart contracts with no public name on PulseScan yet. These are the three largest.",
+    "rows": [
+     [
+      "Unnamed contract",
+      10431493,
+      "0x8F0489B8B80b088DaF4791BB8C69F40F463dE411"
+     ],
+     [
+      "Unnamed contract",
+      5965674,
+      "0x85892116422fb9aD19179456308903Bc1A9CB615"
+     ],
+     [
+      "Unnamed contract",
+      4569620,
+      "0x8F3548a914889447230Ee8500f41627c13885Ea4"
+     ]
+    ]
+   },
+   {
+    "key": "wallets",
+    "color": "#a3a9b4",
+    "amount": 19741928,
+    "label": "Wallets",
+    "say": "In ordinary wallets. These are the three largest.",
+    "rows": [
+     [
+      "Wallet",
+      6161754,
+      "0x735133d04b6a685A47FddD9a64Bd05e91BE05C92"
+     ],
+     [
+      "Wallet",
+      2347441,
+      "0x5d997bb5c905eb3700Be6e1AF8fdb67Db9EC2bAC"
+     ],
+     [
+      "Wallet",
+      1665000,
+      "0x19f8C31e930683Da72E095aE608C927E500056D2"
+     ]
+    ]
+   },
+   {
+    "key": "burned",
+    "color": "#7d441a",
+    "amount": 2048050,
+    "label": "Burned",
+    "say": "Sent to an address nobody holds the key to. It can never come back.",
+    "rows": [
+     [
+      "Burn address",
+      2048050,
+      "0x000000000000000000000000000000000000dEaD"
+     ]
+    ]
+   }
+  ]
+ },
+ "tools": [
+  {
+   "name": "Swap",
+   "path": "/swap",
+   "stripes": "g3 k1 g1 t1",
+   "say": "See what buying HERO really costs at any size, then finish on PulseX, Aerodrome or Uniswap.",
+   "weave": "linear-gradient(90deg,#c9942b 0% 27.27272727272727%,#24272f 27.27272727272727% 36.36363636363637%,#c9942b 36.36363636363637% 45.45454545454545%,#17716c 45.45454545454545% 54.54545454545454%,#c9942b 54.54545454545454% 63.63636363636363%,#24272f 63.63636363636363% 72.72727272727273%,#c9942b 72.72727272727273% 100%)"
+  },
+  {
+   "name": "Repeat buys",
+   "path": "/dca",
+   "stripes": "t4 k1 g1",
+   "say": "Buy a fixed amount on a schedule instead of guessing the right moment. Traders call it dollar-cost averaging, or DCA.",
+   "weave": "linear-gradient(90deg,#17716c 0% 36.36363636363637%,#24272f 36.36363636363637% 45.45454545454545%,#c9942b 45.45454545454545% 54.54545454545454%,#24272f 54.54545454545454% 63.63636363636363%,#17716c 63.63636363636363% 100%)"
+  },
+  {
+   "name": "Limit orders",
+   "path": "/limits",
+   "stripes": "s2 k1 t2 g1",
+   "say": "Name your price and let SquirrelSwap’s keepers fill the order if the market gets there. PulseChain only for now.",
+   "weave": "linear-gradient(90deg,#a3a9b4 0% 18.181818181818183%,#24272f 18.181818181818183% 27.27272727272727%,#17716c 27.27272727272727% 45.45454545454545%,#c9942b 45.45454545454545% 54.54545454545454%,#17716c 54.54545454545454% 72.72727272727273%,#24272f 72.72727272727273% 81.81818181818183%,#a3a9b4 81.81818181818183% 100%)"
+  },
+  {
+   "name": "Pool staking",
+   "path": "/stake",
+   "stripes": "z2 g1 k1 g2",
+   "say": "Put pool tokens to work at partner farms: Emit Farm, RhinoFi and TruFarms.",
+   "weave": "linear-gradient(90deg,#7d441a 0% 20%,#c9942b 20% 30%,#24272f 30% 40%,#c9942b 40% 60%,#24272f 60% 70%,#c9942b 70% 80%,#7d441a 80% 100%)"
+  },
+  {
+   "name": "Stake HERO",
+   "path": "/stake/dai",
+   "stripes": "g4 z1 k1",
+   "say": "HERO in, DAI out. New stakes are paused during the security work, but anyone already staked can leave with no penalty.",
+   "weave": "linear-gradient(90deg,#c9942b 0% 36.36363636363637%,#7d441a 36.36363636363637% 45.45454545454545%,#24272f 45.45454545454545% 54.54545454545454%,#7d441a 54.54545454545454% 63.63636363636363%,#c9942b 63.63636363636363% 100%)"
+  },
+  {
+   "name": "HERO Cards",
+   "path": "/nft",
+   "stripes": "k3 g1 s1 k1",
+   "say": "Collectible cards of troops, first responders and historic warriors. Minting is paused while the contracts are replaced, so don’t mint, buy or send anything to the old ones.",
+   "weave": "linear-gradient(90deg,#24272f 0% 27.27272727272727%,#c9942b 27.27272727272727% 36.36363636363637%,#a3a9b4 36.36363636363637% 45.45454545454545%,#24272f 45.45454545454545% 54.54545454545454%,#a3a9b4 54.54545454545454% 63.63636363636363%,#c9942b 63.63636363636363% 72.72727272727273%,#24272f 72.72727272727273% 100%)"
+  },
+  {
+   "name": "Portfolio",
+   "path": "/portfolio",
+   "stripes": "s3 t2 s1",
+   "say": "Paste any wallet address to see its HERO, VETS and coins on both networks. No wallet connection needed.",
+   "weave": "linear-gradient(90deg,#a3a9b4 0% 27.27272727272727%,#17716c 27.27272727272727% 45.45454545454545%,#a3a9b4 45.45454545454545% 54.54545454545454%,#17716c 54.54545454545454% 72.72727272727273%,#a3a9b4 72.72727272727273% 100%)"
+  },
+  {
+   "name": "Dashboard",
+   "path": "/dashboard",
+   "stripes": "g2 t2 s1",
+   "say": "Your holdings, HERO and VETS prices, and the pools behind them, on one screen.",
+   "weave": "linear-gradient(90deg,#c9942b 0% 22.22222222222222%,#17716c 22.22222222222222% 44.44444444444444%,#a3a9b4 44.44444444444444% 55.55555555555556%,#17716c 55.55555555555556% 77.77777777777779%,#c9942b 77.77777777777779% 100%)"
+  },
+  {
+   "name": "Burn tracker",
+   "path": "/burn",
+   "stripes": "z4 k1 g1",
+   "say": "How much HERO has been destroyed, read straight from PulseChain.",
+   "weave": "linear-gradient(90deg,#7d441a 0% 36.36363636363637%,#24272f 36.36363636363637% 45.45454545454545%,#c9942b 45.45454545454545% 54.54545454545454%,#24272f 54.54545454545454% 63.63636363636363%,#7d441a 63.63636363636363% 100%)"
+  },
+  {
+   "name": "Community votes",
+   "path": "/dao",
+   "stripes": "s2 g1 z1 g1",
+   "say": "Suggest and vote on ideas. Votes are advisory: they guide the team but don’t move money on their own.",
+   "weave": "linear-gradient(90deg,#a3a9b4 0% 22.22222222222222%,#c9942b 22.22222222222222% 33.33333333333333%,#7d441a 33.33333333333333% 44.44444444444444%,#c9942b 44.44444444444444% 55.55555555555556%,#7d441a 55.55555555555556% 66.66666666666666%,#c9942b 66.66666666666666% 77.77777777777779%,#a3a9b4 77.77777777777779% 100%)"
+  },
+  {
+   "name": "AI assistant",
+   "path": "/ai",
+   "stripes": "k3 t1 s1",
+   "say": "Ask questions about HERO, farming and common scams. It can be wrong, so check before acting.",
+   "weave": "linear-gradient(90deg,#24272f 0% 33.33333333333333%,#17716c 33.33333333333333% 44.44444444444444%,#a3a9b4 44.44444444444444% 55.55555555555556%,#17716c 55.55555555555556% 66.66666666666666%,#24272f 66.66666666666666% 100%)"
+  },
+  {
+   "name": "Approval check",
+   "path": "/approvals",
+   "stripes": "t1 s3 t1",
+   "say": "See which contracts can spend your tokens, then cut off the ones you don’t trust.",
+   "weave": "linear-gradient(90deg,#17716c 0% 11.11111111111111%,#a3a9b4 11.11111111111111% 44.44444444444444%,#17716c 44.44444444444444% 55.55555555555556%,#a3a9b4 55.55555555555556% 88.88888888888889%,#17716c 88.88888888888889% 100%)"
+  }
+ ],
+ "ranks": [
+  {
+   "name": "Private",
+   "grade": "E-1",
+   "need": 1000
+  },
+  {
+   "name": "Corporal",
+   "grade": "E-4",
+   "need": 10000
+  },
+  {
+   "name": "Sergeant",
+   "grade": "E-5",
+   "need": 50000
+  },
+  {
+   "name": "Lieutenant",
+   "grade": "O-2",
+   "need": 250000
+  },
+  {
+   "name": "Colonel",
+   "grade": "O-6",
+   "need": 1000000
+  },
+  {
+   "name": "General",
+   "grade": "O-10",
+   "need": 5000000
+  }
+ ],
+ "badges": {
+  "Private": [],
+  "Corporal": [
+   {
+    "d": "M50 12L90 37V49L50 24L10 49V37Z"
+   },
+   {
+    "d": "M50 32L90 57V69L50 44L10 69V57Z"
+   },
+   {
+    "d": "M-36 -2H14L20 -4H36V5L22 3L14 2H4L2 7H-2L-3 2H-36Z",
+    "t": "translate(50 82) rotate(-24)"
+   },
+   {
+    "d": "M-36 -2H14L20 -4H36V5L22 3L14 2H4L2 7H-2L-3 2H-36Z",
+    "t": "matrix(-1 0 0 1 100 0) translate(50 82) rotate(-24)"
+   }
+  ],
+  "Sergeant": [
+   {
+    "d": "M50 -2L90 23V35L50 10L10 35V23Z"
+   },
+   {
+    "d": "M50 16L90 41V53L50 28L10 53V41Z"
+   },
+   {
+    "d": "M50 34L90 59V71L50 46L10 71V59Z"
+   },
+   {
+    "d": "M-36 -2H14L20 -4H36V5L22 3L14 2H4L2 7H-2L-3 2H-36Z",
+    "t": "translate(50 82) rotate(-24)"
+   },
+   {
+    "d": "M-36 -2H14L20 -4H36V5L22 3L14 2H4L2 7H-2L-3 2H-36Z",
+    "t": "matrix(-1 0 0 1 100 0) translate(50 82) rotate(-24)"
+   }
+  ],
+  "Lieutenant": [
+   {
+    "d": "M38 10H62V90H38Z"
+   }
+  ],
+  "Colonel": [
+   {
+    "d": "M46 46C36 34 24 28 4 26C6 32 9 35 13 37C10 37 9 37 7 37C10 43 14 46 19 47C17 48 16 48 14 48C18 54 24 57 31 57C30 58 28 59 27 59C32 64 40 65 47 62Z"
+   },
+   {
+    "d": "M46 46C36 34 24 28 4 26C6 32 9 35 13 37C10 37 9 37 7 37C10 43 14 46 19 47C17 48 16 48 14 48C18 54 24 57 31 57C30 58 28 59 27 59C32 64 40 65 47 62Z",
+    "t": "matrix(-1 0 0 1 100 0)"
+   },
+   {
+    "d": "M50 22C44 22 41 26 42 31L36 32L43 36L44 60L50 72L56 60L57 34C58 26 55 22 50 22Z"
+   },
+   {
+    "d": "M44 68L36 84H64L56 68L50 78Z"
+   }
+  ],
+  "General": [
+   {
+    "d": "M13.0 38.0L15.8 46.1L24.4 46.3L17.6 51.5L20.1 59.7L13.0 54.8L5.9 59.7L8.4 51.5L1.6 46.3L10.2 46.1Z"
+   },
+   {
+    "d": "M38.0 38.0L40.8 46.1L49.4 46.3L42.6 51.5L45.1 59.7L38.0 54.8L30.9 59.7L33.4 51.5L26.6 46.3L35.2 46.1Z"
+   },
+   {
+    "d": "M62.0 38.0L64.8 46.1L73.4 46.3L66.6 51.5L69.1 59.7L62.0 54.8L54.9 59.7L57.4 51.5L50.6 46.3L59.2 46.1Z"
+   },
+   {
+    "d": "M87.0 38.0L89.8 46.1L98.4 46.3L91.6 51.5L94.1 59.7L87.0 54.8L79.9 59.7L82.4 51.5L75.6 46.3L84.2 46.1Z"
+   }
+  ]
+ },
+ "contracts": [
+  [
+   "HERO",
+   "PulseChain",
+   "0x35a51Dfc82032682E4Bda8AAcA87B9Bc386C3D27"
+  ],
+  [
+   "HERO",
+   "Base",
+   "0x00Fa69ED03d3337085A6A87B691E8a02d04Eb5f8"
+  ],
+  [
+   "VETS",
+   "PulseChain",
+   "0x4013abBf94A745EfA7cc848989Ee83424A770060"
+  ]
+ ],
+ "footer": {
+  "Trade": [
+   [
+    "Swap",
+    "/swap"
+   ],
+   [
+    "Repeat buys",
+    "/dca"
+   ],
+   [
+    "Limit orders",
+    "/limits"
+   ],
+   [
+    "Pool staking",
+    "/stake"
+   ],
+   [
+    "Stake HERO",
+    "/stake/dai"
+   ],
+   [
+    "HERO Cards",
+    "/nft"
+   ]
+  ],
+  "Track": [
+   [
+    "Dashboard",
+    "/dashboard"
+   ],
+   [
+    "Portfolio",
+    "/portfolio"
+   ],
+   [
+    "Approvals",
+    "/approvals"
+   ],
+   [
+    "Burn tracker",
+    "/burn"
+   ],
+   [
+    "DEX analytics",
+    "/dex-analytics"
+   ],
+   [
+    "Midgard explorer",
+    "https://midgard.wtf/"
+   ]
+  ],
+  "Learn": [
+   [
+    "Start here",
+    "/start"
+   ],
+   [
+    "Boot Camp",
+    "/bootcamp"
+   ],
+   [
+    "Tokenomics",
+    "/tokenomics"
+   ],
+   [
+    "Whitepaper",
+    "https://docs.vicfoundation.com/"
+   ],
+   [
+    "AI assistant",
+    "/ai"
+   ],
+   [
+    "Media",
+    "/media"
+   ]
+  ],
+  "Community": [
+   [
+    "Votes",
+    "/dao"
+   ],
+   [
+    "Directory",
+    "/directory"
+   ],
+   [
+    "Ecosystem",
+    "/ecosystem"
+   ],
+   [
+    "News",
+    "/community"
+   ],
+   [
+    "VIC Foundation",
+    "https://vicfoundation.com/"
+   ],
+   [
+    "RegenValor",
+    "https://regenvalor.com/"
+   ]
+  ],
+  "Follow": [
+   [
+    "X",
+    "https://x.com/hero501c3"
+   ],
+   [
+    "Telegram",
+    "https://t.me/VetsInCrypto/1"
+   ],
+   [
+    "YouTube",
+    "https://www.youtube.com/@LIFEWAVEPATCH1"
+   ],
+   [
+    "Facebook",
+    "https://www.facebook.com/profile.php?id=61574659498767"
+   ],
+   [
+    "Instagram",
+    "https://www.instagram.com/vicfoundation"
+   ],
+   [
+    "TikTok",
+    "https://www.tiktok.com/@vicfoundation"
+   ]
+  ]
+ },
+ "steps": [
+  [
+   "Get HERO",
+   "Swap ETH, USDC or PLS for HERO from a wallet you control.",
+   "fakes. Match the contract address on this page first."
+  ],
+  [
+   "Learn what a pool is",
+   "A pool holds two tokens so other people can trade between them. Whoever fills it shares the trading fees.",
+   "price gaps. If one token moves a lot, you can end up with less than if you’d just held."
+  ],
+  [
+   "Zap in",
+   "Zap turns one token into a balanced pool position, so you don’t have to split it by hand.",
+   "small pools. Big zaps move the price against you."
+  ],
+  [
+   "Farm it",
+   "Stake your pool tokens to earn HERO or partner tokens on top of the fees.",
+   "rates. They drop as more people join."
+  ],
+  [
+   "Stake what you earn",
+   "Put rewards into single-token staking that pays out in DAI, a coin built to track the dollar.",
+   "funding. Rewards only last as long as the contract is topped up."
+  ]
+ ],
+ "paused": [
+  "/swap",
+  "/wallet",
+  "/dca",
+  "/limits",
+  "/bootcamp",
+  "/stake",
+  "/stake/base",
+  "/bots",
+  "/burn",
+  "/nft-mint",
+  "/spin",
+  "/giveaways",
+  "/holder-rewards",
+  "/dao",
+  "/dao/proposals",
+  "/dao/proposals/create",
+  "/dao/treasury",
+  "/dao/delegates",
+  "/dao-proposals"
+ ],
+ "notice": {
+  "headline": "Trading is paused while contract keys are rotated. Don’t send funds to any HERO contract or wallet address.",
+  "message": "Maintenance: new stakes, swaps, minting, Spin the Wheel, DAO voting and all other wallet transactions are paused while we rotate contract keys. Existing stakers can still leave with \"Withdraw without penalty\" (claims DAI, then returns all staked HERO); a plain unstake opens after the 7-day lock. Revoke token approvals directly at revoke.cash. Your funds are not affected by viewing this site. Do not send funds to any HERO contract or wallet address until this notice is removed."
+ },
+ "avoid": {
+  "title": "Security notice",
+  "text": "Do not send funds, tokens or NFTs to these addresses. HERO Cards minting is paused while contracts migrate.",
+  "note": "Addresses are shortened on purpose so they cannot be copied into a wallet.",
+  "list": [
+   {
+    "display": "0x5F1D…[COMPROMISED]…7Dba",
+    "status": "COMPROMISED",
+    "label": "HERO deployer key (stolen)",
+    "chain": "Base + PulseChain"
+   },
+   {
+    "display": "0xdf02…[MALICIOUS]…8792",
+    "status": "MALICIOUS",
+    "label": "Sweeper contract",
+    "chain": "Base"
+   },
+   {
+    "display": "0x2dCD…[ATTACKER]…dEC8",
+    "status": "ATTACKER",
+    "label": "Attacker wallet",
+    "chain": "Base"
+   },
+   {
+    "display": "0x5Fad…[COMPROMISED]…97bE",
+    "status": "COMPROMISED",
+    "label": "HeroCards NFT contract (admin compromised)",
+    "chain": "Base"
+   },
+   {
+    "display": "0xCe60…[COMPROMISED]…7B36",
+    "status": "COMPROMISED",
+    "label": "HeroCards NFT contract (admin compromised)",
+    "chain": "PulseChain"
+   },
+   {
+    "display": "0xeb2C…[UNVERIFIED]…24e6",
+    "status": "UNVERIFIED",
+    "label": "Staking owner / treasury: do not send funds until ownership is re-verified",
+    "chain": "Base + PulseChain"
+   }
+  ]
+ },
+ "proof": {
+  "audit": "https://spywolf.co/audits/HERO_0x35a51Dfc82032682E4Bda8AAcA87B9Bc386C3D27(PULSE).pdf",
+  "kyc": "https://spywolf.co/kyc-verification/KYC_Hero_0x00Fa69ED03d3337085A6A87B691E8a02d04Eb5f8.pdf"
+ }
+}

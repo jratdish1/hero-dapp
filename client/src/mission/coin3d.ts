@@ -112,9 +112,10 @@ export interface CoinHandle {
   dispose: () => void;
 }
 
-export async function mountCoin(box: HTMLElement, onSide: (side: Side) => void): Promise<CoinHandle> {
+/** `face` is the photo on the HERO side. The WordPress theme passes its own copy. */
+export async function mountCoin(box: HTMLElement, onSide: (side: Side) => void, face = "/mission/hero-face.webp"): Promise<CoinHandle> {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [img] = await Promise.all([loadImage("/mission/hero-face.webp"), document.fonts.load('900 40px "Big Shoulders"', "VETS")]);
+  const [img] = await Promise.all([loadImage(face), document.fonts.load('900 40px "Big Shoulders"', "VETS")]);
   const gl = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   gl.toneMapping = ACESFilmicToneMapping;
@@ -150,7 +151,7 @@ export async function mountCoin(box: HTMLElement, onSide: (side: Side) => void):
     return t;
   };
   const coin = new Group();
-  const face = (map: Texture, bump: Texture, k: number, back: boolean) => {
+  const strikeFace = (map: Texture, bump: Texture, k: number, back: boolean) => {
     const m = new Mesh(
       new CircleGeometry(0.925, 128),
       new MeshPhysicalMaterial({ map, bumpMap: bump, bumpScale: k, metalness: 0.32, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22, envMapIntensity: 0.85 }),
@@ -159,8 +160,8 @@ export async function mountCoin(box: HTMLElement, onSide: (side: Side) => void):
     if (back) m.rotation.y = Math.PI;
     coin.add(m);
   };
-  face(tex(img, true), tex(img), 1.1, false);
-  face(tex(strike(false), true), tex(strike(true)), 5, true);
+  strikeFace(tex(img, true), tex(img), 1.1, false);
+  strikeFace(tex(strike(false), true), tex(strike(true)), 5, true);
 
   const metal = new MeshStandardMaterial({ color: 0xd9a531, metalness: 1, roughness: 0.24, side: DoubleSide });
   const lip = [[0.915, 0.058], [0.925, 0.084], [0.945, 0.098], [0.972, 0.098], [0.992, 0.086], [1, 0.066]].map(([x, y]) => new Vector2(x, y));

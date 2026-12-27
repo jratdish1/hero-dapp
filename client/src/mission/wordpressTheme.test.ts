@@ -1,0 +1,30 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = path.resolve(import.meta.dirname, "../../..");
+const theme = path.join(root, "wordpress/herobase");
+const read = (f: string) => readFileSync(path.join(theme, f), "utf8");
+
+describe("WordPress theme", () => {
+  it("carries the same facts, styles and art as the app", () => {
+    expect(execFileSync(process.execPath, [path.join(root, "wordpress/build.mjs"), "--check"], { encoding: "utf8" })).toContain("PASS");
+  }, 60_000);
+
+  it("only links to pages that exist", () => {
+    const pages = read("inc/pages.php");
+    const own = new Set(Array.from(pages.matchAll(/^\t\tarray\( '(\/[a-z-]*)', /gm), (m) => m[1]));
+    expect(own.size).toBe(16);
+    const app = new Set(Array.from(readFileSync(path.join(root, "client/src/App.tsx"), "utf8").matchAll(/path="(\/[a-z/-]*)"/g), (m) => m[1]));
+    const all = pages + read("patterns/header.php") + read("inc/facts.json");
+    const links = new Set(Array.from(all.matchAll(/['"](\/[a-z][a-z/-]*)['"]/g), (m) => m[1]));
+    expect(links.size).toBeGreaterThan(25);
+    expect(Array.from(links).filter((l) => !own.has(l) && !app.has(l))).toEqual([]);
+  });
+
+  it("doesn't carry over the old site's made-up figures or flagged addresses", () => {
+    const pages = read("inc/pages.php") + read("inc/facts.json");
+    for (const bad of ["348,321", "99.7%", "1,247", "$45,200", "47/100", "221.14", "152.97", "0x5e6f", "9mm.pro", "dextop.pro", "https://rhino.fi", "trufarms.com"]) expect(pages).not.toContain(bad);
+  });
+});
