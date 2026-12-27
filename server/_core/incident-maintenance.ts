@@ -35,7 +35,8 @@ export const INCIDENT_PAUSED_MUTATIONS: ReadonlySet<string> = new Set([
 /**
  * Mutations that stay available during maintenance: they do not touch DAO,
  * spin, giveaway or trading intent state, or they only reduce exposure
- * (cancel / status updates of existing DCA and limit intents). Every tRPC
+ * (cancel / status updates of existing DCA and limit intents; dca.updateStatus
+ * additionally refuses "active", see assertIncidentDcaStatusAllowed). Every tRPC
  * mutation must be in exactly one of the two sets; a test enforces it so a new
  * route cannot slip through unclassified.
  */
@@ -82,6 +83,20 @@ export function assertIncidentMutationAllowed(
   env: Record<string, string | undefined> = process.env,
 ): void {
   if (isServerIncidentMaintenanceOn(env) && isIncidentPausedMutation(path, type)) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: INCIDENT_SERVER_PAUSED_ERROR });
+  }
+}
+
+/**
+ * dca.updateStatus stays open so users can pause, complete or cancel an order,
+ * but setting an order back to "active" re-arms a trading intent, which is the
+ * same as creating one. Throws for that case while maintenance is on.
+ */
+export function assertIncidentDcaStatusAllowed(
+  status: string,
+  env: Record<string, string | undefined> = process.env,
+): void {
+  if (isServerIncidentMaintenanceOn(env) && status === "active") {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: INCIDENT_SERVER_PAUSED_ERROR });
   }
 }
