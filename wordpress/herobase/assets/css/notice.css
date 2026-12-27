@@ -1,0 +1,98 @@
+/* The two safety notices. Shared by the landing page and the app. */
+.mc-notice {
+  background: var(--warn);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.mc-notice > div,
+.mc-notice > details {
+  max-width: 1320px;
+  margin: auto;
+}
+.mc-notice summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 9px 20px 7px;
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+}
+.mc-notice summary::-webkit-details-marker {
+  display: none;
+}
+.mc-notice summary u {
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.mc-notice p {
+  max-width: 62em;
+  margin: auto;
+  padding: 4px 20px 16px;
+}
+.mc-notice :focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -5px;
+}
+.mc-alert {
+  background: #240d0d;
+  border-bottom: 1px solid rgba(255, 100, 100, 0.5);
+  color: #ffd9d5;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.mc-alert > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: start;
+  max-width: 1480px;
+  margin: auto;
+  padding: 10px 24px 8px;
+}
+.mc-alert summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mc-alert button {
+  min-height: 44px;
+  padding: 6px 12px 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.mc-alert ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 6px 24px;
+  padding: 6px 0;
+}
+.mc-alert code {
+  display: block;
+  font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  user-select: none;
+}
+@media (max-width: 820px) {
+  .mc-notice summary {
+    display: block;
+    font-size: 15px;
+    text-wrap: balance;
+  }
+  .mc-alert > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 10px 14px 2px;
+    font-size: 15px;
+  }
+  .mc-alert button {
+    justify-self: start;
+    padding-inline: 0;
+  }
+}
