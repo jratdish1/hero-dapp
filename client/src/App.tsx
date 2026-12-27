@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { NetworkProvider } from "./contexts/NetworkContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
+import IncidentBanner from "./components/IncidentBanner";
 import SecurityNotice from "./components/SecurityNotice";
 import { WalletProvider } from "./mission/wallet";
 
@@ -85,13 +86,16 @@ function withLayout(Page: React.ComponentType<any>) {
   };
 }
 
-// Wrapper for lazy pages without layout
-function withSuspense(Page: React.LazyExoticComponent<React.ComponentType<any>>) {
+// Wrapper for pages without the app layout. The layout carries the incident notice, so these need their own.
+function withSuspense(Page: React.ComponentType<any>) {
   return function SuspenseWrapped() {
     return (
-      <Suspense fallback={<PageLoader />}>
-        <Page />
-      </Suspense>
+      <>
+        <IncidentBanner />
+        <Suspense fallback={<PageLoader />}>
+          <Page />
+        </Suspense>
+      </>
     );
   };
 }

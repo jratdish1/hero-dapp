@@ -36,7 +36,7 @@ export default function LoginPage() {
   }, [password]);
 
   return (
-    <main className="mc grid place-items-center p-4">
+    <main className="mc grid content-start justify-items-center px-4 py-8 sm:py-20">
       <div className="mcp w-full max-w-md">
         <form onSubmit={handleSubmit} className="pane key form">
           <a href="/" className="mc-brand" aria-label="HERO home"><img src="/mission/mark.webp" width={38} height={38} alt="" />HERO</a>
