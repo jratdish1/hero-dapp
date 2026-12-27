@@ -87,7 +87,7 @@ add_action( 'wp_head', function () {
 }, 5 );
 add_filter( 'pre_get_document_title', function ( $title ) {
 	$own = ! defined( 'WPSEO_VERSION' ) && is_singular() ? (string) get_post_meta( get_queried_object_id(), '_yoast_wpseo_title', true ) : '';
-	return $own ?: $title;
+	return $own ? esc_html( $own ) : $title; // WordPress prints this one as it comes.
 } );
 
 function hero_share_image(): string {

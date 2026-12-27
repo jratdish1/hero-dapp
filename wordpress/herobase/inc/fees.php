@@ -49,7 +49,7 @@ function hero_fee_read( array $src ): ?array {
 	$rows = 200 === wp_remote_retrieve_response_code( $r ) ? json_decode( wp_remote_retrieve_body( $r ), true ) : null;
 	$got  = array();
 	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-		if ( isset( $row['id'], $row['result'], $keys[ $row['id'] ] ) && preg_match( '/^0x0*([0-9a-f]{0,12})$/i', (string) $row['result'], $m ) && 66 === strlen( $row['result'] ) ) {
+		if ( is_int( $row['id'] ?? null ) && is_string( $row['result'] ?? null ) && isset( $keys[ $row['id'] ] ) && preg_match( '/^0x0*([0-9a-f]{0,12})$/i', $row['result'], $m ) && 66 === strlen( $row['result'] ) ) {
 			$got[ $keys[ $row['id'] ] ] = (int) hexdec( $m[1] ?: '0' );
 		}
 	}
