@@ -90,10 +90,10 @@ function hero_block_coin( array $a, string $inner ): string {
 	$ribbon = implode( '', array_map( fn( $p ) => sprintf( '<i style="flex:%d 0 0;background:%s"></i>', $p['amount'], esc_attr( $p['color'] ) ), $f['supply']['parts'] ) );
 	return hero_section( 'hero', sprintf(
 		'<canvas class="sparks" aria-hidden="true"></canvas><div class="front"><div class="pitch">%s</div><div class="stage"><div class="rings" aria-hidden="true"></div><div class="ribbon" aria-hidden="true">%s</div>'
-		. '<div class="coin" data-module="%s" data-face="%s"><img src="%s" width="720" height="720" fetchpriority="high" draggable="false" alt="The HERO coin: a soldier running forward over a black star, with green, blue, red and orange behind him"></div>'
+		. '<div class="coin" data-face="%s"><img src="%s" width="720" height="720" fetchpriority="high" draggable="false" alt="The HERO coin: a soldier running forward over a black star, with green, blue, red and orange behind him"></div>'
 		. '<button type="button" class="flip" hidden>Flip to VETS</button></div><div class="tokens" aria-live="polite">%s</div></div>',
 		$inner, $ribbon,
-		esc_url( implode( '?ver=', hero_asset( 'assets/js/coin.js' ) ) ), esc_url( get_theme_file_uri( 'assets/img/hero-face.webp' ) ), esc_url( get_theme_file_uri( 'assets/img/coin.webp' ) ), $tokens
+		esc_url( get_theme_file_uri( 'assets/img/hero-face.webp' ) ), esc_url( get_theme_file_uri( 'assets/img/coin.webp' ) ), $tokens
 	) );
 }
 

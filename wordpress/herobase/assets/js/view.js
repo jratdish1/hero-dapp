@@ -8,6 +8,8 @@
   const all = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const whole = (n) => n.toLocaleString("en-US");
   const narrow = () => innerWidth <= 820;
+  // Where the 3D coin's code is. From this script's own tag, never from the page: anyone who can write a post can write page markup.
+  const coinCode = document.currentScript?.dataset.coin;
 
   /* Menu button on small screens */
   all(".hero-bar").forEach((bar) => {
@@ -112,7 +114,8 @@
     };
     flip.hidden = false;
     flip.addEventListener("click", () => (coin ? coin.flip() : show(side === "HERO" ? "VETS" : "HERO")));
-    import(box.dataset.module)
+    if (!coinCode) return;
+    import(coinCode)
       .then((m) => m.mountCoin(box, show, box.dataset.face))
       .then((h) => (coin = h))
       .catch(() => {});

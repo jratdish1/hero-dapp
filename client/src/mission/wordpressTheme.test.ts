@@ -41,4 +41,12 @@ describe("WordPress theme", () => {
     expect(files.length).toBeGreaterThan(8);
     expect(files.filter((f) => !/defined\( 'ABSPATH' \) \|\| exit;/.test(read(f)))).toEqual([]);
   });
+
+  it("never takes a script's address from the page, where anyone who can write a post can put one", () => {
+    const view = read("assets/js/view.js");
+    expect(view.match(/\bimport\(([^)]*)\)/g)).toEqual(["import(coinCode)"]);
+    expect(view).toContain("const coinCode = document.currentScript?.dataset.coin;");
+    expect(view).not.toMatch(/createElement\("script"\)|innerHTML|insertAdjacentHTML|\beval\(/);
+    expect(read("inc/blocks.php")).not.toContain("data-module");
+  });
 });
