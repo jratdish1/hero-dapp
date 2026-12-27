@@ -105,6 +105,12 @@ export function incompleteChains(chains: WalletBalances["chains"]): SupportedCha
   });
 }
 
+/** Loose tokens of one kind. null when the network didn't answer, so nobody is told they hold nothing. */
+export function looseAmount(w: { holdings: Holding[]; failed: SupportedChainId[] }, chainId: SupportedChainId, symbol: string): number | null {
+  const found = w.holdings.find((h) => h.chainId === chainId && h.symbol === symbol && !h.staked);
+  return found ? found.amount : w.failed.includes(chainId) ? null : 0;
+}
+
 interface WalletView {
   address?: `0x${string}`;
   connected: boolean;

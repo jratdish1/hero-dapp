@@ -22,7 +22,7 @@ import { gradeImpact, NATIVE, quoteSwap } from "@/mission/amm";
 import { floorAmount, groupDigits, pct, plainAmount, qty, shortAddress, toNumber, usd } from "@/mission/format";
 import { usePools, usePriceBook, useSellFee } from "@/mission/market";
 import { Meter } from "@/mission/ui";
-import { useWallet } from "@/mission/wallet";
+import { looseAmount, useWallet } from "@/mission/wallet";
 import { WalletButton } from "./WalletButton";
 
 // ─── DEX Links (dynamic based on shared config) ─────────────────────────
@@ -110,8 +110,9 @@ export default function HeroSwapWidget() {
   const quote = pools.data ? quoteSwap(pools.data, native, "HERO", typed) : null;
   const nativeUsd = book[`${targetChainId}:${native}`]?.usd;
   const heroUsd = book[`${targetChainId}:HERO`]?.usd;
-  const held = wallet.holdings.find((h) => h.chainId === targetChainId && h.symbol === native && !h.staked)?.amount ?? 0;
-  const tooMuch = wallet.connected && !wallet.loading && typed > held;
+  const balance = looseAmount(wallet, targetChainId, native);
+  const held = balance ?? 0;
+  const tooMuch = wallet.connected && !wallet.loading && balance !== null && typed > held;
 
   const links = buildDEXLinks();
   // Hand off to the exchange whose pool gave the best estimate.
@@ -221,7 +222,7 @@ export default function HeroSwapWidget() {
       <div className="field">
         <div>
           <label htmlFor="swap-pay">You pay</label>
-          <span className="lab num">{!wallet.connected ? "No wallet connected" : wallet.loading ? "Reading balance…" : `Balance ${qty(held)}`}</span>
+          <span className="lab num">{!wallet.connected ? "No wallet connected" : wallet.loading ? "Reading balance…" : balance === null ? "Balance couldn’t be read" : `Balance ${qty(held)}`}</span>
         </div>
         <div>
           <input id="swap-pay" inputMode="decimal" autoComplete="off" placeholder="0" value={amount} onChange={(e) => handleAmountChange(e.target.value)} />

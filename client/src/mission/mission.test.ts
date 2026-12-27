@@ -6,7 +6,7 @@ import { stripes } from "./Holdings";
 import { SUPPLY, SUPPLY_TOTAL, TOOLS } from "./landingContent";
 import { toPrice } from "./market";
 import { rankFor } from "./ranks";
-import { toWorth, type Holding } from "./wallet";
+import { looseAmount, toWorth, type Holding } from "./wallet";
 
 /** Reserves read from PulseX on December 26, 2026. */
 const pool = (id: string, a: Pool["a"], b: Pool["b"], reserveA: number, reserveB: number, chainId: Pool["chainId"] = 369): Pool => ({ id, chainId, dex: id, a, b, address: "0x0", reserveA, reserveB, heroFee: 0 });
@@ -85,6 +85,14 @@ describe("wallet totals", () => {
   it("says the total is unknown, not zero, when no price loads", () => {
     expect(toWorth([row("HERO", null), row("PLS", null)]).known).toBe(false);
     expect(toWorth([row("HERO", 5), row("PLS", null)]).known).toBe(true);
+  });
+
+  it("never calls an unread balance zero", () => {
+    const pls: Holding = { chainId: 369, symbol: "PLS", amount: 7, usd: null };
+    const staked: Holding = { chainId: 369, symbol: "HERO", amount: 9, usd: null, staked: true };
+    expect(looseAmount({ holdings: [pls], failed: [369] }, 369, "PLS")).toBe(7);
+    expect(looseAmount({ holdings: [], failed: [369] }, 369, "PLS")).toBeNull();
+    expect(looseAmount({ holdings: [staked], failed: [8453] }, 369, "HERO")).toBe(0);
   });
 
   it("never turns a missing price into zero dollars", () => {

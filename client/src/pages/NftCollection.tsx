@@ -35,13 +35,13 @@ function Card({ art }: { art: CardArt }) {
 }
 
 function Ranks() {
-  const { connected, loading, holdings } = useWallet();
+  const { connected, loading, holdings, failed } = useWallet();
   const hero = holdings.filter((h) => h.symbol === "HERO" && !h.staked).reduce((s, h) => s + h.amount, 0);
-  const mine = connected && !loading ? rankFor(hero).rank : null;
+  const mine = connected && !loading && !failed.length ? rankFor(hero).rank : null;
   return (
     <section className="pane key">
       <h2>Six ranks</h2>
-      <p className="dim pb-4">Your rank follows the HERO in your wallet. {connected && !loading ? (mine ? `You hold ${qty(hero)}, which makes you a ${mine.name}.` : `You hold ${qty(hero)}. A Private needs ${qty(RANKS[0].need)}.`) : "Connect a wallet and we’ll mark yours."}</p>
+      <p className="dim pb-4">Your rank follows the HERO in your wallet. {connected && !loading ? (failed.length ? "One of the networks didn’t answer, so we can’t tell yours right now." : mine ? `You hold ${qty(hero)}, which makes you a ${mine.name}.` : `You hold ${qty(hero)}. A Private needs ${qty(RANKS[0].need)}.`) : "Connect a wallet and we’ll mark yours."}</p>
       <ul className="rows">
         {RANKS.map((r) => (
           <li key={r.name} aria-current={mine?.name === r.name || undefined} className={mine?.name === r.name ? "text-[var(--gold-hi)]" : undefined}>
