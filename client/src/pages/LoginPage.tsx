@@ -1,5 +1,6 @@
 /** Sign in for the site's operator. Visitors never need this page. */
 import { useState, useCallback, type FormEvent } from "react";
+import { csrfHeaders } from "@/lib/csrf";
 import "@/mission/mission.css";
 
 export default function LoginPage() {
@@ -15,7 +16,7 @@ export default function LoginPage() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await csrfHeaders()) },
         body: JSON.stringify({ password }),
         credentials: "include",
       });
@@ -23,7 +24,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        window.location.href = "/";
+        window.location.href = "/dashboard";
       } else {
         setError(data.error || "That password didn’t work.");
       }

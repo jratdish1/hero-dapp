@@ -10,7 +10,8 @@ vi.mock("./db", async (importOriginal) => ({
 }));
 
 import type { TrpcContext } from "./_core/context";
-import { apiErrorHandler, isLocalCaller, sanitizeRequestBody, setupSecurity } from "./_core/security";
+import { apiErrorHandler, parseBody } from "./_core/request-body";
+import { isLocalCaller, sanitizeRequestBody, setupSecurity } from "./_core/security";
 import { sdk } from "./_core/sdk";
 import { isInternalErrorText } from "./_core/trpc";
 import { appRouter } from "./routers";
@@ -124,7 +125,7 @@ describe("request limits over HTTP", () => {
   beforeAll(async () => {
     vi.stubEnv("NODE_ENV", "production");
     const app = express();
-    setupSecurity(app);
+    setupSecurity(app, parseBody);
     app.use((req, res) => {
       handled++;
       res.json({ size: JSON.stringify(req.body ?? null).length });

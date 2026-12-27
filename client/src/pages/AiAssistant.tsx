@@ -4,7 +4,6 @@ import { Streamdown } from "streamdown";
 import { useNetwork } from "@/contexts/NetworkContext";
 import { trpc } from "@/lib/trpc";
 import { disableMermaidDiagrams } from "@/lib/csp-safe-markdown";
-import { sanitizeString } from "@/lib/validation";
 import { Out } from "@/mission/ui";
 
 interface ChatMessage {
@@ -109,7 +108,7 @@ export default function AiAssistant() {
             {messages.map((msg, i) => (
               <div key={i} data-who={msg.role === "user" ? "you" : "ai"}>
                 {msg.role === "assistant" ? (
-                  <div className="prose prose-invert max-w-none"><Streamdown>{disableMermaidDiagrams(sanitizeString(msg.content))}</Streamdown></div>
+                  <div className="prose prose-invert max-w-none"><Streamdown>{disableMermaidDiagrams(msg.content)}</Streamdown></div>
                 ) : <p>{msg.content}</p>}
                 <small>{msg.role === "user" ? "You" : "AI"}, {msg.timestamp.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small>
               </div>
