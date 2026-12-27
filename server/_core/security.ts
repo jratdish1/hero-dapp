@@ -746,7 +746,9 @@ export function setupSecurity(app: Express, parseBody: RequestHandler) {
   app.use(blockSuspiciousRequests);
 
   // 3. Global rate limit — safety net for all routes
-  app.use(globalLimiter);
+  //    Built files are left out: one page needs dozens, so counting them cut
+  //    visitors off after a few page loads whenever nginx wasn't serving them.
+  app.use((req, res, next) => (req.path.startsWith("/assets/") ? next() : globalLimiter(req, res, next)));
 
   // 4. HTTP security headers via Helmet (HSTS, CSP, etc.)
   setupHelmet(app);
