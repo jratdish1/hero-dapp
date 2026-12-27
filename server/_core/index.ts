@@ -11,7 +11,8 @@ import { getDb } from "../db";
 import { ensureDaoAdvisoryBoundary } from "../dao-advisory-migration";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
-import { apiErrorHandler, setupSecurity } from "./security";
+import { apiErrorHandler, parseBody } from "./request-body";
+import { setupSecurity } from "./security";
 import { initTrpcRateLimiter, ensureRateLimitTable, logTrpcError } from "./trpc";
 import { initRateLimiter } from "../dao-rate-limiter";
 import { startMentionScheduler } from "../mentionScheduler";
@@ -46,7 +47,7 @@ async function startServer() {
   const server = createServer(app);
   app.use(compression());
   // Also parses request bodies, after the limits and size checks.
-  setupSecurity(app);
+  setupSecurity(app, parseBody);
 
   initTrpcRateLimiter(getDb);
   initRateLimiter(getDb);
