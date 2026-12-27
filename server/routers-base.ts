@@ -4,6 +4,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, adminProcedure, router , rateLimitedMutation } from "./_core/trpc";
+import { assertIncidentDcaStatusAllowed } from "./_core/incident-maintenance";
 import { z } from "zod";
 import { createPublicClient, http, erc20Abi } from "viem";
 import { pulsechain } from "viem/chains";
@@ -334,6 +335,7 @@ export const appRouter = router({
         status: z.enum(["active", "paused", "completed", "cancelled"]),
       }))
       .mutation(async ({ ctx, input }) => {
+        assertIncidentDcaStatusAllowed(input.status);
         await updateDcaOrderStatus(input.orderId, ctx.user.id, input.status);
         return { success: true };
       }),
