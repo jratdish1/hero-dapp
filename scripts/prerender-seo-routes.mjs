@@ -382,7 +382,17 @@ Sitemap: https://herobase.io/sitemap.xml
 `;
 }
 
+/** The page security headers, copied from the one file that defines them so the two can't drift. */
+export function nginxSecurityHeaders() {
+  const conf = readFileSync(fileURLToPath(new URL("../nginx/herobase-cache-headers.conf", import.meta.url)), "utf8");
+  const home = conf.match(/location = \/ \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const lines = home.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("add_header ") && !/^add_header (Cache-Control|Pragma|Expires) /.test(l));
+  if (!lines.some((l) => l.startsWith("add_header Content-Security-Policy "))) throw new Error("no security headers found in herobase-cache-headers.conf");
+  return lines.map((l) => `    ${l}`).join("\n");
+}
+
 export function nginxSnippet() {
+  const headers = nginxSecurityHeaders();
   const redirLines = REDIRECTS.flatMap(({ from, to }) => {
     const dest = to.startsWith("http") ? to : to;
     return [`    ${from} ${dest};`, `    ${from}/ ${dest};`];
@@ -408,8 +418,13 @@ if ($hero_seo_redirect != "") {
 
 rewrite ^/(${trimPaths})/$ /$1 permanent;
 
+# nginx serves the pages below from disk, so Node's security headers never reach them.
+# They are set per page location, not per server, because the WordPress pages in the
+# same server block need their own policy. Same values as herobase-cache-headers.conf,
+# which can't be included as well: both files define "location /".
 location = /404.html {
     default_type text/html;
+${headers}
 }
 
 location = /404 {
@@ -423,6 +438,7 @@ location = /404/ {
 # Dynamic DAO proposal pages share a generic prerendered shell.
 location ~ ^/dao/proposals/[A-Za-z0-9_-]+/?$ {
     try_files $uri $uri/index.html /dao/proposals/detail/index.html =404;
+${headers}
 }
 
 # Proxy backend API, auth, OAuth, and tRPC routes to hero-dapp-server :3000.
@@ -466,6 +482,7 @@ location ^~ /trpc/ {
 # Static assets are served first when the file exists.
 location / {
     try_files $uri $uri/index.html =404;
+${headers}
 }
 `;
 }
