@@ -23,6 +23,11 @@ export interface PoolDef {
 export interface Pool extends PoolDef {
   reserveA: number;
   reserveB: number;
+  /**
+   * HERO's own fee when it leaves this pool, 0.02 meaning 2%. The token contract keeps it, on top of the
+   * pool fee. 0 when the contract doesn't charge this pool. null when it couldn't be read.
+   */
+  heroFee: number | null;
 }
 
 export interface Quote {
@@ -31,6 +36,8 @@ export interface Quote {
   impact: number;
   /** Share of the input taken by pool fees across the whole route. */
   feeRate: number;
+  /** Share of the HERO bought that the token contract keeps. null when it couldn't be read, so the estimate may be too high. */
+  heroFee: number | null;
   route: Pool[];
 }
 
@@ -51,8 +58,9 @@ const has = (p: PoolDef, s: Sym) => p.a === s || p.b === s;
 function hop(pool: Pool, from: Sym, amount: number) {
   const [x, y] = pool.a === from ? [pool.reserveA, pool.reserveB] : [pool.reserveB, pool.reserveA];
   const kept = amount * (1 - POOL_FEE[pool.chainId]);
-  const out = (y * kept) / (x + kept);
-  return { out, impact: 1 - out / kept / (y / x), pool };
+  const sent = (y * kept) / (x + kept);
+  const heroFee = from === "HERO" || !has(pool, "HERO") ? 0 : pool.heroFee;
+  return { out: sent * (1 - (heroFee ?? 0)), impact: 1 - sent / kept / (y / x), heroFee, pool };
 }
 
 function bestHop(pools: Pool[], from: Sym, to: Sym, amount: number) {
@@ -70,7 +78,7 @@ export function quoteSwap(pools: Pool[], from: Sym, to: Sym, amount: number): Qu
   const options: Quote[] = [];
 
   const direct = bestHop(pools, from, to, amount);
-  if (direct) options.push({ amountOut: direct.out, impact: direct.impact, feeRate: fee, route: [direct.pool] });
+  if (direct) options.push({ amountOut: direct.out, impact: direct.impact, feeRate: fee, heroFee: direct.heroFee, route: [direct.pool] });
 
   const mid = NATIVE[chainId];
   if (from !== mid && to !== mid) {
@@ -81,6 +89,7 @@ export function quoteSwap(pools: Pool[], from: Sym, to: Sym, amount: number): Qu
         amountOut: two.out,
         impact: 1 - (1 - one.impact) * (1 - two.impact),
         feeRate: 1 - (1 - fee) ** 2,
+        heroFee: two.heroFee,
         route: [one.pool, two.pool],
       });
     }

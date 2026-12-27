@@ -9,7 +9,7 @@ import { rankFor } from "./ranks";
 import { toWorth, type Holding } from "./wallet";
 
 /** Reserves read from PulseX on December 26, 2026. */
-const pool = (id: string, a: Pool["a"], b: Pool["b"], reserveA: number, reserveB: number, chainId: Pool["chainId"] = 369): Pool => ({ id, chainId, dex: id, a, b, address: "0x0", reserveA, reserveB });
+const pool = (id: string, a: Pool["a"], b: Pool["b"], reserveA: number, reserveB: number, chainId: Pool["chainId"] = 369): Pool => ({ id, chainId, dex: id, a, b, address: "0x0", reserveA, reserveB, heroFee: 0 });
 const PULSE = [pool("hero-pls", "HERO", "PLS", 14_884_339, 268_293_341), pool("vets-pls", "VETS", "PLS", 134_842, 68_595_481), pool("hero-vets", "HERO", "VETS", 3_835_673, 136_000)];
 
 describe("swap estimates", () => {
@@ -40,6 +40,27 @@ describe("swap estimates", () => {
     expect(quoteSwap(PULSE, "PLS", "HERO", 0)).toBeNull();
     expect(quoteSwap(PULSE, "HERO", "HERO", 1)).toBeNull();
     expect(quoteSwap([pool("empty", "HERO", "PLS", 0, 0)], "PLS", "HERO", 1)).toBeNull();
+  });
+
+  it("takes HERO's own fee off what arrives, and off nothing else", () => {
+    const taxed = [{ ...PULSE[0], heroFee: 0.02 }];
+    const free = quoteSwap([PULSE[0]], "PLS", "HERO", 4_000_000)!;
+    const paid = quoteSwap(taxed, "PLS", "HERO", 4_000_000)!;
+    expect(paid.amountOut).toBeCloseTo(free.amountOut * 0.98, 6);
+    expect(paid.impact).toBeCloseTo(free.impact, 12);
+    expect(paid.heroFee).toBe(0.02);
+    // Selling: the seller's own rate depends on how long they held, so the pool's rate must not be used.
+    expect(quoteSwap(taxed, "HERO", "PLS", 1000)!.heroFee).toBe(0);
+  });
+
+  it("prefers a pool HERO doesn't charge when that leaves you with more", () => {
+    const deep = { ...pool("deep", "HERO", "ETH", 29_000_000, 0.96, 8453), heroFee: 0.06 };
+    const free = pool("free", "HERO", "ETH", 28_500_000, 0.95, 8453);
+    expect(quoteSwap([deep, free], "ETH", "HERO", 0.01)!.route[0].id).toBe("free");
+  });
+
+  it("says so when HERO's fee couldn't be read", () => {
+    expect(quoteSwap([{ ...PULSE[0], heroFee: null }], "PLS", "HERO", 1)!.heroFee).toBeNull();
   });
 
   it("grades impact at 1, 3 and 8 percent", () => {

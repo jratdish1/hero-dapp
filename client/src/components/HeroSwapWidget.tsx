@@ -20,7 +20,7 @@ import {
 } from "@/lib/swap-intent";
 import { gradeImpact, NATIVE, quoteSwap } from "@/mission/amm";
 import { floorAmount, groupDigits, pct, plainAmount, qty, shortAddress, toNumber, usd } from "@/mission/format";
-import { usePools, usePriceBook } from "@/mission/market";
+import { usePools, usePriceBook, useSellFee } from "@/mission/market";
 import { Meter } from "@/mission/ui";
 import { useWallet } from "@/mission/wallet";
 import { WalletButton } from "./WalletButton";
@@ -54,11 +54,6 @@ export function buildDEXLinks() {
         name: "PulseX",
         url: `https://app.pulsex.com/swap?outputCurrency=${heroPulse ?? ""}`,
         desc: "Where HERO’s PulseChain pools live",
-      },
-      nines: {
-        name: "9mm DEX",
-        url: `https://9mm.pro/swap?outputCurrency=${heroPulse ?? ""}`,
-        desc: "Another PulseChain exchange",
       },
       switch: {
         name: "Switch.win",
@@ -107,6 +102,9 @@ export default function HeroSwapWidget() {
   const native = NATIVE[targetChainId];
   const pools = usePools(targetChainId);
   const { book } = usePriceBook();
+  const sellFee = useSellFee(targetChainId).data;
+  // HERO only charges trades in the pools its owner has listed, so name those and no others.
+  const charged = Array.from(new Set((pools.data ?? []).filter((p) => p.heroFee).map((p) => p.dex)));
   const wallet = useWallet();
   const typed = toNumber(amount);
   const quote = pools.data ? quoteSwap(pools.data, native, "HERO", typed) : null;
@@ -269,7 +267,14 @@ export default function HeroSwapWidget() {
           <dl className="facts">
             <div><dt>Best pool right now</dt><dd>{quote.route.map((p) => p.dex).filter((d, i, l) => l.indexOf(d) === i).join(", ")}{quote.route.length > 1 ? `, through ${native}` : ""}</dd></div>
             <div><dt>Pool fee</dt><dd>{pct(quote.feeRate * 100, 2)}{paid !== undefined ? `, about ${usd(paid * quote.feeRate)}` : ""}</dd></div>
+            <div><dt>HERO’s own fee</dt><dd>{quote.heroFee === null ? "Couldn’t be read" : quote.heroFee === 0 ? "None on this pool" : `${pct(quote.heroFee * 100, 2)}${got !== undefined ? `, about ${usd((got / (1 - quote.heroFee)) * quote.heroFee)}` : ""}`}</dd></div>
           </dl>
+          {quote.heroFee === null && <p className="warned pb-4">HERO charges its own fee on trades and it couldn’t be read just now, so you’ll probably get less than this.</p>}
+          {sellFee && sellFee.first > 0 && charged.length > 0 && (
+            <p className="hint pb-4">
+              Selling on {charged.join(" or ")} costs a HERO fee too: {sellFee.first === sellFee.last ? pct(sellFee.first * 100, 0) : `${pct(sellFee.first * 100, 0)} on the day a wallet first gets HERO, falling to ${pct(sellFee.last * 100, 0)} over ${sellFee.days} days`}. Half of these fees goes to the donation wallet.
+            </p>
+          )}
         </>
       ) : (
         <p className="hint py-4">
