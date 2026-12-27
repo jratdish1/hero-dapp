@@ -270,3 +270,9 @@
 .bg-\[var\(--hero-green\)\].text-white {
   color: var(--ink);
 }
+
+/* A dialog taller than the screen scrolls inside itself, so its title and Close button stay reachable. */
+[data-slot="dialog-content"] {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
