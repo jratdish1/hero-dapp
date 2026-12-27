@@ -4,6 +4,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, adminProcedure, router , rateLimitedMutation } from "./_core/trpc";
+import { assertIncidentDcaStatusAllowed } from "./_core/incident-maintenance";
 import { z } from "zod";
 import { createPublicClient, http, erc20Abi } from "viem";
 import { pulsechain } from "viem/chains";
@@ -135,6 +136,8 @@ const safeStringSchema = (maxLen: number) => z.string().max(maxLen).refine(
   (s) => !/<script/i.test(s) && !/javascript:/i.test(s) && !/on\w+=/.test(s),
   { message: "Input contains disallowed content" }
 );
+// Links shown to visitors: https only, so a stored "javascript:" address can never be clicked
+const httpsUrlSchema = z.string().url().max(500).refine((u) => u.startsWith("https://"), "Must be an HTTPS URL");
 // Token symbol: alphanumeric + common symbols only
 const tokenSymbolSchema = z.string().max(20).regex(/^[a-zA-Z0-9$_.\-]+$/, "Invalid token symbol");
 import {
@@ -226,6 +229,16 @@ function createStandardError(
 
 
 
+/** The wallet must be the one this account proved it controls. */
+function assertBoundWallet(boundWallet: string | null | undefined, wallet: string): void {
+  if (!boundWallet) {
+    createStandardError("PRECONDITION_FAILED", "Bind this wallet to your signed-in account first.");
+  }
+  if (boundWallet.toLowerCase() !== wallet.toLowerCase()) {
+    createStandardError("FORBIDDEN", "Wallet address does not match authenticated user");
+  }
+}
+
 // ─── Output Sanitization (Audit Fix: May 29, 2026) ───
 // Strips any residual HTML/script from user-generated content before sending to client
 function sanitizeOutput(text: string): string {
@@ -236,6 +249,10 @@ function sanitizeOutput(text: string): string {
     .replace(/'/g, "&#x27;")
     .replace(/\//g, "&#x2F;");
 }
+
+// The assistant is open to visitors and every call is paid for, so its size is capped.
+const AI_HISTORY_ITEM_CHARS = 4_000;
+const AI_REPLY_MAX_TOKENS = 4_096;
 
 const routerLogger = createDaoLogger("routers");
 
@@ -318,6 +335,7 @@ export const appRouter = router({
         status: z.enum(["active", "paused", "completed", "cancelled"]),
       }))
       .mutation(async ({ ctx, input }) => {
+        assertIncidentDcaStatusAllowed(input.status);
         await updateDcaOrderStatus(input.orderId, ctx.user.id, input.status);
         return { success: true };
       }),
@@ -375,6 +393,8 @@ export const appRouter = router({
         gasless: z.boolean().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
+        // History is public by wallet, so nobody may write another wallet's entries.
+        assertBoundWallet(ctx.user.walletAddress, input.walletAddress);
         await recordSwap({
           userId: ctx.user.id,
           ...input,
@@ -415,22 +435,25 @@ export const appRouter = router({
       }),
     bySlug: publicProcedure
       .input(z.object({ slug: z.string() }))
-      .query(async ({ input }) => {
-        return getBlogPostBySlug(input.slug);
+      .query(async ({ ctx, input }) => {
+        const post = await getBlogPostBySlug(input.slug);
+        // Drafts and archived posts are for admins only.
+        if (post && post.status !== "published" && ctx.user?.role !== "admin") return undefined;
+        return post;
       }),
-    all: protectedProcedure.query(async () => {
+    all: adminProcedure.query(async () => {
       return getAllBlogPosts();
     }),
-    create: protectedProcedure
+    create: adminProcedure
       .input(z.object({
         title: z.string().min(1).max(500),
         slug: z.string().min(1).max(500),
         content: z.string().min(1),
         excerpt: z.string().max(1000).optional(),
-        coverImageUrl: z.string().optional(),
+        coverImageUrl: httpsUrlSchema.optional(),
         tweetId: z.string().optional(),
         tweetAuthor: z.string().optional(),
-        tweetUrl: z.string().optional(),
+        tweetUrl: httpsUrlSchema.optional(),
         tags: z.string().optional(),
         heroMentioned: z.boolean().optional(),
         vetsMentioned: z.boolean().optional(),
@@ -441,7 +464,7 @@ export const appRouter = router({
         await createBlogPost(input);
         return { success: true };
       }),
-    update: protectedProcedure
+    update: adminProcedure
       .input(z.object({
         id: z.number().int().positive(),
         title: z.string().max(500).optional(),
@@ -455,11 +478,11 @@ export const appRouter = router({
         await updateBlogPost(id, data);
         return { success: true };
       }),
-    generateFromMvs: protectedProcedure
+    generateFromMvs: adminProcedure
       .input(z.object({
-        tweetContent: z.string().min(1),
-        tweetUrl: z.string(),
-        tweetAuthor: z.string(),
+        tweetContent: z.string().min(1).max(10_000),
+        tweetUrl: httpsUrlSchema,
+        tweetAuthor: z.string().max(200),
       }))
       .mutation(async ({ input }) => {
         const llmResponse = await invokeLLM({
@@ -540,10 +563,10 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return getMvsContentList(input?.limit ?? 20);
       }),
-    save: protectedProcedure
+    save: adminProcedure
       .input(z.object({
         tweetId: z.string().min(1),
-        tweetUrl: z.string().min(1),
+        tweetUrl: httpsUrlSchema,
         author: z.string().min(1),
         authorHandle: z.string().min(1),
         content: z.string().min(1),
@@ -1091,7 +1114,8 @@ export const appRouter = router({
         .query(async ({ input }) => {
           return getLatestTreasurySnapshots(input?.chain);
         }),
-      record: protectedProcedure
+      // Feeds the public treasury total, so admins only.
+      record: adminProcedure
         .input(z.object({
           chain: z.enum(["base", "pulsechain"]),
           tokenSymbol: tokenSymbolSchema,
@@ -1125,13 +1149,16 @@ export const appRouter = router({
     chat: publicProcedure
       .input(z.object({
         message: z.string().min(1).max(5000),
-        chainContext: z.string().optional(),
+        chainContext: z.string().max(100).optional(),
         history: z.array(z.object({
           role: z.enum(["user", "assistant"]),
-          content: z.string(),
+          // Trimmed, not refused: a long earlier answer must not end the chat.
+          content: z.string().transform((text) => text.slice(0, AI_HISTORY_ITEM_CHARS)),
         })).max(20).optional(),
       }))
       .mutation(async ({ input }) => {
+        // The prompt gets one of two fixed names, never the caller's own text.
+        const network = /base/i.test(input.chainContext ?? "") ? "BASE" : "PulseChain";
         const systemPrompt = `You are the HERO AI Assistant, a crypto market analyst specializing in $HERO and $VETS tokens on PulseChain and BASE networks. You are built for the VIC Foundation, a 501(c)(3) nonprofit supporting military veterans and first responders through DeFi.
 
 Key knowledge:
@@ -1141,7 +1168,7 @@ Key knowledge:
 - Partner farms: Emit Farm (HERO/EMIT, HERO/PLS, VETS/EMIT), RhinoFi (HERO/RHINO), TruFarms (TruFarm/HERO)
 - DEXs: PulseX V1/V2, 9inch, Liberty Swap (PulseChain); Uniswap V3, Aerodrome, BaseSwap (BASE)
 
-Current chain context: ${input.chainContext || "PulseChain"}
+Current chain context: ${network}
 
 Be helpful, accurate, and concise. Use markdown formatting. Always include disclaimers that this is not financial advice. Be bullish but honest about $HERO and $VETS. Detect and warn about potential scams when asked. Keep responses under 500 words unless detailed analysis is requested.
 
@@ -1159,7 +1186,7 @@ IMPORTANT: If a user asks for help, support, has questions you cannot answer, or
 
         messages.push({ role: "user", content: input.message });
 
-        const response = await invokeLLM({ messages });
+        const response = await invokeLLM({ messages, maxTokens: AI_REPLY_MAX_TOKENS });
         const reply = typeof response.choices[0].message.content === "string"
           ? response.choices[0].message.content
           : JSON.stringify(response.choices[0].message.content);
@@ -1190,8 +1217,8 @@ IMPORTANT: If a user asks for help, support, has questions you cannot answer, or
       return getInfluencerMentionStats();
     }),
 
-    /** Protected: trigger a manual fetch from Twitter API */
-    refresh: protectedProcedure.mutation(async () => {
+    /** Protected (admin): trigger a manual fetch from Twitter API, which can also send alerts */
+    refresh: adminProcedure.mutation(async () => {
       const restId = await getHeroRestId();
       if (!restId) {
         return { success: false, message: "Could not resolve @HERO501c3 Twitter ID. API rate limit may be hit.", fetched: 0, newCount: 0, alertsSent: 0 };
@@ -1265,15 +1292,15 @@ IMPORTANT: If a user asks for help, support, has questions you cannot answer, or
         return { success: true };
       }),
 
-    /** Protected: manually add a mention (for press/partner entries) */
-    addManual: protectedProcedure
+    /** Protected (admin): manually add a mention (for press/partner entries) */
+    addManual: adminProcedure
       .input(z.object({
         tweetId: z.string().min(1).max(30),
         authorUsername: z.string().min(1).max(100),
         authorDisplayName: z.string().max(200).optional(),
         authorFollowerCount: z.number().int().min(0).optional(),
         tweetText: safeStringSchema(5000),
-        tweetUrl: z.string().url().max(500),
+        tweetUrl: httpsUrlSchema,
         category: z.enum(["influencer", "community", "press", "partner"]),
         heroMentioned: z.boolean().optional(),
         vetsMentioned: z.boolean().optional(),
@@ -1474,11 +1501,18 @@ IMPORTANT: If a user asks for help, support, has questions you cannot answer, or
       }));
     }),
     enter: protectedProcedure
-      .input(z.object({ raffleId: z.string().min(1), wallet: ethAddressSchema, heroBalance: z.string() }))
+      .input(z.object({
+        raffleId: z.string().min(1),
+        wallet: ethAddressSchema,
+        heroBalance: z.string().regex(/^\d{1,40}$/, "Invalid balance"),
+      }))
       .mutation(({ ctx, input }) => {
         // AUDIT FIX: Verify wallet ownership for raffle entry
-        if (ctx.user.walletAddress && input.wallet.toLowerCase() !== ctx.user.walletAddress.toLowerCase()) {
-          createStandardError("FORBIDDEN", "Wallet address does not match authenticated user");
+        assertBoundWallet(ctx.user.walletAddress, input.wallet);
+        // The balance below is the caller's own claim, so real entries stay closed
+        // until the server reads it from the chain itself.
+        if (process.env.NODE_ENV === "production") {
+          createStandardError("PRECONDITION_FAILED", "Giveaway entries are offline until balances are checked on-chain.");
         }
         const raffle = activeRaffles.get(input.raffleId);
         if (!raffle) createStandardError("NOT_FOUND", "Raffle not found");
