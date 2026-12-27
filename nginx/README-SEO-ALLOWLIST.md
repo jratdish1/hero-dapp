@@ -12,6 +12,7 @@ The snippet:
 - 301s App.tsx redirect aliases (`/farm` → `/bootcamp`, `/nfts` → `/nft`, etc.)
 - trims trailing slashes on real routes
 - serves prerendered `/<route>/index.html` for known SPA routes
+- sends the security headers from `herobase-cache-headers.conf` with those pages and with `404.html`, and leaves WordPress and API locations alone (don't include both files: each defines `location /`)
 - proxies `/api` and `/trpc` (tRPC, login, OAuth) to `127.0.0.1:3000`
 - returns a real 404 (via `/404.html`) for unknown paths such as `/wp-login.php`, `/wp-json/`, `/sitemap_index.xml`
 
