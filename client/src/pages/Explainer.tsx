@@ -313,7 +313,7 @@ export default function Explainer() {
             <a href="/start">
               <Button className="bg-orange-500 hover:bg-orange-600 text-white gap-2">
                 <Repeat className="w-4 h-4" />
-                Swap HERO
+                Get Started
               </Button>
             </a>
             <a href="/farm">

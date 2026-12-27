@@ -165,7 +165,7 @@ export function trackSpaPageView(
   const path = normalizeRoutePath(location);
   win.gtag("event", "page_view", {
     page_path: path,
-    page_location: win.location?.href,
+    page_location: win.location ? `${win.location.origin}${win.location.pathname}` : undefined,
     page_title: win.document?.title,
     send_to: GA4_MEASUREMENT_ID,
   });
