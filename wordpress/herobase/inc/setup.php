@@ -119,9 +119,14 @@ function hero_switch_off( string $path ) {
 				update_option( 'show_on_front', $backup['front'][0] );
 				update_option( 'page_on_front', $backup['front'][1] );
 			}
+		}
+		if ( ! wp_trash_post( $page->ID ) ) {
+			return new WP_Error( 'hero_trash', 'The page couldn’t be moved to the trash.' ); // Still remembered, so it can be tried again.
+		}
+		if ( '/' === $path ) {
 			delete_option( HERO_HOME );
 		}
-		return wp_trash_post( $page->ID ) ? true : new WP_Error( 'hero_trash', 'The page couldn’t be moved to the trash.' );
+		return true;
 	}
 	foreach ( HERO_META as $key ) {
 		if ( isset( $backup['meta'][ $key ] ) ) {
