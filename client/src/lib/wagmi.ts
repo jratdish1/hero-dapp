@@ -76,14 +76,18 @@ if (wcProjectId) {
     projectId: wcProjectId,
     metadata: {
       name: "HERO Dapp",
-      description:
-        "PulseChain & BASE DEX Aggregator — Built for Veterans by Veterans",
-      url: "https://www.herobase.io",
-      icons: ["https://www.herobase.io/favicon.ico"],
+      description: "HERO tools for PulseChain and Base, built for veterans by veterans",
+      // The site's real address. Wallets warn people when this and the page differ.
+      url: "https://herobase.io",
+      icons: ["https://herobase.io/mission/mark-128.png"],
     },
     showQrModal: false,
+    // Without storage (below), wagmi can't tell that a session is current. It would call every
+    // one stale and end it at the next page load, or seconds after the phone connects.
+    isNewChainsStale: false,
   }) as unknown as (typeof connectorList)[number];
-  connectorList.push(walletConnectConnector);
+  // First, so a slow connector ahead of it can't delay restoring a phone's session.
+  connectorList.unshift(walletConnectConnector);
 }
 
 // ─── RPC Failsafe Configuration ────────────────────────────────────────
@@ -140,9 +144,9 @@ const mainnetTransport = fallback(
 );
 
 // ─── Wagmi Config ───────────────────────────────────────────────────────
-// SECURITY: reconnectOnMount disabled — users must explicitly click
-// "Connect Wallet" each session. This prevents auto-connecting to
-// potentially compromised or stale wallet sessions.
+// On page load wagmi asks each connector whether the wallet still trusts this site
+// and, if so, connects again. That only reads the address: every transaction and
+// signature still needs a yes in the wallet. "Disconnect" ends a WalletConnect session.
 export const wagmiConfig = createConfig({
   chains: [mainnet, pulsechain, base],
   connectors: connectorList,
@@ -151,9 +155,7 @@ export const wagmiConfig = createConfig({
     [pulsechain.id]: pulseChainTransport,
     [base.id]: baseTransport,
   },
-  // Explicitly disable auto-reconnect on page load
-  // Users must manually connect their wallet each session
-  // This is a security best practice for DeFi applications
+  // Nothing about the wallet is kept by wagmi between visits.
   storage: null,
 });
 
