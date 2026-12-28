@@ -8,7 +8,6 @@
 
 import { expect } from "chai";
 import hre from "hardhat";
-import { readFileSync } from "node:fs";
 
 const E = (n) => BigInt(n) * 10n ** 18n;
 const DAY = 86_400;
@@ -79,16 +78,12 @@ describe("HeroSingleSidedStaking", function () {
         .to.be.revertedWithCustomError(staking, "InvalidDuration");
     });
 
-    it("implements every function in client/src/lib/staking-abi.ts with matching types", async function () {
-      const src = readFileSync("client/src/lib/staking-abi.ts", "utf8");
-      const names = [...src.matchAll(/name:\s*"([A-Za-z]+)",\s*\n\s*inputs/g)].map((m) => m[1]);
-      expect(names.length).to.be.greaterThan(10);
+    it("implements the Synthetix-style staking interface with matching types", async function () {
+      // Pinned list, not read from client/src/lib/staking-abi.ts: on main (#129) that
+      // file describes the live legacy HERO->DAI contracts (heroToken, daiToken,
+      // claimReward, ...), which this contract deliberately does not mirror. The
+      // client needs its own ABI for this contract when BUILD 1 is wired into the app.
       const iface = staking.interface;
-      for (const n of names) {
-        const frag = iface.getFunction(n);
-        expect(frag, `missing ${n}`).to.not.equal(null);
-      }
-      // Spot-check exact signatures the app calls.
       for (const sig of [
         "totalSupply()", "balanceOf(address)", "earned(address)", "rewardRate()",
         "rewardsDuration()", "periodFinish()", "rewardPerToken()", "lastTimeRewardApplicable()",
