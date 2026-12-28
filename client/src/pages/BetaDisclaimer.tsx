@@ -63,8 +63,8 @@ export default function BetaDisclaimer() {
           </div>
         </div>
 
-        {/* Disclaimer Sections */}
-        <div className="space-y-6">
+        {/* Disclaimer Sections: the English text is the one that counts, so it is never translated */}
+        <div className="space-y-6" lang="en" translate="no">
           <Card className="bg-card border-yellow-500/20">
             <CardContent className="p-6">
               <div className="flex items-start gap-3 mb-3">
@@ -140,7 +140,7 @@ export default function BetaDisclaimer() {
 
         {/* Acceptance + Links */}
         <div className="mt-10 text-center space-y-4">
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm" lang="en" translate="no">
             By using HERO Dapp, you confirm that you have read, understood, and agree to this disclaimer.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
@@ -155,7 +155,7 @@ export default function BetaDisclaimer() {
               </Button>
             </a>
           </div>
-          <p className="text-xs text-muted-foreground mt-4">
+          <p className="text-xs text-muted-foreground mt-4" lang="en" translate="no">
             Last updated: April 2026 · VIC Foundation 501(c)(3) · HERO Dapp Beta v1.0
           </p>
         </div>

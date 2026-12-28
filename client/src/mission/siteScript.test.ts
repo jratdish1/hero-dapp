@@ -37,7 +37,7 @@ class Item {
   getAttribute = (n: string) => this.attrs[n] ?? null;
   setAttribute = (n: string, v: string) => void (this.attrs[n] = v);
   closest(sel: string): Item | null {
-    const hit = sel.split(",").some((s) => (s === "[translate=no]" ? this.attrs.translate === "no" : s === this.tag));
+    const hit = sel.split(",").some((s) => (s === "[translate=no]" ? this.attrs.translate === "no" : s === ".notranslate" ? this.attrs.class === "notranslate" : s === this.tag));
     return hit ? this : (this.parentElement?.closest(sel) ?? null);
   }
   get textContent(): string {
@@ -51,6 +51,7 @@ const el = (tag: string, attrs: Record<string, string> = {}, ...kids: (Item | st
   return e.add(...kids.map((k) => (typeof k === "string" ? text(k) : k)));
 };
 
+let online = true;
 async function open(lang: string | null, ...body: Item[]) {
   const html = Object.assign(el("html", {}, el("body", {}, ...body)), { dataset: {}, classList: { toggle() {} }, lang: "" });
   let seen: (r: unknown[]) => void = () => {};
@@ -62,7 +63,10 @@ async function open(lang: string | null, ...body: Item[]) {
     window, URL, setTimeout, clearTimeout,
     document: {
       documentElement: html, body: null, currentScript: { src: "https://herobase.io/site.js?ver=7" },
-      querySelectorAll: () => [], addEventListener: (k: string, fn: (e: unknown) => void) => (on[k] = fn),
+      querySelectorAll: () => [], addEventListener: (k: string, fn: (e: unknown) => void, first?: boolean) => {
+        if (k === "change") expect(first, "must run before React sees the change").toBe(true);
+        on[k] = fn;
+      },
       createTreeWalker: (top: Item) => {
         const flat = (n: Item): Item[] => [n, ...n.childNodes.flatMap(flat)];
         const all = flat(top);
@@ -82,13 +86,14 @@ async function open(lang: string | null, ...body: Item[]) {
     fetch: async (url: URL) => {
       asked.push(String(url));
       const list = lists[url.pathname.replace(/^\/i18n\/|\.json$/g, "")];
-      return { ok: !!list, json: async () => list };
+      return { ok: online && !!list, json: async () => ({ ...list }) };
     },
   });
   const settle = () => new Promise((r) => setTimeout(r, 5));
   await settle();
   const pick = async (to: string) => {
     on.change({ target: { matches: () => true, value: to } });
+    expect(window.heroSite!.lang).toBe(to); // at once: React puts the list back if this waits
     await settle();
   };
   return { html, asked, store, pick, site: window.heroSite!, change: (r: object) => seen([r]) };
@@ -149,7 +154,7 @@ describe("site.js languages", () => {
 
   it("leaves addresses, code, other people’s words and unknown text alone", async () => {
     const kept = [
-      el("code", {}, "Close"), el("p", { translate: "no" }, "Close"), el("script", {}, "Close"), el("textarea", {}, "Close"),
+      el("code", {}, "Close"), el("p", { translate: "no" }, "Close"), el("div", { class: "notranslate" }, el("h3", {}, "Close")), el("script", {}, "Close"), el("textarea", {}, "Close"),
       el("p", {}, "0x1111222233334444555566667777888899990000"), el("p", {}, "A sentence of ours that nobody on the team has translated yet."), el("b", {}, "constructor"),
     ];
     const before = kept.map((k) => k.textContent);
@@ -168,6 +173,9 @@ describe("site.js languages", () => {
     const h = el("h1", {}, "Close");
     const page = await open("__proto__", h);
     expect([h.textContent, page.site.lang, page.asked.length]).toEqual(["Close", "en", 0]);
+    online = false;
+    const lost = await open("es", h).finally(() => (online = true));
+    expect([h.textContent, lost.site.lang, lost.html.lang, lost.asked.length, lost.store.get("hero-lang")]).toEqual(["Close", "en", "en", 1, "es"]);
   });
 });
 

@@ -55,7 +55,7 @@
 
   /* ---- language ---- */
   const ATTRS = ["aria-label", "title", "placeholder", "alt"];
-  const SKIP = "script,style,noscript,code,pre,textarea,[translate=no]";
+  const SKIP = "script,style,noscript,code,pre,textarea,[translate=no],.notranslate";
   const NUMBER = /\d+(?:[.,]\d+)*/g;
   const plainly = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const seen = new WeakMap(); // text node or element -> what it said in English, and what we wrote
@@ -154,7 +154,7 @@
   };
   const doAttr = (el, name) => {
     const now = el.getAttribute(name);
-    if (!now || el.closest("[translate=no]")) return;
+    if (!now || el.closest("[translate=no],.notranslate")) return;
     const src = english(el, name, now);
     const out = say(src);
     note(el, name, src, out);
@@ -187,7 +187,6 @@
   /** The page stays hidden for a moment so nobody sees it flip from English, but never for long. */
   const showLang = async (code) => {
     site.lang = Object.hasOwn(LANGS, code) ? code : "en";
-    root.lang = site.lang;
     changed();
     const lang = site.lang;
     if (lang !== "en" && !lists[lang]) {
@@ -201,7 +200,13 @@
       clearTimeout(timer);
       if (list) lists[lang] = Object.setPrototypeOf(list, null); // a token called "constructor" isn't a phrase
       if (site.lang !== lang) return; // they picked another one meanwhile
+      if (!list) {
+        // It didn't load, so the page is in English and says so. The next page tries again.
+        site.lang = "en";
+        changed();
+      }
     }
+    root.lang = site.lang;
     watch.disconnect();
     use(lang === "en" ? null : (lists[lang] ?? null));
     doTree(root);
@@ -218,11 +223,16 @@
     save("hero-mode", mode);
     showMode(mode);
   });
-  document.addEventListener("change", (e) => {
-    if (!e.target.matches?.("select[data-site-lang]")) return;
-    save("hero-lang", e.target.value);
-    showLang(e.target.value);
-  });
+  // First in line (the last argument), because React puts a list back to its old choice once it has seen the event.
+  document.addEventListener(
+    "change",
+    (e) => {
+      if (!e.target.matches?.("select[data-site-lang]")) return;
+      save("hero-lang", e.target.value);
+      showLang(e.target.value);
+    },
+    true,
+  );
   // Another tab changed it.
   addEventListener("storage", (e) => {
     if (e.key === "hero-mode") showMode(e.newValue);
