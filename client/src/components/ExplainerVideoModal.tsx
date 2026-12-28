@@ -285,7 +285,7 @@ export default function ExplainerVideoModal() {
                         href={VIDEO_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center rounded-md border border-[var(--gold)] px-3 h-8 text-xs text-[var(--gold-type)] hover:bg-[var(--lift)]"
+                        className="inline-flex items-center rounded-md border border-[var(--gold)] px-3 h-8 text-xs text-[var(--gold-hi)] hover:bg-white/10"
                       >
                         Open video directly
                       </a>
