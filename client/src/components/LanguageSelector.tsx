@@ -49,8 +49,8 @@ export default function LanguageSelector({ className = '' }: { className?: strin
     <div ref={dropdownRef} className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 bg-black/20 hover:bg-black/30
-                   border border-white/10 text-white text-xs font-medium
+        className="flex items-center gap-2 px-3 py-2 bg-transparent hover:bg-secondary
+                   border border-border text-foreground text-xs font-medium
                    transition-all rounded-sm"
         aria-label="Select language"
         aria-expanded={isOpen}
@@ -66,23 +66,23 @@ export default function LanguageSelector({ className = '' }: { className?: strin
       </button>
 
       {isOpen && (
-        <div className="absolute top-full right-0 mt-1 w-48 bg-gray-900 border border-white/10
+        <div className="absolute top-full right-0 mt-1 w-48 bg-popover border border-border
                         shadow-xl z-50 max-h-64 overflow-y-auto rounded-md">
           {LANGUAGES.map((lang) => (
             <button
               key={lang.code}
               onClick={() => handleSelect(lang)}
               className={`w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm
-                         transition-colors hover:bg-white/10
+                         transition-colors hover:bg-secondary
                          ${selected.code === lang.code
-                           ? 'text-yellow-400 bg-white/5'
-                           : 'text-white/80'
+                           ? 'text-primary bg-secondary'
+                           : 'text-foreground'
                          }`}
             >
               <span className="text-base">{lang.flag}</span>
               <span>{lang.label}</span>
               {selected.code === lang.code && (
-                <svg className="w-4 h-4 ml-auto text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-4 h-4 ml-auto text-primary" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                 </svg>
               )}

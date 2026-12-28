@@ -107,7 +107,7 @@ export default function BetaDisclaimer() {
                 <h2 className="text-lg font-bold text-foreground">4. Wallet Security</h2>
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                You are solely responsible for the security of your wallet and private keys. HERO Dapp never stores, transmits, or has access to your private keys or seed phrases. Never share your seed phrase with anyone. Use a hardware wallet for large holdings. Always verify transaction details before signing. Be aware of phishing sites — the official domain is <strong className="text-[var(--hero-orange)]">www.herobase.io</strong>.
+                You are solely responsible for the security of your wallet and private keys. HERO Dapp never stores, transmits, or has access to your private keys or seed phrases. Never share your seed phrase with anyone. Use a hardware wallet for large holdings. Always verify transaction details before signing. Be aware of phishing sites — the official domain is <strong className="text-hero-orange">www.herobase.io</strong>.
               </p>
             </CardContent>
           </Card>
@@ -144,7 +144,7 @@ export default function BetaDisclaimer() {
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <Link href="/">
-              <Button className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-foreground border-0">
+              <Button className="bg-gradient-to-r from-[var(--hero-orange)] to-[var(--hero-green)] text-primary-foreground border-0">
                 I Understand — Enter App
               </Button>
             </Link>

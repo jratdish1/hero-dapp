@@ -307,7 +307,7 @@ export default function SpinWheel() {
             <p className="big-n">{stats.currentStreak} {stats.currentStreak === 1 ? "day" : "days"}</p>
             <p className="dim">{nextStreak ? `${nextStreak[0] - stats.currentStreak} more and HERO prizes are multiplied by ${nextStreak[1]}.` : "You’re at the top. HERO prizes are tripled."} Your best is {stats.longestStreak}.</p>
             <ul className="rows pt-4">
-              {STREAKS.map(([days, x]) => <li key={days} className={stats.currentStreak >= days ? "text-[var(--gold-hi)]" : undefined}><span>{days} days in a row</span><b className="num">{x} times</b></li>)}
+              {STREAKS.map(([days, x]) => <li key={days} className={stats.currentStreak >= days ? "text-[var(--gold-type)]" : undefined}><span>{days} days in a row</span><b className="num">{x} times</b></li>)}
             </ul>
           </section>
           {segments.length > 0 && (

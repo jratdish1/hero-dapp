@@ -44,7 +44,7 @@ function Ranks() {
       <p className="dim pb-4">Your rank follows the HERO in your wallet. {connected && !loading ? (failed.length ? "One of the networks didn’t answer, so we can’t tell yours right now." : mine ? `You hold ${qty(hero)}, which makes you a ${mine.name}.` : `You hold ${qty(hero)}. A Private needs ${qty(RANKS[0].need)}.`) : "Connect a wallet and we’ll mark yours."}</p>
       <ul className="rows">
         {RANKS.map((r) => (
-          <li key={r.name} aria-current={mine?.name === r.name || undefined} className={mine?.name === r.name ? "text-[var(--gold-hi)]" : undefined}>
+          <li key={r.name} aria-current={mine?.name === r.name || undefined} className={mine?.name === r.name ? "text-[var(--gold-type)]" : undefined}>
             <span className="flex items-center gap-4"><RankBadge rank={r} className="h-12 w-12 flex-none text-[var(--gold)]" /><span><b>{r.name}</b><small>{r.grade}</small></span></span>
             <span className="num">{r.need.toLocaleString("en-US")} HERO</span>
           </li>

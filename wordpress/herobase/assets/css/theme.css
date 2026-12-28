@@ -14,11 +14,48 @@
   --gold-hi: #f5c842;
   --teal: #43c0b6;
   --warn: #ff9a3d;
+  --down: #ff6464;
+  --gold-type: var(--gold-hi);
+  --teal-fill: var(--teal);
+  --warn-fill: var(--warn);
+  --alert: #240d0d;
+  --alert-type: #ffd9d5;
   --head: "Big Shoulders", "Arial Narrow", Impact, sans-serif;
   --body: "Overpass", "Segoe UI", system-ui, sans-serif;
   --gut: max(5vw, 18px);
   --band: clamp(56px, 7vw, 104px);
   color-scheme: dark;
+}
+/* Day. The app has the same palette in client/src/index.css; a test keeps the two in step. */
+:root[data-mode="day"] {
+  color-scheme: light;
+  --bg: #eceee9;
+  --panel: #fbfcf9;
+  --lift: #dfe3db;
+  --deep: #d3d8ce;
+  --bone: #16191f;
+  --dim: #4b525d;
+  --line: rgba(122, 86, 0, 0.36);
+  --hair: rgba(22, 25, 31, 0.16);
+  --gold-type: #755200;
+  --teal: #0a645e;
+  --teal-fill: #43c0b6;
+  --up: #0b6638;
+  --down: #ab1d1c;
+  --warn: #8a3d00;
+  --warn-fill: #ff9a3d;
+  --alert: #f9dedb;
+  --alert-type: #5a1210;
+  --wp--preset--color--bg: var(--bg);
+  --wp--preset--color--panel: var(--panel);
+  --wp--preset--color--lift: var(--lift);
+  --wp--preset--color--deep: var(--deep);
+  --wp--preset--color--bone: var(--bone);
+  --wp--preset--color--dim: var(--dim);
+  --wp--preset--color--gold: var(--gold-type);
+  --wp--preset--color--gold-hi: var(--gold-type);
+  --wp--preset--color--teal: var(--teal);
+  --wp--preset--color--warn: var(--warn);
 }
 html {
   scroll-behavior: smooth;
@@ -114,7 +151,7 @@ a {
   text-underline-offset: 4px;
 }
 a:hover {
-  color: var(--gold-hi);
+  color: var(--gold-type);
 }
 main .wp-block-group p,
 main .wp-block-group > h2 {
@@ -166,7 +203,13 @@ section.wp-block-group.alignfull,
   background: var(--panel);
 }
 .wp-block-group.alignfull.is-style-hero-earth {
+  /* The photo is a night scene, so this band keeps its night colors by day too. */
+  --bone: #f4f1e8;
+  --dim: #c5b097;
+  --teal: #43c0b6;
+  --wp--preset--color--teal: var(--teal);
   --photo: clamp(190px, 30vw, 440px);
+  color: var(--bone);
   background: #170f08;
   position: relative;
   padding-top: calc(var(--photo) - 20px);
@@ -234,7 +277,7 @@ header.wp-block-template-part {
 }
 .hero-menu .wp-block-navigation-item__content:hover,
 .hero-menu [aria-current="page"] {
-  color: var(--gold-hi);
+  color: var(--gold-type);
 }
 .hero-menu [aria-current="page"] {
   box-shadow: inset 0 -2px var(--gold);
@@ -243,6 +286,10 @@ header.wp-block-template-part {
   font-size: 20px;
   padding: 14px 20px 11px;
   white-space: nowrap;
+}
+html:not([data-mode]) .hero-mode {
+  /* Needs assets/js/site.js. */
+  display: none;
 }
 .hero-burger {
   min-height: 46px;
@@ -254,8 +301,12 @@ header.wp-block-template-part {
 }
 
 /* Page head: the title, and a medal hanging from the page's own ribbon. */
+[data-mode="day"] .page-head {
+  --glow: rgba(240, 190, 70, 0.42);
+  --ember: rgba(240, 190, 70, 0.16);
+}
 .page-head {
-  background: radial-gradient(46% 90% at 84% 30%, rgba(226, 165, 50, 0.24), rgba(170, 104, 24, 0.1) 50%, transparent 80%), var(--bg);
+  background: radial-gradient(46% 90% at 84% 30%, var(--glow, rgba(226, 165, 50, 0.24)), var(--ember, rgba(170, 104, 24, 0.1)) 50%, transparent 80%), var(--bg);
   border-bottom: 1px solid var(--hair);
 }
 .page-head .wrap {
@@ -401,6 +452,7 @@ header.wp-block-template-part {
 .tool-list,
 .app-button,
 .flywheel,
+.hero-mode,
 .filterable {
   background: none !important;
 }
@@ -452,7 +504,7 @@ header.wp-block-template-part {
   left: 0;
   top: 0;
   font: 900 clamp(96px, 11vw, 150px) / 0.76 var(--head);
-  color: var(--gold);
+  color: var(--gold-type);
 }
 .is-style-hero-steps strong {
   display: block;
@@ -511,7 +563,7 @@ header.wp-block-template-part {
 .fees thead th {
   border-top: 0;
   font: 800 22px/1.1 var(--head);
-  color: var(--gold-hi);
+  color: var(--gold-type);
 }
 .wp-block-table tbody td:first-child,
 .fees tbody th {
@@ -534,7 +586,7 @@ header.wp-block-template-part {
   font: 800 25px/1.1 var(--head);
 }
 .wp-block-details summary::marker {
-  color: var(--gold);
+  color: var(--gold-type);
 }
 .wp-block-details p {
   margin: 0;
@@ -720,6 +772,11 @@ header.wp-block-template-part {
 }
 .flywheel svg text {
   font: 800 27px var(--head);
+  fill: var(--bone);
+}
+.flywheel .stop {
+  fill: var(--bg);
+  stroke: var(--gold);
 }
 .flywheel ol {
   display: grid;
@@ -728,7 +785,7 @@ header.wp-block-template-part {
 .flywheel li b {
   display: block;
   font: 800 23px/1.1 var(--head);
-  color: var(--gold-hi);
+  color: var(--gold-type);
 }
 
 /* Searchable list */
@@ -762,7 +819,7 @@ header.wp-block-template-part {
 }
 .filterable > h3 {
   padding: 38px 0 12px;
-  color: var(--gold-hi);
+  color: var(--gold-type);
 }
 .filterable .is-style-hero-rows {
   display: grid;

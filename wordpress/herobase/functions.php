@@ -2,7 +2,7 @@
 /**
  * HERO Mission Control theme.
  *
- * inc/facts.json, inc/icons.json, assets/js/coin.js, assets/css/landing.css, assets/css/notice.css,
+ * inc/facts.json, inc/icons.json, assets/js/coin.js, assets/js/site.js, assets/css/landing.css, assets/css/notice.css,
  * the fonts and the art are generated from the React app by wordpress/build.mjs. Edit them there.
  */
 defined( 'ABSPATH' ) || exit;
@@ -43,6 +43,9 @@ add_action( 'wp_enqueue_scripts', function () {
 		[ $url, $ver ] = hero_asset( "assets/css/$name.css" );
 		wp_enqueue_style( "hero-$name", $url, array(), $ver );
 	}
+	// Day or night. In the head and not deferred: it has to run before the page is drawn.
+	[ $url, $ver ] = hero_asset( 'assets/js/site.js' );
+	wp_enqueue_script( 'hero-site', $url, array(), $ver, array( 'in_footer' => false ) );
 } );
 
 add_action( 'init', function () {

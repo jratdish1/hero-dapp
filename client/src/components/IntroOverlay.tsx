@@ -83,7 +83,7 @@ export default function IntroOverlay({ videoSrc }: IntroOverlayProps) {
             Beta Disclaimer
           </h2>
           <p className="text-white/70 text-sm leading-relaxed mb-6">
-            HeroBase.io is currently in <strong className="text-yellow-400">BETA</strong>.
+            HeroBase.io is currently in <strong className="text-[var(--gold-hi)]">BETA</strong>.
             Features may change, and there may be bugs. Use at your own risk. This is not
             financial advice. Always do your own research (DYOR). The VIC Foundation and
             HeroBase.io are not responsible for any financial losses.

@@ -209,16 +209,22 @@ function hero_block_flywheel(): string {
 		$t     = -M_PI / 2 + $n * 2 * M_PI / 5;
 		$x     = 250 + 172 * cos( $t );
 		$y     = 250 + 172 * sin( $t );
-		$dots .= sprintf( '<circle cx="%1$.1F" cy="%2$.1F" r="50" fill="#0a0a0c" stroke="#e2b53c" stroke-width="3"/><text x="%1$.1F" y="%3$.1F" text-anchor="middle" fill="#f4f1e8">%4$s</text>', $x, $y, $y + 9, esc_html( $name ) );
+		$dots .= sprintf( '<circle cx="%1$.1F" cy="%2$.1F" r="50" class="stop" stroke-width="3"/><text x="%1$.1F" y="%3$.1F" text-anchor="middle">%4$s</text>', $x, $y, $y + 9, esc_html( $name ) );
 		// An arrowhead halfway to the next stop shows which way the loop runs.
 		$h     = $t + M_PI / 5;
-		$dots .= sprintf( '<path d="M-8-13L10 0L-8 13" transform="translate(%.1F %.1F) rotate(%.1F)" fill="none" stroke="#0a0a0c" stroke-width="7"/>', 250 + 172 * cos( $h ), 250 + 172 * sin( $h ), rad2deg( $h ) + 90 );
+		$dots .= sprintf( '<path d="M-8-13L10 0L-8 13" transform="translate(%.1F %.1F) rotate(%.1F)" fill="none" stroke="#0b0b0d" stroke-width="7"/>', 250 + 172 * cos( $h ), 250 + 172 * sin( $h ), rad2deg( $h ) + 90 );
 		$list .= sprintf( '<li><b>%s</b> %s</li>', esc_html( $name ), esc_html( $say ) );
 	}
 	return sprintf(
 		'<div %s><svg viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="172" fill="none" stroke="#c9942b" stroke-width="30"/><circle cx="250" cy="250" r="172" fill="none" stroke="#17716c" stroke-width="10"/><g>%s</g></svg><ol>%s</ol></div>',
 		hero_wrap( 'flywheel' ), $dots, $list
 	);
+}
+
+/** Day/night switch. assets/js/site.js does the switching. Hidden without it. */
+function hero_block_mode(): string {
+	$icon = fn( $name ) => str_replace( '<svg ', "<svg class=\"$name\" ", hero_icon( $name ) );
+	return sprintf( '<div %s><button type="button" class="site-mode" data-site-mode aria-label="Day mode" aria-pressed="false">%s</button></div>', hero_wrap( 'hero-mode' ), $icon( 'sun' ) . $icon( 'moon' ) );
 }
 
 function hero_block_filter( array $a, string $inner ): string {
@@ -241,6 +247,7 @@ function hero_blocks(): array {
 		'ranks'     => array( 'Rank finder', 'chart-bar', $full + array( 'heading' => $text( 'What’s your rank?' ), 'text' => $text( 'HERO Cards carry a military rank based on how much HERO your wallet holds. The collection tops out at 1,500 cards, with 555 artworks finished so far: troops from more than 50 nations, first responders and warriors from history. Minting is paused for now.' ) ), false ),
 		'contracts' => array( 'Token contracts', 'shield', array(), false ),
 		'app-button' => array( 'App button', 'button', array( 'path' => $text( '/dashboard' ), 'label' => $text( 'Open the dashboard' ) ), false ),
+		'mode'      => array( 'Day/night switch', 'lightbulb', array(), false ),
 		'flywheel'  => array( 'HERO loop', 'update', array(), false ),
 		'filter'    => array( 'Searchable list', 'search', array( 'label' => $text( 'Find a project' ) ), true ),
 	);

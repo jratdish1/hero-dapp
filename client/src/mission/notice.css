@@ -1,6 +1,6 @@
-/* The two safety notices. Shared by the landing page and the app. */
+/* The two safety notices and the day/night switch. Shared by the landing page, the app and the WordPress theme. */
 .mc-notice {
-  background: var(--warn);
+  background: var(--warn-fill);
   color: var(--ink);
   font-size: 16px;
   line-height: 1.4;
@@ -39,9 +39,9 @@
   outline-offset: -5px;
 }
 .mc-alert {
-  background: #240d0d;
-  border-bottom: 1px solid rgba(255, 100, 100, 0.5);
-  color: #ffd9d5;
+  background: var(--alert);
+  border-bottom: 1px solid color-mix(in srgb, var(--down) 50%, transparent);
+  color: var(--alert-type);
   font-size: 16px;
   line-height: 1.4;
 }
@@ -95,4 +95,31 @@
     justify-self: start;
     padding-inline: 0;
   }
+}
+
+/* A sun on a dark page, a moon on a light one: it shows what you get. */
+.site-mode {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--gold-type);
+}
+.site-mode:hover {
+  border-color: var(--gold-type);
+}
+.site-mode svg {
+  width: 22px;
+  height: 22px;
+}
+.site-mode .moon,
+[data-mode="day"] .site-mode .sun {
+  display: none;
+}
+[data-mode="day"] .site-mode .moon {
+  display: block;
 }

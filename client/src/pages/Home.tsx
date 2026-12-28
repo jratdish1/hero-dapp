@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Link } from "wouter";
+import ModeSwitch from "@/components/ModeSwitch";
 import { TOKEN_AUDIT_PDF_URL, TOKEN_KYC_PDF_URL } from "@/lib/external-links";
 import { HERO_INCIDENT_MAINTENANCE } from "@/lib/incident-flags";
 import type { CoinHandle } from "@/mission/coin3d";
@@ -57,6 +58,7 @@ function Nav() {
       <nav id="site-menu" aria-label="Main" className={open ? "open" : undefined} onClick={() => setOpen(false)}>
         {links.map(([h, l]) => <a key={h} href={h}>{l}</a>)}
       </nav>
+      <ModeSwitch />
       <Link className="btn" href="/dashboard">Open the app</Link>
       <button type="button" className="burger" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>{open ? "Close" : "Menu"}</button>
     </header>
@@ -337,7 +339,7 @@ export default function Home() {
               </pattern>
             </defs>
             <g fill="none">
-              {flow.stripes.map((s, i) => <path key={`s${i}`} d={s.d} stroke="#000" strokeOpacity=".5" strokeWidth={s.w} transform="translate(5 7)" />)}
+              {flow.stripes.map((s, i) => <path key={`s${i}`} d={s.d} className="under" strokeWidth={s.w} transform="translate(5 7)" />)}
               {flow.stripes.map((s, i) => (
                 <g key={i}>
                   <path d={s.d} stroke={s.color} strokeWidth={s.w + 0.6} />

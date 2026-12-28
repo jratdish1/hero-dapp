@@ -220,7 +220,7 @@ export default function ExplainerVideoModal() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" onClick={handleContinue} className="text-xs h-7 border-[var(--gold)] text-[var(--gold-hi)] hover:bg-[var(--lift)]">
+                  <Button size="sm" variant="outline" onClick={handleContinue} className="text-xs h-7 border-[var(--gold)] text-[var(--gold-type)] hover:bg-[var(--lift)]">
                     Continue →
                   </Button>
                   <button onClick={handleClose} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors" aria-label="Close">
@@ -285,7 +285,7 @@ export default function ExplainerVideoModal() {
                         href={VIDEO_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center rounded-md border border-[var(--gold)] px-3 h-8 text-xs text-[var(--gold-hi)] hover:bg-[var(--lift)]"
+                        className="inline-flex items-center rounded-md border border-[var(--gold)] px-3 h-8 text-xs text-[var(--gold-type)] hover:bg-[var(--lift)]"
                       >
                         Open video directly
                       </a>
@@ -312,7 +312,7 @@ export default function ExplainerVideoModal() {
               <div className="px-4 py-2.5 border-t border-border bg-card/50 flex items-center justify-between shrink-0">
                 <p className="text-xs text-muted-foreground">
                   Join:{" "}
-                  <a href="https://t.me/VetsInCrypto/1" target="_blank" rel="noopener noreferrer" className="text-[var(--gold-hi)] hover:underline">
+                  <a href="https://t.me/VetsInCrypto/1" target="_blank" rel="noopener noreferrer" className="text-[var(--gold-type)] hover:underline">
                     t.me/VetsInCrypto
                   </a>
                 </p>
@@ -327,7 +327,7 @@ export default function ExplainerVideoModal() {
             <>
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-card/50 shrink-0">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-[var(--gold-hi)]" />
+                  <Shield className="w-5 h-5 text-[var(--gold-type)]" />
                   <div>
                     <h3 className="font-bold text-sm text-foreground">Beta Disclaimer</h3>
                     <p className="text-xs text-muted-foreground">Please read before proceeding</p>

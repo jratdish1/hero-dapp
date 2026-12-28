@@ -2,7 +2,6 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import SecurityNotice from "./components/SecurityNotice";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import IncidentBanner from "./components/IncidentBanner";
-import { ThemeProvider } from "./contexts/ThemeContext";
 import { usePageSEO } from "./hooks/usePageSEO";
 import Home from "./pages/Home";
 
@@ -17,14 +16,12 @@ export default function LandingApp() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
-        <LanguageProvider>
-          {/* SECURITY (row 216): DO-NOT-FUND notice also on the public landing page */}
-          <SecurityNotice />
-          <IncidentBanner />
-          <Home />
-        </LanguageProvider>
-      </ThemeProvider>
+      <LanguageProvider>
+        {/* SECURITY (row 216): DO-NOT-FUND notice also on the public landing page */}
+        <SecurityNotice />
+        <IncidentBanner />
+        <Home />
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

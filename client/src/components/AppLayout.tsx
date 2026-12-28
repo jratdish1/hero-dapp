@@ -14,6 +14,7 @@ import { useLanguage } from "../contexts/LanguageContext";
 import IncidentBanner from "./IncidentBanner";
 import IntroOverlay from "./IntroOverlay";
 import LanguageSelector from "./LanguageSelector";
+import ModeSwitch from "./ModeSwitch";
 import { NetworkSwitcher } from "./NetworkSwitcher";
 import ScrollToTop from "./ScrollToTop";
 import { WalletButton } from "./WalletButton";
@@ -116,6 +117,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <NetworkSwitcher />
           <Total />
           <span className="mc-lang">
+            <ModeSwitch />
             <LanguageSelector />
           </span>
           <WalletButton />
@@ -155,6 +157,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <b>Everything else</b>
             <button type="button" onClick={close}>Close</button>
           </header>
+          <div className="mc-set">
+            <span>Day mode</span>
+            <ModeSwitch />
+          </div>
           {MAIN_NAV.filter((i) => !TABS.includes(i)).map((i) => (
             <NavLink key={i.path} item={i} onGo={close} />
           ))}
