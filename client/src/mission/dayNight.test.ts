@@ -90,6 +90,10 @@ describe("day and night", () => {
     for (const name of ["--bg", "--panel", "--lift", "--deep", "--ink", "--bone", "--dim", "--gold", "--gold-hi", "--gold-type", "--teal", "--teal-fill", "--down", "--warn", "--warn-fill", "--alert", "--alert-type"]) expect(wpNight[name], name).toBe(night[name]);
   });
 
+  it("has no color in the page shell that ignores the switch", () => {
+    for (const f of ["client/index.html", "scripts/prerender-seo-routes.mjs"]) expect(read(f).match(/(?:color|background):\s*#[0-9a-f]{3,8}/gi), f).toBeNull();
+  });
+
   it("keeps every text color readable in both palettes", () => {
     const night = palette("client/src/index.css", ".dark {");
     const day = { ...night, ...palette("client/src/index.css", ':root[data-mode="day"] {') };
