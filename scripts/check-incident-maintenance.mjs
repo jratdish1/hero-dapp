@@ -179,23 +179,27 @@ async function waitFor(client, label, expression, timeoutMs = 30_000) {
 }
 
 // HERO incident 2026-10-07: with HERO_INCIDENT_MAINTENANCE on (the default),
-// every wallet-write route (including /swap) must render the maintenance page,
+// every route that uses a HERO contract must render the maintenance page,
 // the banner must be present (as role="status", never role="alert"), and no
 // enabled write control may be exposed. / keeps rendering with the banner.
 // /approvals is not wallet-backed, so during maintenance it must expose no
 // in-app revoke or approve control at all, only revoke.cash links. /stake/dai
 // stays live for exits; its approve/stake block is unit-tested in
 // incident-flags.test.ts (assertStakingActionAllowed).
+// Trading has its own switch (VITE_HERO_TRADING_PAUSED, open by default): those
+// routes must show the real page with the banner, or the maintenance page when closed.
+const TRADING_PAUSED = (process.env.VITE_HERO_TRADING_PAUSED ?? 'false') !== 'false';
+const TRADING_ROUTES = ['/swap', '/wallet', '/dca', '/limits'];
 const PAUSED_ROUTES = [
-  '/swap',
+  ...(TRADING_PAUSED ? TRADING_ROUTES : []),
   '/stake', '/stake/base',
   '/spin',
   '/dao', '/dao/proposals', '/dao/proposals/create', '/dao/proposals/1', '/dao/treasury', '/dao/delegates', '/dao-proposals',
   '/nft', '/nft-mint',
-  '/wallet', '/dca', '/limits', '/bootcamp', '/bots', '/burn', '/giveaways', '/holder-rewards',
+  '/bootcamp', '/bots', '/burn', '/giveaways', '/holder-rewards',
 ];
 // Pages outside the app layout, the 404 page included, carry the notice too.
-const BANNER_ONLY_ROUTES = ['/', '/login', '/beta-disclaimer', '/disclaimer', '/404', '/no-such-page'];
+const BANNER_ONLY_ROUTES = [...(TRADING_PAUSED ? [] : TRADING_ROUTES), '/', '/login', '/beta-disclaimer', '/disclaimer', '/404', '/no-such-page'];
 const REVOKE_ONLY_ROUTE = '/approvals';
 // Exit-only surface: existing stakers must be able to leave (penalty-free exit; plain unstake after the
 // lock), so this route stays live, but no enabled control may start a new stake or approval.
@@ -315,6 +319,7 @@ async function main() {
       if (!state.banner || state.bannerRole !== 'status' || state.alertBanners !== 0) {
         throw new Error(`${route}: banner missing or wrong role: ${JSON.stringify(state)}`);
       }
+      if (!expectPaused && state.paused) throw new Error(`${route}: paused, but it should be open: ${JSON.stringify(state)}`);
       if (expectPaused && !state.paused) throw new Error(`${route}: maintenance page not rendered: ${JSON.stringify(state)}`);
       if (expectPaused && state.writeControls.length > 0) {
         throw new Error(`${route}: enabled write control exposed: ${JSON.stringify(state.writeControls)}`);

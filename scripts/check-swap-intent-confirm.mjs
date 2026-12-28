@@ -178,17 +178,15 @@ async function waitFor(client, label, expression, timeoutMs = 30_000) {
   throw new Error(`${label} timed out; lastValue=${JSON.stringify(lastValue)}`);
 }
 
-// HERO incident 2026-10-07 (HERO signer compromise), Escalation GO (a) 8:02 PM PT:
-// this gate is incident-scoped. It reads the same build-time flag the app uses
-// (client/src/lib/incident-flags.ts: VITE_HERO_INCIDENT_MAINTENANCE, default ON
-// unless exactly "false") and that check-incident-maintenance.mjs asserts.
-//   - Flag ON:  /swap must render the maintenance pause, with no swap form and no
+// This gate reads the same build-time trading switch the app uses
+// (client/src/lib/incident-flags.ts: VITE_HERO_TRADING_PAUSED, trading is open
+// unless it is set to anything but "false").
+//   - Paused: /swap must render the maintenance pause, with no swap form and no
 //               enabled wallet write / sign control, and the page must not ask the
 //               wallet provider to send or sign anything.
-//   - Flag OFF: the ORIGINAL swap-intent assertions below run unchanged, so this
-//               gate re-arms automatically when /swap is un-paused.
-// Build and run this script with the same VITE_HERO_INCIDENT_MAINTENANCE value.
-const HERO_INCIDENT_MAINTENANCE = (process.env.VITE_HERO_INCIDENT_MAINTENANCE ?? 'true') !== 'false';
+//   - Open:   the full swap-intent assertions below run.
+// Build and run this script with the same VITE_HERO_TRADING_PAUSED value.
+const TRADING_PAUSED = (process.env.VITE_HERO_TRADING_PAUSED ?? 'false') !== 'false';
 const SWAP_WRITE_OR_SIGN_CONTROL = /\b(swap|approve|confirm|sign|send|submit|review intent|buy|sell|bridge|deposit|withdraw)\b/i;
 const WALLET_WRITE_METHODS = [
   'eth_sendTransaction', 'eth_sendRawTransaction', 'eth_sign', 'personal_sign',
@@ -315,13 +313,13 @@ async function main() {
       client.send('Runtime.enable'),
       client.send('Network.enable'),
     ]);
-    if (HERO_INCIDENT_MAINTENANCE) {
+    if (TRADING_PAUSED) {
       await client.send('Page.addScriptToEvaluateOnNewDocument', { source: WALLET_RECORDER });
     }
     const swapNav = await client.send('Page.navigate', { url: `http://127.0.0.1:${address.port}/swap` });
-    if (HERO_INCIDENT_MAINTENANCE && swapNav.errorText) throw new Error(`/swap navigation failed: ${swapNav.errorText}`);
+    if (TRADING_PAUSED && swapNav.errorText) throw new Error(`/swap navigation failed: ${swapNav.errorText}`);
 
-    if (HERO_INCIDENT_MAINTENANCE) {
+    if (TRADING_PAUSED) {
       const paused = await assertSwapMaintenancePause(client);
       writeFileSync(REPORT, `${JSON.stringify({
         timestamp: new Date().toISOString(),
@@ -330,10 +328,10 @@ async function main() {
         path: '/swap',
         paused,
       }, null, 2)}\n`);
-      console.log('HERO swap intent confirm browser gate: PASS (incident maintenance ON: /swap paused, no swap form, no wallet write/sign)');
+      console.log('HERO swap intent confirm browser gate: PASS (trading paused: /swap closed, no swap form, no wallet write/sign)');
       return;
     }
-    // Flag OFF: original swap-intent assertions, unchanged.
+    // Trading is open: the full swap-intent assertions.
 
     await waitFor(
       client,

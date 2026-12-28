@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import { askedServerFor } from "../pages/SitePage";
 import { Go, SITE_PAGES } from "./Go";
-import { PAUSED_PATHS, SERVER_PAUSED } from "./pausedPaths";
+import { isPaused, LOCKED_PATHS, SERVER_PAUSED, TRADING_PATHS } from "./pausedPaths";
 
 const app = readFileSync(resolve(import.meta.dirname, "../App.tsx"), "utf8");
 const all = [...MAIN_NAV, ...NAV_GROUPS.flatMap((g) => g.items)];
@@ -20,7 +20,22 @@ describe("Mission Control navigation", () => {
   it("marks exactly the routes App.tsx pauses", () => {
     const paused = [...app.matchAll(/<Route path="([^"]+)" component=\{withLayout\(paused\(/g)].map((m) => m[1]);
     expect(paused.length).toBeGreaterThan(0);
-    expect([...PAUSED_PATHS].sort()).toEqual(paused.sort());
+    expect([...LOCKED_PATHS].sort()).toEqual(paused.sort());
+    const trading = [...app.matchAll(/<Route path="([^"]+)" component=\{withLayout\(trading\(/g)].map((m) => m[1]);
+    expect([...TRADING_PATHS].sort()).toEqual(trading.sort());
+  });
+
+  it("opens trading while the compromised contracts stay locked, and can close it again", () => {
+    for (const path of TRADING_PATHS) {
+      expect(isPaused(path), path).toBe(false);
+      expect(isPaused(path, true, true), path).toBe(true);
+      expect(isPaused(path, false, true), path).toBe(true);
+    }
+    for (const path of LOCKED_PATHS) {
+      expect(isPaused(path), path).toBe(true);
+      expect(isPaused(path, false, true), path).toBe(false);
+    }
+    expect(isPaused("/dashboard", true, true)).toBe(false);
   });
 
   it("doesn't link to a page the web server has closed, and links again after the pause", () => {
@@ -29,7 +44,7 @@ describe("Mission Control navigation", () => {
     expect([...SERVER_PAUSED].sort()).toEqual(closed?.sort());
     const draw = (href: string, paused: boolean) => renderToStaticMarkup(React.createElement(Router, { ssrPath: "/" }, React.createElement(Go, { href, paused }, "x")));
     for (const href of SERVER_PAUSED) {
-      expect(PAUSED_PATHS.has(href), href).toBe(true);
+      expect(LOCKED_PATHS.has(href), href).toBe(true);
       expect(draw(href, true), href).not.toContain("href");
       expect(draw(href, false), href).toContain(`href="${href}"`);
     }
@@ -49,7 +64,7 @@ describe("Mission Control navigation", () => {
 
   it("has a route for every page WordPress serves, for when it is down", () => {
     for (const path of SITE_PAGES) expect(app, path).toContain(`<Route path="${path}" component=`);
-    const own = [...app.matchAll(/<Route path="([^"]+)" component=\{with\w+\((?:paused\()?(\w+)/g)].filter(([, path, page]) => SITE_PAGES.has(path) && page !== "SitePage").map((m) => m[1]);
+    const own = [...app.matchAll(/<Route path="([^"]+)" component=\{with\w+\((?:paused\(|trading\()?(\w+)/g)].filter(([, path, page]) => SITE_PAGES.has(path) && page !== "SitePage").map((m) => m[1]);
     // The app keeps its own version of only these: live votes, and the legal text.
     expect(own.sort()).toEqual(["/beta-disclaimer", "/dao", "/disclaimer"]);
   });

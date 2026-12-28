@@ -507,11 +507,7 @@
   ]
  ],
  "paused": [
-  "/swap",
   "/nft",
-  "/wallet",
-  "/dca",
-  "/limits",
   "/bootcamp",
   "/stake",
   "/stake/base",
@@ -529,12 +525,11 @@
   "/dao-proposals"
  ],
  "closed": [
-  "/swap",
   "/nft"
  ],
  "notice": {
-  "headline": "Trading is paused while contract keys are rotated. Don’t send funds to any HERO contract or wallet address.",
-  "message": "Maintenance: new stakes, swaps, minting, Spin the Wheel, DAO voting and all other wallet transactions are paused while we rotate contract keys. Existing stakers can still leave with \"Withdraw without penalty\" (claims DAI, then returns all staked HERO); a plain unstake opens after the 7-day lock. Revoke token approvals directly at revoke.cash. Your funds are not affected by viewing this site. Do not send funds to any HERO contract or wallet address until this notice is removed."
+  "headline": "Swapping is open. Minting, new stakes and voting are still paused. Don’t send funds straight to any HERO contract or wallet address.",
+  "message": "You can swap, plan repeat buys and place limit orders again. Those trades run on outside exchanges and don’t touch the paused contracts. Minting, new stakes, Spin the Wheel, giveaways and DAO voting stay paused, because the HERO Cards contracts still belong to a stolen key. Existing stakers can still leave with \"Withdraw without penalty\" (claims DAI, then returns all staked HERO); a plain unstake opens after the 7-day lock. Revoke token approvals directly at revoke.cash. Do not send funds straight to any HERO contract or wallet address until this notice is removed."
  },
  "avoid": {
   "title": "Security notice",

@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  HERO_INCIDENT_HEADLINE,
   HERO_INCIDENT_MAINTENANCE,
+  HERO_INCIDENT_MESSAGE,
   HERO_INCIDENT_WRITE_BLOCKED_ERROR,
+  HERO_TRADING_PAUSED,
   assertApprovalWriteAllowed,
   assertStakingActionAllowed,
   assertWalletWritesAllowed,
@@ -12,6 +15,25 @@ describe("HERO incident maintenance flags", () => {
   it("defaults to maintenance ON", () => {
     expect(HERO_INCIDENT_MAINTENANCE).toBe(true);
     expect(() => assertWalletWritesAllowed()).toThrow(HERO_INCIDENT_WRITE_BLOCKED_ERROR);
+  });
+
+  it("opens trading by default without opening any HERO contract", () => {
+    expect(HERO_TRADING_PAUSED).toBe(false);
+    expect(HERO_INCIDENT_HEADLINE).toMatch(/^Swapping is open\. Minting, new stakes and voting are still paused\./);
+    expect(HERO_INCIDENT_MESSAGE).not.toMatch(/swaps, minting/);
+    for (const text of [HERO_INCIDENT_HEADLINE, HERO_INCIDENT_MESSAGE]) expect(text).toMatch(/don’t send funds|do not send funds/i);
+  });
+
+  it("closes trading, and says so, for any switch value except \"false\"", async () => {
+    for (const value of ["true", "1", "yes", ""]) {
+      vi.resetModules();
+      vi.stubEnv("VITE_HERO_TRADING_PAUSED", value);
+      const flags = await import("./incident-flags");
+      expect(flags.HERO_TRADING_PAUSED, value).toBe(true);
+      expect(flags.HERO_INCIDENT_HEADLINE).toMatch(/^Trading is paused/);
+    }
+    vi.unstubAllEnvs();
+    vi.resetModules();
   });
 
   it("classifies only allowance removals as revokes", () => {

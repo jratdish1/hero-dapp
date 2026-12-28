@@ -6,9 +6,12 @@ import {
   INCIDENT_ALLOWED_MUTATIONS,
   INCIDENT_PAUSED_MUTATIONS,
   INCIDENT_SERVER_PAUSED_ERROR,
+  TRADING_MUTATIONS,
+  TRADING_PAUSED_ERROR,
   assertIncidentDcaStatusAllowed,
   assertIncidentMutationAllowed,
   isServerIncidentMaintenanceOn,
+  isServerTradingPaused,
 } from "./_core/incident-maintenance";
 import { appRouter } from "./routers";
 
@@ -33,7 +36,10 @@ function ctxWithBoundWallet(): TrpcContext {
 }
 
 const original = process.env.HERO_INCIDENT_MAINTENANCE;
+const originalTrading = process.env.HERO_TRADING_PAUSED;
 afterEach(() => {
+  if (originalTrading === undefined) delete process.env.HERO_TRADING_PAUSED;
+  else process.env.HERO_TRADING_PAUSED = originalTrading;
   if (original === undefined) delete process.env.HERO_INCIDENT_MAINTENANCE;
   else process.env.HERO_INCIDENT_MAINTENANCE = original;
 });
@@ -53,6 +59,17 @@ describe("server incident maintenance flag", () => {
     }
   });
 
+  it("keeps trading open by default, and closes it for any value except \"false\"", () => {
+    expect(isServerTradingPaused({})).toBe(false);
+    expect(isServerTradingPaused({ HERO_TRADING_PAUSED: "false" })).toBe(false);
+    for (const value of ["true", "1", ""]) expect(isServerTradingPaused({ HERO_TRADING_PAUSED: value }), value).toBe(true);
+    for (const path of TRADING_MUTATIONS) {
+      expect(() => assertIncidentMutationAllowed(path, "mutation", {})).not.toThrow();
+      expect(() => assertIncidentMutationAllowed(path, "mutation", { HERO_TRADING_PAUSED: "true" })).toThrow(TRADING_PAUSED_ERROR);
+      expect(() => assertIncidentMutationAllowed(path, "query", { HERO_TRADING_PAUSED: "true" })).not.toThrow();
+    }
+  });
+
   it("never blocks queries or unrelated mutations", () => {
     expect(() => assertIncidentMutationAllowed("dao.proposals.list", "query", {})).not.toThrow();
     expect(() => assertIncidentMutationAllowed("dao.votes.cast", "query", {})).not.toThrow();
@@ -67,15 +84,13 @@ describe("server incident maintenance flag", () => {
 });
 
 describe("every tRPC mutation is classified", () => {
-  it("each mutation is in exactly one of the paused / allowed sets", () => {
+  it("each mutation is in exactly one of the paused / trading / allowed sets", () => {
     const procedures = (appRouter as unknown as { _def: { procedures: Record<string, { _def: { type: string } }> } })._def.procedures;
     const mutations = Object.entries(procedures).filter(([, p]) => p._def.type === "mutation").map(([path]) => path);
     expect(mutations.length).toBeGreaterThan(0);
-    const unclassified = mutations.filter((m) => !INCIDENT_PAUSED_MUTATIONS.has(m) && !INCIDENT_ALLOWED_MUTATIONS.has(m));
-    const both = mutations.filter((m) => INCIDENT_PAUSED_MUTATIONS.has(m) && INCIDENT_ALLOWED_MUTATIONS.has(m));
-    expect(unclassified).toEqual([]);
-    expect(both).toEqual([]);
-    const stale = [...INCIDENT_PAUSED_MUTATIONS, ...INCIDENT_ALLOWED_MUTATIONS].filter((m) => !mutations.includes(m));
+    const sets = [INCIDENT_PAUSED_MUTATIONS, TRADING_MUTATIONS, INCIDENT_ALLOWED_MUTATIONS];
+    expect(mutations.filter((m) => sets.filter((s) => s.has(m)).length !== 1)).toEqual([]);
+    const stale = sets.flatMap((s) => [...s]).filter((m) => !mutations.includes(m));
     expect(stale).toEqual([]);
   });
 });
@@ -111,19 +126,20 @@ describe("tRPC router honours the incident pause", () => {
     })).rejects.toThrow(INCIDENT_SERVER_PAUSED_ERROR);
   });
 
-  it("refuses to re-activate a DCA order, but still lets users pause, complete or cancel one", async () => {
+  it("while trading is paused, refuses to re-activate a DCA order but still lets users pause, complete or cancel one", async () => {
     delete process.env.HERO_INCIDENT_MAINTENANCE;
+    process.env.HERO_TRADING_PAUSED = "true";
     const caller = appRouter.createCaller(ctxWithBoundWallet());
     const error = await caller.dca.updateStatus({ orderId: 1, status: "active" }).catch(e => e);
     expect(error).toBeInstanceOf(TRPCError);
     expect(error.code).toBe("PRECONDITION_FAILED");
-    expect(error.message).toBe(INCIDENT_SERVER_PAUSED_ERROR);
+    expect(error.message).toBe(TRADING_PAUSED_ERROR);
     for (const status of ["paused", "completed", "cancelled"] as const) {
-      expect(() => assertIncidentDcaStatusAllowed(status, {})).not.toThrow();
+      expect(() => assertIncidentDcaStatusAllowed(status, { HERO_TRADING_PAUSED: "true" })).not.toThrow();
       const result = await caller.dca.updateStatus({ orderId: 1, status }).catch(e => e);
-      expect(result?.message).not.toBe(INCIDENT_SERVER_PAUSED_ERROR);
+      expect(result?.message).not.toBe(TRADING_PAUSED_ERROR);
     }
-    expect(() => assertIncidentDcaStatusAllowed("active", { HERO_INCIDENT_MAINTENANCE: "false" })).not.toThrow();
+    expect(() => assertIncidentDcaStatusAllowed("active", {})).not.toThrow();
   });
 
   it("passes through to the original handler when OFF (guard re-arms only by flag)", async () => {

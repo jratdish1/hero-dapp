@@ -62,10 +62,10 @@ function hero_settings_screen(): void {
 			<?php settings_fields( 'hero' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row">Trading pause</th>
+					<th scope="row">Paused tools</th>
 					<td>
-						<label><input type="checkbox" name="<?php echo $name( 'paused' ); // phpcs:ignore ?>" value="1" <?php checked( hero_option( 'paused' ) ); ?>> Trading is paused</label>
-						<p class="description">Shows the orange notice on every page and marks paused tools. It doesn’t pause the app itself. That switch is in the app, so change both together.</p>
+						<label><input type="checkbox" name="<?php echo $name( 'paused' ); // phpcs:ignore ?>" value="1" <?php checked( hero_option( 'paused' ) ); ?>> Show the pause notice</label>
+						<p class="description">Shows the orange notice on every page and marks paused tools. It doesn’t pause the app itself. Those switches are in the app, so change both together.</p>
 					</td>
 				</tr>
 				<tr>

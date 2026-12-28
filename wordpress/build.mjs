@@ -27,7 +27,7 @@ const bundle = async (code, opts) => {
 
 // Facts: tokens, supply, tools, ranks, contracts, footer links, paused routes.
 const js = await bundle(
-  `export * from "./mission/landingContent"; export { RANKS } from "./mission/ranks"; import { PAUSED_PATHS, SERVER_PAUSED } from "./mission/pausedPaths"; export const PAUSED = [...PAUSED_PATHS]; export const CLOSED = [...SERVER_PAUSED];
+  `export * from "./mission/landingContent"; export { RANKS } from "./mission/ranks"; import { isPaused, LOCKED_PATHS, SERVER_PAUSED, TRADING_PATHS } from "./mission/pausedPaths"; export const PAUSED = [...TRADING_PATHS, ...LOCKED_PATHS].filter((p) => isPaused(p)); export const CLOSED = [...SERVER_PAUSED];
    export { HERO_INCIDENT_HEADLINE, HERO_INCIDENT_MESSAGE } from "./lib/incident-flags";
    export { SECURITY_NOTICE_TITLE, SECURITY_NOTICE_TEXT, SECURITY_NOTICE_DEFANG_NOTE, DO_NOT_FUND_LIST } from "./lib/securityContainment";
    export { TOKEN_AUDIT_PDF_URL, TOKEN_KYC_PDF_URL } from "./lib/external-links";`,

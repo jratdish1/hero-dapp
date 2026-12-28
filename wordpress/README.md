@@ -27,7 +27,7 @@ Open **Pages**, pick the page and edit it. The words are ordinary WordPress bloc
 
 | To change | Go to |
 |---|---|
-| The orange or red notice, and the links to Swap and HERO Cards that go with the pause | Appearance > HERO site |
+| The orange or red notice, and the links to HERO Cards that go with the pause | Appearance > HERO site |
 | The menu, header or footer | Appearance > Editor > Patterns > Template parts |
 | Supply numbers, tools, ranks, contract addresses | `client/src/mission/landingContent.ts`, then `node wordpress/build.mjs --zip` |
 
