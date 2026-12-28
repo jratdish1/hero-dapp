@@ -8,7 +8,7 @@
  *   node wordpress/build.mjs --zip    also write wordpress/dist/herobase.zip
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
@@ -45,7 +45,7 @@ out.set("inc/facts.json", Buffer.from(`${JSON.stringify(facts, null, 1)}\n`));
 
 // Page icons, from lucide (ISC licence).
 const icons = {};
-for (const n of ["award", "book-open", "bot", "circle-play", "compass", "flame", "gift", "infinity", "landmark", "map", "megaphone", "moon", "network", "newspaper", "radio", "scroll-text", "shield-check", "sun", "tent", "users", "vote"]) {
+for (const n of ["award", "book-open", "bot", "circle-play", "compass", "flame", "gift", "infinity", "landmark", "languages", "map", "megaphone", "moon", "network", "newspaper", "radio", "scroll-text", "shield-check", "sun", "tent", "users", "vote"]) {
   const { default: Icon } = await import(pathToFileURL(path.join(root, `node_modules/lucide-react/dist/esm/icons/${n}.js`)).href);
   icons[n] = renderToStaticMarkup(createElement(Icon)).replace(/^<svg[^>]*>|<\/svg>$/g, "");
 }
@@ -53,6 +53,7 @@ out.set("inc/icons.json", Buffer.from(`${JSON.stringify(icons, null, 1)}\n`));
 
 out.set("assets/js/coin.js", Buffer.concat([Buffer.from("/*! HERO challenge coin. Built from client/src/mission/coin3d.ts. Includes three.js, MIT licence, https://threejs.org */\n"), Buffer.from(await bundle('export { mountCoin } from "./mission/coin3d";', { minify: true, legalComments: "none", target: "es2020" }))]));
 out.set("assets/js/site.js", readFileSync(path.join(root, "client/public/site.js")));
+for (const f of readdirSync(path.join(root, "client/public/i18n"))) out.set(`assets/js/i18n/${f}`, readFileSync(path.join(root, "client/public/i18n", f)));
 out.set("assets/css/landing.css", readFileSync(path.join(app, "mission/landing.css")));
 out.set("assets/css/notice.css", readFileSync(path.join(app, "mission/notice.css")));
 for (const f of ["big-shoulders.woff2", "overpass.woff2", "LICENSES.txt"]) out.set(`assets/fonts/${f}`, readFileSync(path.join(root, "client/public/fonts", f)));

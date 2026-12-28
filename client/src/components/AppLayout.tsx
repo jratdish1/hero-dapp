@@ -10,10 +10,9 @@ import { Go } from "@/mission/Go";
 import { Move } from "@/mission/ui";
 import { useWallet } from "@/mission/wallet";
 import "@/mission/mission.css";
-import { useLanguage } from "../contexts/LanguageContext";
 import IncidentBanner from "./IncidentBanner";
 import IntroOverlay from "./IntroOverlay";
-import LanguageSelector from "./LanguageSelector";
+import LanguagePicker from "./LanguagePicker";
 import ModeSwitch from "./ModeSwitch";
 import { NetworkSwitcher } from "./NetworkSwitcher";
 import ScrollToTop from "./ScrollToTop";
@@ -24,26 +23,24 @@ const TABS = MAIN_NAV.filter((i) => !isPaused(i.path)).slice(0, 4);
 
 function NavLink({ item, onGo }: { item: NavItem; onGo?: () => void }) {
   const [location] = useLocation();
-  const { t } = useLanguage();
   const Icon = item.icon;
   return (
     <Go href={item.path} className="mc-link" aria-current={location === item.path ? "page" : undefined} onClick={onGo}>
       <Icon aria-hidden="true" />
-      {t(item.label)}
-      {isPaused(item.path) && <small>{t("Paused")}</small>}
+      {item.label}
+      {isPaused(item.path) && <small>Paused</small>}
     </Go>
   );
 }
 
 function Groups({ onGo }: { onGo?: () => void }) {
   const [location] = useLocation();
-  const { t } = useLanguage();
   return (
     <>
       {NAV_GROUPS.map((g) => (
         <details key={g.label} className="mc-group" open={g.items.some((i) => i.path === location) || undefined}>
           <summary>
-            {t(g.label)}
+            {g.label}
             <ChevronDown aria-hidden="true" />
           </summary>
           {g.items.map((i) => (
@@ -57,13 +54,12 @@ function Groups({ onGo }: { onGo?: () => void }) {
 
 function Foot() {
   const { user, isAuthenticated, logout } = useAuth();
-  const { t } = useLanguage();
   return (
     <div className="mc-foot">
       {isAuthenticated && user && (
         <span className="flex w-full items-center justify-between gap-2">
           <span className="truncate">{user.name || "Signed in"}</span>
-          <button type="button" onClick={() => logout()} className="grid h-11 w-11 place-items-center text-[var(--teal)]" aria-label={t("Sign Out")}>
+          <button type="button" onClick={() => logout()} className="grid h-11 w-11 place-items-center text-[var(--teal)]" aria-label="Sign out">
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         </span>
@@ -92,7 +88,6 @@ function Total() {
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const { t } = useLanguage();
   const sheet = useRef<HTMLDialogElement>(null);
   const close = () => sheet.current?.close();
 
@@ -118,7 +113,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <Total />
           <span className="mc-lang">
             <ModeSwitch />
-            <LanguageSelector />
+            <LanguagePicker />
           </span>
           <WalletButton />
         </header>
@@ -143,7 +138,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             return (
               <Link key={i.path} href={i.path} aria-current={location === i.path ? "page" : undefined}>
                 <Icon aria-hidden="true" />
-                {t(i.label).replace(" HERO", "")}
+                {i.label.replace(" HERO", "")}
               </Link>
             );
           })}
@@ -158,16 +153,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <button type="button" onClick={close}>Close</button>
           </header>
           <div className="mc-set">
-            <span>Day mode</span>
+            <LanguagePicker />
             <ModeSwitch />
           </div>
           {MAIN_NAV.filter((i) => !TABS.includes(i)).map((i) => (
             <NavLink key={i.path} item={i} onGo={close} />
           ))}
           <Groups onGo={close} />
-          <div className="px-3 pt-4">
-            <LanguageSelector />
-          </div>
           <Foot />
         </dialog>
       </div>

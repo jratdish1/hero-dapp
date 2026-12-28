@@ -221,10 +221,20 @@ function hero_block_flywheel(): string {
 	);
 }
 
-/** Day/night switch. assets/js/site.js does the switching. Hidden without it. */
+/** The same list as LANGS in assets/js/site.js. */
+const HERO_LANGS = array( 'en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'de' => 'Deutsch', 'pt' => 'Português' );
+
+/** Day/night switch and language picker. assets/js/site.js does the work. Hidden without it. */
 function hero_block_mode(): string {
 	$icon = fn( $name ) => str_replace( '<svg ', "<svg class=\"$name\" ", hero_icon( $name ) );
-	return sprintf( '<div %s><button type="button" class="site-mode" data-site-mode aria-label="Day mode" aria-pressed="false">%s</button></div>', hero_wrap( 'hero-mode' ), $icon( 'sun' ) . $icon( 'moon' ) );
+	$langs = '';
+	foreach ( HERO_LANGS as $code => $name ) {
+		$langs .= sprintf( '<option value="%1$s" lang="%1$s">%2$s</option>', $code, $name );
+	}
+	return sprintf(
+		'<div %s><label class="site-lang" translate="no">%s<span class="screen-reader-text">Language</span><select data-site-lang autocomplete="off">%s</select></label><button type="button" class="site-mode" data-site-mode aria-label="Day mode" aria-pressed="false">%s</button></div>',
+		hero_wrap( 'hero-mode' ), hero_icon( 'languages' ), $langs, $icon( 'sun' ) . $icon( 'moon' )
+	);
 }
 
 function hero_block_filter( array $a, string $inner ): string {
@@ -247,7 +257,7 @@ function hero_blocks(): array {
 		'ranks'     => array( 'Rank finder', 'chart-bar', $full + array( 'heading' => $text( 'What’s your rank?' ), 'text' => $text( 'HERO Cards carry a military rank based on how much HERO your wallet holds. The collection tops out at 1,500 cards, with 555 artworks finished so far: troops from more than 50 nations, first responders and warriors from history. Minting is paused for now.' ) ), false ),
 		'contracts' => array( 'Token contracts', 'shield', array(), false ),
 		'app-button' => array( 'App button', 'button', array( 'path' => $text( '/dashboard' ), 'label' => $text( 'Open the dashboard' ) ), false ),
-		'mode'      => array( 'Day/night switch', 'lightbulb', array(), false ),
+		'mode'      => array( 'Day/night and language', 'translation', array(), false ),
 		'flywheel'  => array( 'HERO loop', 'update', array(), false ),
 		'filter'    => array( 'Searchable list', 'search', array( 'label' => $text( 'Find a project' ) ), true ),
 	);

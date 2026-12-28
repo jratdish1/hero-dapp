@@ -140,7 +140,7 @@ export default function ProposalDetail() {
             <span className="tag">{network(proposal.chain)}</span>
             {legacy && <span className="tag">Kept as a record</span>}
           </p>
-          <h1>{proposal.title}</h1>
+          <h1 translate="no">{proposal.title}</h1>
           <p>Suggested by {shortAddress(proposal.proposerAddress)}. {isActive ? "Voting ends" : "Voting ended"} {day(endDate)}.</p>
         </div>
         <Go href="/dao/proposals" className="act ghost">Every proposal</Go>
@@ -150,7 +150,7 @@ export default function ProposalDetail() {
         <div className="stack">
           <section className="pane">
             <h2>The idea</h2>
-            <p className="max-w-[72ch] whitespace-pre-wrap break-words">{String(proposal.description ?? "")}</p>
+            <p translate="no" className="max-w-[72ch] whitespace-pre-wrap break-words">{String(proposal.description ?? "")}</p>
           </section>
           <section className="pane">
             <h2>Who voted</h2>

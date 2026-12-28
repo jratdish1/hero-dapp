@@ -1,7 +1,6 @@
 /** Mint a HERO Card. The hook decides whether minting is allowed; while it's paused, nothing here can send a transaction. */
 import { useCallback, useEffect, useState } from "react";
 import { WalletButton } from "@/components/WalletButton";
-import { useLanguage } from "@/contexts/LanguageContext";
 import { MINT_PAUSED_DETAIL, MINT_PAUSED_MESSAGE } from "@/lib/securityContainment";
 import { MintPhase, useHeroCards } from "@/lib/useHeroCards";
 import { ART } from "@/mission/cards";
@@ -25,7 +24,6 @@ export default function NFTMint() {
     isConnected, userBalance, userMinted, maxMintable, canMint,
     mintPaused, mint, isMinting, isConfirming, mintSuccess, mintError, mintTxHash, mintTxExplorerUrl, refetchMinted,
   } = useHeroCards();
-  const { t } = useLanguage();
 
   const [quantity, setQuantity] = useState(1);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -62,10 +60,10 @@ export default function NFTMint() {
         <section className="pane key">
           {mintPaused ? (
             <div data-testid="mint-paused-panel" role="alert" className="stack-s">
-              <h2 className="!text-5xl">{t(MINT_PAUSED_MESSAGE)}</h2>
-              <p>{t(MINT_PAUSED_DETAIL)}</p>
+              <h2 className="!text-5xl">{MINT_PAUSED_MESSAGE}</h2>
+              <p>{MINT_PAUSED_DETAIL}</p>
               <p className="warned">The card contracts on Base and PulseChain are being replaced. Don’t mint, buy or send money to the old ones, on this site or any other.</p>
-              <button type="button" data-testid="mint-paused-button" className="act big mt-2" disabled aria-disabled="true">{t(MINT_PAUSED_MESSAGE)}</button>
+              <button type="button" data-testid="mint-paused-button" className="act big mt-2" disabled aria-disabled="true">{MINT_PAUSED_MESSAGE}</button>
             </div>
           ) : !isConnected ? (
             <div className="grid justify-items-start gap-4"><h2>Connect to mint</h2><p>We’ll show the price on your network before anything happens.</p><WalletButton /></div>

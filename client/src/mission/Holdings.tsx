@@ -30,7 +30,7 @@ export function WalletRibbon({ rows }: { rows: Holding[] }) {
   const total = priced.reduce((s, r) => s + (r.usd ?? 0), 0);
   if (priced.length < 2 || total <= 0) return null;
   const share = (r: Holding) => ((r.usd ?? 0) / total) * 100;
-  const text = priced.map((r) => `${r.symbol}${r.staked ? " staked" : ""} on ${chainName(r.chainId)} ${pct(share(r), 0)}`).join(", ");
+  const text = priced.map((r) => `${r.symbol}${r.staked ? " staking" : ""} (${chainName(r.chainId)}) ${pct(share(r), 0)}`).join(", ");
   const at = stripes(priced.map((r) => r.usd ?? 0));
   return (
     <svg role="img" aria-label={`Share of your total: ${text}`} className="my-5 block h-14 w-full rounded-sm" viewBox={`0 0 ${WIDE} 56`} preserveAspectRatio="none">

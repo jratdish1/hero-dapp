@@ -12,5 +12,9 @@ const [harden, settings] = defaultRehypePlugins.harden as [Plugins[number], Reco
 const SAFE = [[harden, { ...settings, allowedImagePrefixes: [] }]] as unknown as Plugins;
 
 export function AiText({ children }: { children: string }) {
-  return <Streamdown rehypePlugins={SAFE}>{disableMermaidDiagrams(children)}</Streamdown>;
+  return (
+    <div translate="no">
+      <Streamdown rehypePlugins={SAFE}>{disableMermaidDiagrams(children)}</Streamdown>
+    </div>
+  );
 }

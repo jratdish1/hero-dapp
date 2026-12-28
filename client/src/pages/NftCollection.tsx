@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { HERO_CARDS_MINT_ENABLED, MINT_PAUSED_MESSAGE } from "@/lib/securityContainment";
-import { useLanguage } from "@/contexts/LanguageContext";
 import { RankBadge } from "@/mission/Badge";
 import { ART, GRAILS, GROUPS, RARITY, type CardArt, type Shelf } from "@/mission/cards";
 import { qty } from "@/mission/format";
@@ -56,7 +55,6 @@ function Ranks() {
 
 export default function NftCollection() {
   const [shelf, setShelf] = useState<"all" | Shelf>("all");
-  const { t } = useLanguage();
   return (
     <div className="mcp">
       <header>
@@ -69,7 +67,7 @@ export default function NftCollection() {
       {/* SECURITY (row 216): card royalties go to a receiver the compromised owner controls, so no marketplace while minting is paused. */}
       {!HERO_CARDS_MINT_ENABLED ? (
         <div data-testid="marketplace-paused" role="alert" className="note">
-          <b className="warned">{t(MINT_PAUSED_MESSAGE)}</b>
+          <b className="warned">{MINT_PAUSED_MESSAGE}</b>
           <p>The card contracts on Base and PulseChain are being replaced. Don’t mint, buy or send money to the old ones, on this site or any other.</p>
         </div>
       ) : (

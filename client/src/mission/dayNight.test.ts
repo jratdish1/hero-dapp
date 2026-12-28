@@ -28,8 +28,10 @@ function page(saved: string | null, storage: "works" | "blocked" = "works") {
   };
   const window: { heroSite?: { mode: string; subscribe: (fn: () => void) => () => void } } = {};
   vm.runInNewContext(script, {
+    MutationObserver: class {},
     window,
-    document: { documentElement: html, querySelectorAll: () => [button], addEventListener: (k: string, fn: (e: unknown) => void) => (on[k] = fn) },
+    URL,
+    document: { documentElement: html, currentScript: { src: "https://herobase.io/site.js" }, querySelectorAll: () => [button], addEventListener: (k: string, fn: (e: unknown) => void) => (on[k] = fn) },
     localStorage: storage === "blocked" ? { getItem: blocked, setItem: blocked } : { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
     addEventListener: (k: string, fn: (e: unknown) => void) => (on[k] = fn),
   });

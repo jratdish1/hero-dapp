@@ -25,7 +25,6 @@ import {
   STAKE_PAUSED_DETAIL,
 } from "./securityContainment";
 import { HERO_CARDS_ADDRESS_BASE, HERO_CARDS_ADDRESS_PULSECHAIN } from "./heroCards-config";
-import { translations } from "../contexts/LanguageContext";
 import SecurityNotice from "../components/SecurityNotice";
 
 const SRC = path.resolve(__dirname, "..");
@@ -175,16 +174,21 @@ describe("row 216: site-wide DO-NOT-FUND notice", () => {
     expect(router).toBeGreaterThan(notice);
   });
 
-  it("has en (source) + es/fr/de translations for every new string", () => {
+  it("has a translation of every security string in every language the site offers", () => {
     const keys = [
       SECURITY_NOTICE_TITLE, SECURITY_NOTICE_TEXT, SECURITY_NOTICE_DEFANG_NOTE, SECURITY_NOTICE_DISMISS,
-      MINT_PAUSED_MESSAGE, MINT_PAUSED_DETAIL, STAKE_PAUSED_MESSAGE, STAKE_PAUSED_DETAIL, "MINT PAUSED",
+      MINT_PAUSED_MESSAGE, STAKE_PAUSED_MESSAGE, STAKE_PAUSED_DETAIL,
       ...DO_NOT_FUND_LIST.map((e) => e.label),
     ];
-    for (const lang of ["es", "fr", "de"] as const) {
+    const dir = path.resolve(SRC, "../public/i18n");
+    const files = fs.readdirSync(dir);
+    expect(files.length).toBeGreaterThan(3);
+    for (const file of files) {
+      const list = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as Record<string, string>;
       for (const k of keys) {
-        expect(translations[lang][k], `${lang}: ${k}`).toBeTruthy();
-        expect(translations[lang][k]).not.toBe(k);
+        const to = list[k] ?? list[k.replace(/\d+(?:[.,]\d+)*/g, "#")];
+        expect(to, `${file}: ${k}`).toBeTruthy();
+        expect(to).not.toBe(k);
       }
     }
   });

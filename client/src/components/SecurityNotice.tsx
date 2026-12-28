@@ -7,7 +7,6 @@
  */
 import React, { useState } from "react";
 import "../mission/notice.css";
-import { useLanguage } from "../contexts/LanguageContext";
 import {
   DO_NOT_FUND_LIST,
   SECURITY_NOTICE_TITLE,
@@ -19,7 +18,6 @@ import {
 } from "../lib/securityContainment";
 
 export default function SecurityNotice() {
-  const { t } = useLanguage();
   const [dismissed, setDismissed] = useState<boolean>(() => isNoticeDismissedForSession());
   if (dismissed) return null;
 
@@ -33,7 +31,7 @@ export default function SecurityNotice() {
       <div>
         <div>
           <p>
-            <strong>{t(SECURITY_NOTICE_TITLE)}:</strong> {t(SECURITY_NOTICE_TEXT)}
+            <strong>{SECURITY_NOTICE_TITLE}:</strong> {SECURITY_NOTICE_TEXT}
           </p>
           <details>
             <summary>See the {DO_NOT_FUND_LIST.length} addresses</summary>
@@ -41,11 +39,11 @@ export default function SecurityNotice() {
               {DO_NOT_FUND_LIST.map((e) => (
                 <li key={e.display}>
                   <code>{e.display}</code>
-                  {t(e.label)} ({e.chain})
+                  {e.label} ({e.chain})
                 </li>
               ))}
             </ul>
-            <p>{t(SECURITY_NOTICE_DEFANG_NOTE)}</p>
+            <p>{SECURITY_NOTICE_DEFANG_NOTE}</p>
           </details>
         </div>
         <button
@@ -55,7 +53,7 @@ export default function SecurityNotice() {
             setDismissed(true);
           }}
         >
-          {t(SECURITY_NOTICE_DISMISS)}
+          {SECURITY_NOTICE_DISMISS}
         </button>
       </div>
     </div>

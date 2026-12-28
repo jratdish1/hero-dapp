@@ -279,6 +279,7 @@
     background: var(--panel);
     border: 1px solid var(--hair);
     border-radius: 6px;
+    min-width: 0;
     padding: 20px 22px;
   }
   & .pane.key {

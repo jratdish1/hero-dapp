@@ -234,7 +234,7 @@ header.wp-block-template-part {
 .hero-bar {
   display: flex;
   align-items: center;
-  gap: 8px 20px;
+  gap: 8px 14px;
   padding: 12px max(var(--gut), calc((100% - 1240px) / 2));
   background: var(--deep);
   border-bottom: 1px solid var(--line);
@@ -268,11 +268,11 @@ header.wp-block-template-part {
 }
 .hero-menu .wp-block-navigation-item__content {
   display: block;
-  padding: 12px 11px 9px !important;
+  padding: 12px 8px 9px !important;
   color: var(--bone);
   text-decoration: none;
   font-weight: 600;
-  font-size: 17px;
+  font-size: 16px;
   border-radius: 2px;
 }
 .hero-menu .wp-block-navigation-item__content:hover,
@@ -286,6 +286,11 @@ header.wp-block-template-part {
   font-size: 20px;
   padding: 14px 20px 11px;
   white-space: nowrap;
+}
+.hero-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 html:not([data-mode]) .hero-mode {
   /* Needs assets/js/site.js. */
@@ -926,7 +931,7 @@ main .hero-news .wp-block-post-title {
   text-decoration: underline;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1279px) {
   .hero-bar {
     flex-wrap: wrap;
   }
@@ -937,6 +942,18 @@ main .hero-news .wp-block-post-title {
   }
   .js .hero-bar.open nav.hero-menu {
     display: block;
+  }
+  /* The switch stays in the bar. The language picker moves into the menu. */
+  .hero-mode {
+    display: contents;
+  }
+  .js .hero-bar:not(.open) .site-lang {
+    display: none;
+  }
+  .hero-bar .site-lang {
+    order: 8;
+    flex-basis: 100%;
+    padding-top: 6px;
   }
   .hero-menu ul {
     flex-direction: column;
@@ -950,7 +967,7 @@ main .hero-news .wp-block-post-title {
     border-top: 1px solid var(--hair);
   }
 }
-@media (min-width: 1121px) {
+@media (min-width: 1280px) {
   .hero-burger {
     display: none;
   }

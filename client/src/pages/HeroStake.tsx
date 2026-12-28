@@ -4,7 +4,6 @@ import { useAccount, useSwitchChain } from "wagmi";
 import { formatUnits, parseUnits } from "viem";
 import { toast } from "sonner";
 import { WalletButton } from "@/components/WalletButton";
-import { useLanguage } from "@/contexts/LanguageContext";
 import { useNetwork } from "@/contexts/NetworkContext";
 import { useStakingStats, useUserStake, useStakingActions, formatHero, formatDai, formatLockPeriod, useCountdown } from "@/hooks/useStaking";
 import { getChainConfig, type SupportedChainId } from "@/lib/config";
@@ -34,7 +33,6 @@ export default function HeroStake() {
   const countdown = useCountdown(user.unlockTime);
   const { book } = usePriceBook();
   const wallet = useWallet();
-  const { t } = useLanguage();
   const newStakesPaused = !HERO_STAKE_NEW_DEPOSITS_ENABLED;
 
   const [stakeAmount, setStakeAmount] = useState("");
@@ -53,7 +51,7 @@ export default function HeroStake() {
 
   const handleStake = async () => {
     if (newStakesPaused) {
-      toast.error(t(STAKE_PAUSED_MESSAGE), { description: t(STAKE_PAUSED_DETAIL) });
+      toast.error(STAKE_PAUSED_MESSAGE, { description: STAKE_PAUSED_DETAIL });
       return;
     }
     if (!isValidAmount(stakeAmount)) {
@@ -189,8 +187,8 @@ export default function HeroStake() {
       {/* SECURITY (row 216): new stakes paused, visible to everyone, connected or not */}
       {newStakesPaused && (
         <div role="alert" data-testid="stake-paused-banner" className="note">
-          <b className="warned">{t(STAKE_PAUSED_MESSAGE)}</b>
-          <p>{t(STAKE_PAUSED_DETAIL)}</p>
+          <b className="warned">{STAKE_PAUSED_MESSAGE}</b>
+          <p>{STAKE_PAUSED_DETAIL}</p>
         </div>
       )}
       {stats.isPaused && (
@@ -244,10 +242,10 @@ export default function HeroStake() {
               <div className="stack-s pt-4">
                 <AmountField id="stake-in" label="Add to your stake" unit="HERO" value={stakeAmount} onChange={setStakeAmount} note={`Balance ${formatHero(user.heroBalance)}`} disabled={newStakesPaused || isAnyTxPending || stats.isPaused} onShare={share(user.heroBalance, setStakeAmount)} />
                 {newStakesPaused && (
-                  <p role="alert" data-testid="stake-paused-notice" className="why">{t(STAKE_PAUSED_MESSAGE)}. {t(STAKE_PAUSED_DETAIL)}</p>
+                  <p role="alert" data-testid="stake-paused-notice" className="why">{STAKE_PAUSED_MESSAGE}. {STAKE_PAUSED_DETAIL}</p>
                 )}
                 <button type="button" className="act big" onClick={handleStake} disabled={newStakesPaused || isAnyTxPending || stats.isPaused || !stakeAmount}>
-                  {newStakesPaused ? t(STAKE_PAUSED_MESSAGE) : "Stake HERO"}
+                  {newStakesPaused ? STAKE_PAUSED_MESSAGE : "Stake HERO"}
                 </button>
                 <p className="hint">Your HERO stays locked{lockDays >= 1 ? ` for ${lock}` : ""}. Leaving before that with a plain unstake costs {penaltyPct}%.</p>
               </div>

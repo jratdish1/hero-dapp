@@ -1,4 +1,4 @@
-/* The two safety notices and the day/night switch. Shared by the landing page, the app and the WordPress theme. */
+/* The two safety notices, the day/night switch and the language picker. Shared by the landing page, the app and the WordPress theme. */
 .mc-notice {
   background: var(--warn-fill);
   color: var(--ink);
@@ -122,4 +122,42 @@
 }
 [data-mode="day"] .site-mode .moon {
   display: block;
+}
+/* site.js holds the page for a moment while a language loads. */
+html[data-waiting] body {
+  visibility: hidden;
+}
+.site-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--gold-type);
+}
+.site-lang svg {
+  position: absolute;
+  left: 12px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.site-lang select {
+  height: 46px;
+  padding: 2px 12px 0 40px;
+  background: var(--panel);
+  color: var(--bone);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.site-lang select:hover {
+  border-color: var(--gold-type);
+}
+/* Only for people reading in another language. */
+.lang-note {
+  font-weight: 600;
+}
+html[lang^="en"] .lang-note {
+  display: none;
 }

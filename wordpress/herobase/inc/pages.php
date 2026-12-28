@@ -343,7 +343,8 @@ function hero_page_rewards(): string {
 function hero_page_disclaimer(): string {
 	return m_head( 'HERO Dapp Beta Disclaimer', 'HERO Dapp is currently in public beta. By using this application, you acknowledge and accept the following terms and risk disclosures.', 'k2 s1 k1', 'scroll-text' )
 	. m_band(
-		m_h( '1. Beta Software Notice', 3 )
+		m_block( 'paragraph', array( 'className' => 'lang-note' ), '<p class="lang-note">The legal text below is in English only, because that is the version that counts.</p>' )
+		. m_h( '1. Beta Software Notice', 3 )
 		. m_p( 'HERO Dapp is beta software under active development. Features may be incomplete, subject to change, or temporarily unavailable. The interface, smart contract integrations, and underlying protocols may contain bugs or vulnerabilities that have not yet been identified. Use at your own risk.' )
 		. m_h( '2. Financial Risk Disclosure', 3 )
 		. m_p( 'Cryptocurrency and DeFi investments carry substantial risk of loss. Token prices are highly volatile. Past performance is not indicative of future results. HERO Dapp does not provide financial, investment, legal, or tax advice. Nothing on this platform constitutes a solicitation or offer to buy or sell any security. Always do your own research (DYOR) and consult a qualified financial advisor before making investment decisions.' )

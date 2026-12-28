@@ -44,6 +44,7 @@ export default function BetaDisclaimer() {
           <p className="text-muted-foreground max-w-2xl mx-auto">
             HERO Dapp is currently in public beta. By using this application, you acknowledge and accept the following terms and risk disclosures.
           </p>
+          <p className="lang-note pt-4">The legal text below is in English only, because that is the version that counts.</p>
         </div>
 
         {/* KYC + Audit Badges */}
