@@ -157,6 +157,7 @@ function WcQrModal({
         <QRCodeSVG
           value={uri}
           size={260}
+          className="pointer-coarse:size-[200px]"
           level="M"
           includeMargin={false}
           imageSettings={{
