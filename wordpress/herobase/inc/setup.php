@@ -113,9 +113,13 @@ function hero_switch_off( string $path ) {
 		return true;
 	}
 	if ( ! empty( $backup['created'] ) ) {
-		if ( isset( $backup['front'] ) && (int) get_option( 'page_on_front' ) === $page->ID ) {
-			update_option( 'show_on_front', $backup['front'][0] );
-			update_option( 'page_on_front', $backup['front'][1] );
+		if ( isset( $backup['front'] ) ) {
+			// Only if it's still the home page. Anything else is a newer choice, so it stays.
+			if ( array( 'page', $page->ID ) === array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ) ) ) {
+				update_option( 'show_on_front', $backup['front'][0] );
+				update_option( 'page_on_front', $backup['front'][1] );
+			}
+			delete_option( HERO_HOME );
 		}
 		return wp_trash_post( $page->ID ) ? true : new WP_Error( 'hero_trash', 'The page couldn’t be moved to the trash.' );
 	}
@@ -131,6 +135,9 @@ function hero_switch_off( string $path ) {
 		return $done; // The backup stays, so it can be tried again.
 	}
 	delete_post_meta( $page->ID, HERO_BACKUP );
+	if ( '/' === $path ) {
+		delete_option( HERO_HOME );
+	}
 	return true;
 }
 
