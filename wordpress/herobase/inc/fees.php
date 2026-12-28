@@ -64,7 +64,7 @@ function hero_fee_read( array $src ): ?array {
 	foreach ( $src['pools'] as $k => $x ) {
 		$out['pools'][ $k ] = $got[ "listed:$k" ] && ! $got[ "exempt:$k" ] ? $got[ "rate:$k" ] : 0;
 	}
-	return max( $out['first'], $out['last'] ) <= 10000 && array_sum( $out['split'] ) <= 10000 ? $out : null;
+	return max( $out['first'], $out['last'], ...array_values( $out['pools'] ) ) <= 10000 && array_sum( $out['split'] ) <= 10000 ? $out : null;
 }
 
 function hero_fees(): array {
