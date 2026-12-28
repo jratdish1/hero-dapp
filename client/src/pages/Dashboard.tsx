@@ -5,7 +5,7 @@ import { Go } from "@/mission/Go";
 import { useNetwork } from "@/contexts/NetworkContext";
 import { WalletButton } from "@/components/WalletButton";
 import TreasuryDisplay from "@/components/TreasuryDisplay";
-import { HERO_INCIDENT_MAINTENANCE } from "@/lib/incident-flags";
+import { HERO_TRADING_PAUSED } from "@/lib/incident-flags";
 import { gradeImpact, NATIVE, POOL_FEE, quoteSwap, type Pool } from "@/mission/amm";
 import { pct, qty, usd, whole } from "@/mission/format";
 import { usePools, usePriceBook, useVolumes, type Price } from "@/mission/market";
@@ -168,9 +168,9 @@ export default function Dashboard() {
             )}
           </div>
           <section className="pane key">
-            <h2>{HERO_INCIDENT_MAINTENANCE ? "Worth doing today" : "Trade HERO"}</h2>
-            <p className="dim">{HERO_INCIDENT_MAINTENANCE ? "Trading is paused, so it’s a good time to see which contracts can still spend your tokens." : "See what a swap really costs before you sign anything."}</p>
-            <Link href={HERO_INCIDENT_MAINTENANCE ? "/approvals" : "/swap"} className="act big mt-4">{HERO_INCIDENT_MAINTENANCE ? "Check my approvals" : "Open Swap"}</Link>
+            <h2>{HERO_TRADING_PAUSED ? "Worth doing today" : "Trade HERO"}</h2>
+            <p className="dim">{HERO_TRADING_PAUSED ? "Trading is paused, so it’s a good time to see which contracts can still spend your tokens." : "See what a swap really costs before you sign anything."}</p>
+            <Link href={HERO_TRADING_PAUSED ? "/approvals" : "/swap"} className="act big mt-4">{HERO_TRADING_PAUSED ? "Check my approvals" : "Open Swap"}</Link>
           </section>
           <TreasuryDisplay />
         </div>

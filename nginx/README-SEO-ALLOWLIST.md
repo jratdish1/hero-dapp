@@ -23,9 +23,9 @@ Do not add a catch-all `try_files ... /index.html` fallback. The Vite build runs
 Also install, without loosening the SEO allowlist:
 
 1. `hero-incident-trpc-block.conf` → `/etc/nginx/conf.d/` (http-context map).
-2. `herobase-incident.conf` → `/etc/nginx/snippets/` and include it in both herobase.io server blocks. This adds the tRPC write 403 and `/swap` and `/nft` maintenance page (`/api` and `/trpc` proxying lives in `herobase-spa-allowlist.conf`).
+2. `herobase-incident.conf` → `/etc/nginx/snippets/` and include it in both herobase.io server blocks. This adds the tRPC write 403 and the `/nft` maintenance page (`/api` and `/trpc` proxying lives in `herobase-spa-allowlist.conf`). `/swap` and the trading writes left both files when the owner reopened trading on 2026-12-27, so a server still running the older copies keeps trading closed.
 3. `wallet-incident.conf` similarly for wallet.herobase.io (write block + maintenance; no API proxy).
 4. Copy `client/public/maintenance-swap-nft.html` into both docroots. The revoke link is https://vicfoundation.com/ (not revoke.cash).
 5. `nginx -t && nginx -s reload`.
 
-`/swap` and `/nft` are omitted from the sitemap and prerendered with `noindex`.
+`/swap` and `/nft` are omitted from the sitemap and prerendered with `noindex`. `/swap` can come back once trading has been open for a while.

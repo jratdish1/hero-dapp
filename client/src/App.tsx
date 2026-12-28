@@ -13,7 +13,7 @@ import { WalletProvider } from "./mission/wallet";
 
 // Critical path: Home loads eagerly (landing page)
 import Home from "./pages/Home";
-import { HERO_INCIDENT_MAINTENANCE } from "./lib/incident-flags";
+import { HERO_INCIDENT_MAINTENANCE, HERO_TRADING_PAUSED } from "./lib/incident-flags";
 
 // Lazy-loaded pages (code-split chunks loaded on demand)
 const NotFound = React.lazy(() => import("./pages/NotFound"));
@@ -56,12 +56,16 @@ const IncidentMaintenancePage = React.lazy(() => import("./components/IncidentMa
 function paused(
   Page: React.LazyExoticComponent<React.ComponentType<any>>,
   feature: string,
+  closed: boolean = HERO_INCIDENT_MAINTENANCE,
 ): React.ComponentType<any> {
-  if (!HERO_INCIDENT_MAINTENANCE) return Page;
+  if (!closed) return Page;
   return function PausedFeature() {
     return <IncidentMaintenancePage feature={feature} />;
   };
 }
+
+/** Trading has its own switch, so it can open while the compromised contracts stay locked. */
+const trading: typeof paused = (Page, feature) => paused(Page, feature, HERO_TRADING_PAUSED);
 
 // Loading fallback for lazy-loaded routes
 function PageLoader() {
@@ -106,13 +110,13 @@ function Router() {
     <Switch>
       <Route path="/login" component={withSuspense(LoginPage)} />
       <Route path="/" component={Home} />
-      {/* Incident 2026-10-07: every wallet-write route is paused. /approvals stays live (revoke-only, enforced in the page). */}
-      <Route path="/swap" component={withLayout(paused(Swap, "HERO Swap"))} />
-      <Route path="/wallet" component={withLayout(paused(HeroWallet, "HERO Wallet"))} />
+      {/* Incident 2026-10-07: every route that uses a HERO contract is paused; trading() has its own switch. /approvals stays live (revoke-only, enforced in the page). */}
+      <Route path="/swap" component={withLayout(trading(Swap, "HERO Swap"))} />
+      <Route path="/wallet" component={withLayout(trading(HeroWallet, "HERO Wallet"))} />
       <Route path="/portfolio" component={withLayout(Portfolio)} />
       <Route path="/dashboard" component={withLayout(Dashboard)} />
-      <Route path="/dca" component={withLayout(paused(DcaOrders, "DCA Orders"))} />
-      <Route path="/limits" component={withLayout(paused(LimitOrders, "Limit Orders"))} />
+      <Route path="/dca" component={withLayout(trading(DcaOrders, "DCA Orders"))} />
+      <Route path="/limits" component={withLayout(trading(LimitOrders, "Limit Orders"))} />
       <Route path="/approvals" component={withLayout(Approvals)} />
       <Route path="/bootcamp" component={withLayout(paused(SitePage, "Boot Camp"))} />
       <Route path="/stake" component={withLayout(paused(Stake, "HERO Stake"))} />

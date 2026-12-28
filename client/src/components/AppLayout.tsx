@@ -2,10 +2,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { ChevronDown, LogOut, Menu } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { HERO_INCIDENT_MAINTENANCE } from "@/lib/incident-flags";
 import { TOKEN_AUDIT_PDF_URL, TOKEN_KYC_PDF_URL } from "@/lib/external-links";
 import { MAIN_NAV, NAV_GROUPS, type NavItem } from "@/mission/nav";
-import { PAUSED_PATHS } from "@/mission/pausedPaths";
+import { isPaused } from "@/mission/pausedPaths";
 import { usd } from "@/mission/format";
 import { Go } from "@/mission/Go";
 import { Move } from "@/mission/ui";
@@ -20,7 +19,7 @@ import ScrollToTop from "./ScrollToTop";
 import { WalletButton } from "./WalletButton";
 
 /** The four main tools that are open right now. The rest are under More. */
-const TABS = MAIN_NAV.filter((i) => !HERO_INCIDENT_MAINTENANCE || !PAUSED_PATHS.has(i.path)).slice(0, 4);
+const TABS = MAIN_NAV.filter((i) => !isPaused(i.path)).slice(0, 4);
 
 function NavLink({ item, onGo }: { item: NavItem; onGo?: () => void }) {
   const [location] = useLocation();
@@ -30,7 +29,7 @@ function NavLink({ item, onGo }: { item: NavItem; onGo?: () => void }) {
     <Go href={item.path} className="mc-link" aria-current={location === item.path ? "page" : undefined} onClick={onGo}>
       <Icon aria-hidden="true" />
       {t(item.label)}
-      {HERO_INCIDENT_MAINTENANCE && PAUSED_PATHS.has(item.path) && <small>{t("Paused")}</small>}
+      {isPaused(item.path) && <small>{t("Paused")}</small>}
     </Go>
   );
 }

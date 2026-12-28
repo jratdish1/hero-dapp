@@ -9,7 +9,7 @@ import { TOKEN_AUDIT_PDF_URL, TOKEN_KYC_PDF_URL } from "@/lib/external-links";
 import { HERO_INCIDENT_MAINTENANCE } from "@/lib/incident-flags";
 import type { CoinHandle } from "@/mission/coin3d";
 import { BADGES, CONTRACTS, FOOTER, STEPS, SUPPLY, SUPPLY_TAKEN, SUPPLY_TOTAL, TOKENS, TOOLS, weave, type Side } from "@/mission/landingContent";
-import { PAUSED_PATHS } from "@/mission/pausedPaths";
+import { isPaused } from "@/mission/pausedPaths";
 import { rankFor, RANKS } from "@/mission/ranks";
 import { Go as SiteLink } from "@/mission/Go";
 import "@/mission/landing.css";
@@ -179,10 +179,10 @@ function useFlow(ribbon: RefObject<HTMLDivElement | null>, svg: RefObject<SVGSVG
 }
 
 function Toolkit() {
-  const [n, setN] = useState(() => (HERO_INCIDENT_MAINTENANCE ? TOOLS.findIndex((t) => t.path === "/dashboard") : 0));
+  const [n, setN] = useState(() => Math.max(0, TOOLS.findIndex((t) => !!t.path && !isPaused(t.path))));
   const brief = useRef<HTMLDivElement>(null);
   const tool = TOOLS[n];
-  const paused = (path?: string) => HERO_INCIDENT_MAINTENANCE && !!path && PAUSED_PATHS.has(path);
+  const paused = (path?: string) => !!path && isPaused(path);
   const locked = paused(tool.path);
   const pick = (i: number) => {
     setN(i);
