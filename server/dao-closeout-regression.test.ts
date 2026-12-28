@@ -91,9 +91,9 @@ describe("DAO exact-head closeout regressions", () => {
       pnpm?: { overrides?: Record<string, string> };
     };
     const lockfile = readFileSync("pnpm-lock.yaml", "utf8");
-    expect(manifest.pnpm?.overrides?.["ip-address"]).toBe("10.7.1");
-    expect(lockfile).toContain("ip-address: 10.7.1");
-    expect(lockfile).toContain("ip-address@10.7.1:");
+    expect(manifest.pnpm?.overrides?.["ip-address"]).toBe("10.7.4");
+    expect(lockfile).toContain("ip-address: 10.7.4");
+    expect(lockfile).toContain("ip-address@10.7.4:");
     expect(lockfile).toContain("sha512-4OUAqU9Z1i3vCnS05hzGiFnEMDpQ+62pAD/MVQOp83fYyNC8GleCqaS0QikQBmcWCrKFiUs/B8ztRRiYOAXuCA==");
     expect(lockfile).not.toContain("ip-address@10.5.1:");
     expect(lockfile).not.toContain("ip-address@10.3.1:");
