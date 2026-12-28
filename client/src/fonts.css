@@ -1,3 +1,18 @@
+/* Self-hosted fonts (SIL Open Font License, see client/public/fonts/LICENSES.txt). */
+@font-face {
+  font-family: 'Big Shoulders';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/big-shoulders.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/overpass.woff2') format('woff2');
+}
 /* Self-hosted Inter variable font - eliminates render-blocking Google Fonts */
 @font-face {
   font-family: 'Inter';

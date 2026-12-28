@@ -28,7 +28,6 @@ const recoveryPaths = [
 ];
 
 const approvedStyleAttributeFiles = new Set([
-  'client/src/components/AIChatBox.tsx',
   'client/src/components/AppLayout.tsx',
   'client/src/components/BetaDisclaimer.tsx',
   'client/src/components/ChainStatsWidget.tsx',
@@ -40,7 +39,6 @@ const approvedStyleAttributeFiles = new Set([
   'client/src/components/NetworkSwitcher.tsx',
   'client/src/components/PriceImpactWarning.tsx',
   'client/src/components/PriceTicker.tsx',
-  'client/src/components/QuickVote.tsx',
   'client/src/components/SquirrelSwapWidget.tsx',
   'client/src/components/WalletButton.tsx',
   'client/src/components/WalletIdentity.tsx',
@@ -50,31 +48,10 @@ const approvedStyleAttributeFiles = new Set([
   'client/src/components/ui/sonner.tsx',
   'client/src/lib/csp-safe-remove-scroll-bar.tsx',
   'client/src/lib/walletSecurity.ts',
-  'client/src/pages/AiAssistant.tsx',
-  'client/src/pages/BaseFarm.tsx',
-  'client/src/pages/BaseStake.tsx',
-  'client/src/pages/Blog.tsx',
-  'client/src/pages/BuyAndBurn.tsx',
-  'client/src/pages/DAOProposals.tsx',
-  'client/src/pages/DcaOrders.tsx',
-  'client/src/pages/Farm.tsx',
-  'client/src/pages/Giveaways.tsx',
-  'client/src/pages/HeroStake.tsx',
   'client/src/pages/Home.tsx',
-  'client/src/pages/LimitOrders.tsx',
-  'client/src/pages/MediaHub.tsx',
-  'client/src/pages/NFTMint.tsx',
-  'client/src/pages/NftCollection.tsx',
-  'client/src/pages/Onboarding.tsx',
   'client/src/pages/Portfolio.tsx',
-  'client/src/pages/Stake.tsx',
-  'client/src/pages/Subdomains.tsx',
   'client/src/pages/Swap.tsx',
-  'client/src/pages/Tokenomics.tsx',
   'client/src/pages/dao/DaoDashboard.tsx',
-  'client/src/pages/dao/ProposalDetail.tsx',
-  'client/src/pages/dao/Proposals.tsx',
-  'client/src/pages/dao/Treasury.tsx',
 ]);
 
 function fail(message) {
@@ -316,9 +293,7 @@ if (!viteConfig.includes('csp-safe-remove-scroll-bar.tsx')) {
 }
 
 for (const file of [
-  'client/src/pages/AiAssistant.tsx',
-  'client/src/pages/Blog.tsx',
-  'client/src/components/AIChatBox.tsx',
+  'client/src/mission/AiText.tsx',
 ]) {
   const text = readFileSync(path.join(root, file), 'utf8');
   if (!text.includes('disableMermaidDiagrams')) {

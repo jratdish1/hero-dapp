@@ -1,4 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+// These suites assert auth and input validation on mutations that the incident guard pauses by default.
+// Run them with maintenance OFF so a rejection proves the intended check, not the maintenance error;
+// the pause itself is covered in incident-maintenance.test.ts.
+const incidentMaintenanceBefore = process.env.HERO_INCIDENT_MAINTENANCE;
+beforeAll(() => {
+  process.env.HERO_INCIDENT_MAINTENANCE = "false";
+});
+afterAll(() => {
+  if (incidentMaintenanceBefore === undefined) delete process.env.HERO_INCIDENT_MAINTENANCE;
+  else process.env.HERO_INCIDENT_MAINTENANCE = incidentMaintenanceBefore;
+});
 import { appRouter } from "./routers";
 import { COOKIE_NAME } from "../shared/const";
 import type { TrpcContext } from "./_core/context";
@@ -136,7 +148,7 @@ type CookieCall = {
 
 type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
 
-function createAuthContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] } {
+function createAuthContext(role: "user" | "admin" = "user"): { ctx: TrpcContext; clearedCookies: CookieCall[] } {
   const clearedCookies: CookieCall[] = [];
 
   const user: AuthenticatedUser = {
@@ -145,7 +157,7 @@ function createAuthContext(): { ctx: TrpcContext; clearedCookies: CookieCall[] }
     email: "hero@herodapp.com",
     name: "HERO Trader",
     loginMethod: "manus",
-    role: "user",
+    role,
     walletAddress: "0x1234567890abcdef1234567890abcdef12345678",
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -381,8 +393,8 @@ describe("Blog Router", () => {
     ).rejects.toThrow();
   });
 
-  it("allows authenticated blog post creation", async () => {
-    const { ctx } = createAuthContext();
+  it("allows an admin to create a blog post", async () => {
+    const { ctx } = createAuthContext("admin");
     const caller = appRouter.createCaller(ctx);
     const result = await caller.blog.create({
       title: "Weekly MVS - March 30, 2026",
@@ -423,8 +435,8 @@ describe("MVS Router", () => {
     ).rejects.toThrow();
   });
 
-  it("allows authenticated MVS content saving", async () => {
-    const { ctx } = createAuthContext();
+  it("allows an admin to save MVS content", async () => {
+    const { ctx } = createAuthContext("admin");
     const caller = appRouter.createCaller(ctx);
     const result = await caller.mvs.save({
       tweetId: "2038513610360836215",

@@ -3,13 +3,47 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 import { sql } from "drizzle-orm";
+import { assertIncidentMutationAllowed } from "./incident-maintenance";
+
+const HIDDEN_ERROR_MESSAGE = "Something went wrong on our side. Please try again.";
+
+/**
+ * Unexpected failures can carry SQL, stored values or an upstream reply in their
+ * message. Those go to the server log; the caller gets a plain sentence. Errors
+ * the procedures raise on purpose keep their own wording.
+ */
+export function isInternalErrorText(error: { code: string; cause?: unknown; message: string }): boolean {
+  return (error.code === "INTERNAL_SERVER_ERROR" && error.cause !== undefined)
+    || /^failed query/i.test(error.message);
+}
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
+  errorFormatter({ shape, error }) {
+    if (process.env.NODE_ENV === "development" || !isInternalErrorText(error)) return shape;
+    return { ...shape, message: HIDDEN_ERROR_MESSAGE };
+  },
 });
 
+/** Logs what the caller no longer sees, without the query parameters. */
+export function logTrpcError({ error, path }: { error: TRPCError; path?: string }): void {
+  if (!isInternalErrorText(error)) return;
+  const source = error.cause instanceof Error ? error.cause : error;
+  const reason = source.cause instanceof Error ? ` (${source.cause.message})` : "";
+  console.error(`[tRPC] ${path ?? "unknown"} failed: ${source.message.split("\nparams:")[0]}${reason}`);
+}
+
 export const router = t.router;
-export const publicProcedure = t.procedure;
+
+// HERO incident 2026-10-07 (IR P2 LInS): every procedure passes this guard,
+// which rejects DAO / spin / giveaway mutations while maintenance is on.
+const incidentMaintenanceGuard = t.middleware(({ path, type, next }) => {
+  assertIncidentMutationAllowed(path, type);
+  return next();
+});
+const baseProcedure = t.procedure.use(incidentMaintenanceGuard);
+
+export const publicProcedure = baseProcedure;
 
 const requireUser = t.middleware(async opts => {
   const { ctx, next } = opts;
@@ -24,9 +58,9 @@ const requireUser = t.middleware(async opts => {
   });
 });
 
-export const protectedProcedure = t.procedure.use(requireUser);
+export const protectedProcedure = baseProcedure.use(requireUser);
 
-export const adminProcedure = t.procedure.use(
+export const adminProcedure = baseProcedure.use(
   t.middleware(async opts => {
     const { ctx, next } = opts;
     if (!ctx.user || ctx.user.role !== 'admin') {
@@ -183,4 +217,4 @@ const userMutationRateLimit = t.middleware(async opts => {
  * Use for all state-changing operations (financial, governance, content creation).
  * Rate state is stored in MySQL `mutation_rate_limits` table for distributed consistency.
  */
-export const rateLimitedMutation = t.procedure.use(requireUser).use(userMutationRateLimit);
+export const rateLimitedMutation = baseProcedure.use(requireUser).use(userMutationRateLimit);

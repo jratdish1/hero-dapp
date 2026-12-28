@@ -1,15 +1,13 @@
-import { sanitizeString } from "../../lib/validation";
+/** Start a proposal. Signing proves the wallet is yours; it never authorises a transaction. */
 import { useState } from "react";
-import { useLocation, Link } from "wouter";
-import { trpc } from "@/lib/trpc";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
 import { useAccount, useSignMessage } from "wagmi";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, FileText } from "lucide-react";
-import { ConnectWalletPrompt } from "@/components/ConnectWalletPrompt";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { WalletButton } from "@/components/WalletButton";
+import { HERO_INCIDENT_MAINTENANCE, HERO_INCIDENT_WRITE_BLOCKED_ERROR } from "@/lib/incident-flags";
+import { trpc } from "@/lib/trpc";
+import { Go } from "@/mission/Go";
+import { Advisory, SIGN_IN_NOTE } from "./parts";
 
 interface PendingBinding {
   walletAddress: string;
@@ -69,9 +67,10 @@ export default function CreateProposal() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
+    if (HERO_INCIDENT_MAINTENANCE) { setError(HERO_INCIDENT_WRITE_BLOCKED_ERROR); return; }
 
-    if (!sanitizeString(title.trim())) { setError("Title is required"); return; }
-    if (!sanitizeString(description.trim())) { setError("Description is required"); return; }
+    if (!title.trim()) { setError("Title is required"); return; }
+    if (!description.trim()) { setError("Description is required"); return; }
     if (!isConnected || !address) { setError("Connect your wallet to create a proposal"); return; }
     if (!user) { setError("Sign in to create a proposal"); return; }
 
@@ -86,8 +85,8 @@ export default function CreateProposal() {
     }
 
     createProposal.mutate({
-      title: sanitizeString(title.trim()),
-      description: sanitizeString(description.trim()),
+      title: title.trim(),
+      description: description.trim(),
       walletAddress: address,
       category,
       chain,
@@ -98,90 +97,61 @@ export default function CreateProposal() {
     });
   };
 
+  const busy = isSigning ? "Sign the message in your wallet…" : createProposal.isPending ? "Sending…" : null;
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <Link href="/dao/proposals">
-        <Button variant="ghost" className="gap-2"><ArrowLeft className="h-4 w-4" />Back to Proposals</Button>
-      </Link>
-
-      <Card className="bg-card text-card-foreground border-border">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5 text-primary" />Create New Advisory Proposal</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!isConnected ? (
-            <ConnectWalletPrompt
-              message="Connect your wallet to create an advisory proposal."
-              subMessage="The wallet identifies the proposal author. Binding execution and token-weighted voting are disabled."
-              icon="shield"
-            />
-          ) : !user ? (
-            <div className="text-center py-8"><p className="text-muted-foreground">Sign in to create a proposal.</p></div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">{error}</div>}
-
+    <div className="mcp">
+      <header>
+        <div>
+          <h1>Suggest something</h1>
+          <p>Put an idea in front of everyone and let them vote on it.</p>
+        </div>
+        <Go href="/dao/proposals" className="act ghost">Back to proposals</Go>
+      </header>
+      <div className="two">
+        {!isConnected ? (
+          <section className="pane key empty">
+            <h2>Connect to put your name to it</h2>
+            <p>Your wallet address shows as the author. Connecting only lets this page read it.</p>
+            <WalletButton />
+          </section>
+        ) : !user ? (
+          <section className="pane key empty"><h2>Suggestions need an account</h2><p>{SIGN_IN_NOTE}</p></section>
+        ) : (
+          <form onSubmit={handleSubmit} className="pane key form">
+            <div>
+              <label htmlFor="p-title">Title</label>
+              <input id="p-title" className="text-in" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Say it in one line" maxLength={512} />
+            </div>
+            <div>
+              <label htmlFor="p-body">What should happen, and why?</label>
+              <textarea id="p-body" className="text-in" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What’s the problem, what do you want done, and how will we know it worked?" maxLength={10000} />
+              <p className="hint">{description.length.toLocaleString("en-US")} of 10,000 characters</p>
+            </div>
+            <div className="trio">
               <div>
-                <label className="block text-sm font-medium mb-1.5">Title</label>
-                <Input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Enter proposal title..." maxLength={512} />
+                <label htmlFor="p-cat">About</label>
+                <select id="p-cat" className="text-in" value={category} onChange={(e) => { const v = e.target.value; if ((validCategories as readonly string[]).includes(v)) setCategory(v as typeof category); }}>
+                  <option value="protocol">HERO itself</option><option value="treasury">Money</option><option value="community">Community</option><option value="emergency">Emergency</option>
+                </select>
               </div>
-
               <div>
-                <label className="block text-sm font-medium mb-1.5">Description</label>
-                <Textarea
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Describe your proposal in detail. Include motivation, implementation plan, and expected outcomes..."
-                  rows={10}
-                  maxLength={10000}
-                />
-                <p className="text-xs text-muted-foreground mt-1">{description.length}/10,000 characters</p>
+                <label htmlFor="p-chain">Who can vote</label>
+                <select id="p-chain" className="text-in" value={chain} onChange={(e) => { const v = e.target.value; if ((validChains as readonly string[]).includes(v)) setChain(v as typeof chain); }}>
+                  <option value="both">Both networks</option><option value="pulsechain">PulseChain only</option><option value="base">Base only</option>
+                </select>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">Category</label>
-                  <select
-                    value={category}
-                    onChange={(event) => { const value = event.target.value; if ((validCategories as readonly string[]).includes(value)) setCategory(value as typeof category); }}
-                    className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
-                  >
-                    <option value="protocol">Protocol</option><option value="treasury">Treasury</option><option value="community">Community</option><option value="emergency">Emergency</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">Chain scope</label>
-                  <select
-                    value={chain}
-                    onChange={(event) => { const value = event.target.value; if ((validChains as readonly string[]).includes(value)) setChain(value as typeof chain); }}
-                    className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
-                  >
-                    <option value="both">Both Chains</option><option value="pulsechain">PulseChain</option><option value="base">Base</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-1.5">Duration (days)</label>
-                  <Input type="number" value={durationDays} onChange={(event) => setDurationDays(Math.max(1, Math.min(30, parseInt(event.target.value) || 7)))} min={1} max={30} />
-                </div>
+              <div>
+                <label htmlFor="p-days">Days to vote, 1 to 30</label>
+                <input id="p-days" className="text-in" type="number" min={1} max={30} value={durationDays} onChange={(e) => setDurationDays(Math.max(1, Math.min(30, parseInt(e.target.value) || 7)))} />
               </div>
-
-              <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm">
-                <p className="font-medium mb-1">Advisory Governance Boundary</p>
-                <ul className="text-muted-foreground space-y-1 text-xs">
-                  <li>• One authenticated account and wallet receives one advisory vote.</li>
-                  <li>• The wallet must sign a server-issued account/address/nonce challenge before permanent binding.</li>
-                  <li>• The selected chain limits where an advisory vote may be recorded.</li>
-                  <li>• The signature authorizes no transaction, token transfer, delegation, or execution.</li>
-                </ul>
-              </div>
-
-              <Button type="submit" className="w-full" disabled={createProposal.isPending || isSigning}>
-                {isSigning ? "Awaiting Wallet Signature..." : createProposal.isPending ? "Creating..." : pendingForCurrentWallet ? "Sign & Submit Advisory Proposal" : "Submit Advisory Proposal"}
-              </Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
+            </div>
+            {error && <p role="alert" className="note warned">{error}</p>}
+            {pendingForCurrentWallet && <p className="hint">One more step: sign a message to prove this wallet is yours. It’s free and can’t move anything.</p>}
+            <button type="submit" className="act big" disabled={createProposal.isPending || isSigning}>{busy ?? (pendingForCurrentWallet ? "Sign and publish" : "Publish it")}</button>
+          </form>
+        )}
+        <Advisory />
+      </div>
     </div>
   );
 }

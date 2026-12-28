@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -231,7 +233,8 @@ const daoRouter = router({
           }
         }
 
-        const proposalId = `HERO-A1-${Date.now().toString(36).toUpperCase()}`;
+        // The suffix keeps two proposals made in the same millisecond apart.
+        const proposalId = `HERO-A1-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString("hex").toUpperCase()}`;
         const rateCheck = await atomicRateLimitAndRecord(ctx.user.id, proposalId, normalizedWallet, 3);
         if (!rateCheck.allowed) {
           fail("TOO_MANY_REQUESTS", "Rate limited: maximum 3 proposals per 24 hours");
