@@ -20,7 +20,6 @@ import {
   Smartphone,
   ChevronDown,
   ArrowLeft,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -28,12 +27,14 @@ import {
   useBalance,
   useConnect,
   useDisconnect,
+  useSwitchChain,
   useEnsName,
   useEnsAvatar,
 } from "wagmi";
 import { normalize } from "viem/ens";
 import { getAddress, isAddress, formatUnits } from "viem";
 import { hasWalletConnect } from "../lib/wagmi";
+import { networkAfterPairing, walletAppLinks } from "../lib/walletConnectFlow";
 import { copyTextToClipboard, sanitizeEnsAvatar } from "@/lib/walletSecurity";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -103,11 +104,9 @@ function getConnectorMeta(name: string) {
 function WcQrModal({
   uri,
   onBack,
-  onClose,
 }: {
   uri: string;
   onBack: () => void;
-  onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -128,19 +127,29 @@ function WcQrModal({
       <div className="flex items-center w-full">
         <button
           onClick={onBack}
-          className="p-1 rounded-lg hover:bg-muted/50 transition-colors"
+          aria-label="Back to all wallets"
+          className="grid h-11 w-11 place-items-center rounded-lg hover:bg-muted/50 transition-colors"
         >
           <ArrowLeft className="h-5 w-5 text-muted-foreground" />
         </button>
         <h3 className="flex-1 text-center text-lg font-bold text-foreground">
           WalletConnect
         </h3>
-        <button
-          onClick={onClose}
-          className="p-1 rounded-lg hover:bg-muted/50 transition-colors"
-        >
-          <X className="h-5 w-5 text-muted-foreground" />
-        </button>
+        {/* Keeps the title centered. The window has its own close button. */}
+        <span className="w-11" aria-hidden="true" />
+      </div>
+
+      {/* On a phone there's no second screen to scan, so open the wallet app instead. */}
+      <div className="hidden w-full gap-2 pointer-coarse:grid">
+        <p className="text-center">Open your wallet app and approve the connection there.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {walletAppLinks(uri).map(({ name, href }) => (
+            <a key={name} href={href} target={href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded border border-border px-3 font-semibold text-accent">
+              {name}
+            </a>
+          ))}
+        </div>
+        <p className="pt-2 text-center text-muted-foreground">Wallet on another phone? Scan this with it.</p>
       </div>
 
       {/* QR Code */}
@@ -162,7 +171,7 @@ function WcQrModal({
       </div>
 
       {/* Instructions */}
-      <p className="text-sm text-muted-foreground text-center">
+      <p className="text-sm text-muted-foreground text-center pointer-coarse:hidden">
         Scan this QR code with your mobile wallet
       </p>
       <p className="text-xs text-muted-foreground/70 text-center">
@@ -224,6 +233,7 @@ export function WalletButton() {
   });
   const { connect, connectors, isPending: isConnecting } = useConnect();
   const { disconnectAsync } = useDisconnect();
+  const { switchChainAsync } = useSwitchChain();
   const isSafeContext = useMemo(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -311,7 +321,7 @@ export function WalletButton() {
     connectAttemptRef.current = attemptId;
     setConnectingId(connector.uid);
 
-    // Safety timeout: reset connectingId after 30s to prevent permanent blocking
+    // Safety timeout: reset connectingId to prevent permanent blocking
     if (connectTimeoutRef.current) {
       clearTimeout(connectTimeoutRef.current);
     }
@@ -330,13 +340,24 @@ export function WalletButton() {
         return current;
       });
       connectTimeoutRef.current = null;
-    }, 60000); // 60s timeout for WC (QR scanning takes time)
+    }, connector.name === "WalletConnect" ? 300_000 : 60_000); // A pairing link lives five minutes, and opening a phone wallet takes a while.
+
+    // Asking the WalletConnect connector for a network hangs it for good whenever the phone lists another
+    // one first, because it waits for a change event before it starts listening. So connect first, then move.
+    const overWalletConnect = connector.name === "WalletConnect";
+    const settle = async (current: number) => {
+      const provider = (await connector.getProvider()) as { session?: { namespaces?: { eip155?: { accounts?: string[] } } } } | undefined;
+      const next = networkAfterPairing(provider?.session?.namespaces?.eip155?.accounts ?? [], current, validChainId);
+      if (next) await switchChainAsync({ connector, chainId: next });
+    };
 
     try {
       connect(
-        validChainId ? { connector, chainId: validChainId } : { connector },
+        validChainId && !overWalletConnect ? { connector, chainId: validChainId } : { connector },
         {
-          onSuccess: () => {
+          onSuccess: (data) => {
+            // Amounts are read by address on both networks, so a failed move costs only the starting tab.
+            if (overWalletConnect) void settle(data.chainId).catch(() => {});
             if (attemptId !== connectAttemptRef.current) return;
             if (connectTimeoutRef.current) {
               clearTimeout(connectTimeoutRef.current);
@@ -621,12 +642,6 @@ export function WalletButton() {
           <WcQrModal
             uri={wcUri}
             onBack={() => {
-              setShowWcQr(false);
-              setWcUri(null);
-              setConnectingId(null);
-            }}
-            onClose={() => {
-              setIsOpen(false);
               setShowWcQr(false);
               setWcUri(null);
               setConnectingId(null);
