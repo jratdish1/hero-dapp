@@ -135,7 +135,7 @@ describe("prerender-seo-routes", () => {
       const html = applyHead(shell, route);
       assert.match(html, /<meta name="robots" content="index, follow" \/>/, path);
       assert.equal((html.match(/id="hero-seo-content"/g) || []).length, 1, path);
-      assert.ok(html.includes(`<h2 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${SEO_CONTENT[path].h1}</h2>`), path);
+      assert.ok(html.includes(`<h2 style="color:var(--bone,#f4f1e8);font-size:22px;margin:0 0 10px 0">${SEO_CONTENT[path].h1}</h2>`), path);
       // outside #root and before the footer nav
       assert.ok(html.indexOf('id="root"') < html.indexOf('id="hero-seo-content"'), path);
       assert.ok(html.indexOf('id="hero-seo-content"') < html.indexOf('id="hero-seo-nav"'), path);

@@ -41,13 +41,17 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  /* Gold and teal as words need darker shades by day than gold and teal as fills. */
+  --text-color-primary: var(--gold-type);
+  --text-color-accent: var(--teal);
 }
 
 /* ═══════════════════════════════════════════════════════════
    MISSION CONTROL THEME
    Charcoal ground, gold for the brand and the main action, teal for what you
    can touch. Green and red mean gain and loss, nothing else.
-   One dark palette: .dark stays on <html> so dark: utilities keep working.
+   Night is the default. Day swaps the palette below and nothing else. --ink is the
+   dark text on gold, teal and orange fills, so it stays dark in both.
 ═══════════════════════════════════════════════════════════ */
 :root,
 .dark {
@@ -67,6 +71,11 @@
   --up: #3fce8c;
   --down: #ff6464;
   --warn: #ff9a3d;
+  --gold-type: var(--gold-hi);
+  --teal-fill: var(--teal);
+  --warn-fill: var(--warn);
+  --alert: #240d0d;
+  --alert-type: #ffd9d5;
   --head: "Big Shoulders", "Arial Narrow", Impact, sans-serif;
   --body: "Overpass", "Segoe UI", system-ui, sans-serif;
 
@@ -83,7 +92,7 @@
   --secondary-foreground: var(--bone);
   --muted: var(--lift);
   --muted-foreground: var(--dim);
-  --accent: var(--teal);
+  --accent: var(--teal-fill);
   --accent-foreground: var(--ink);
   --destructive: #d23b3b;
   --destructive-foreground: #fff;
@@ -106,10 +115,45 @@
 
   /* Names older pages still use */
   --hero-orange: var(--gold);
-  --hero-green: var(--teal);
+  --hero-green: var(--teal-fill);
   --hero-navy: var(--panel);
   --hero-cream: #e9dfc2;
   --hero-glow: rgba(226, 181, 60, 0.14);
+}
+
+:root[data-mode="day"] {
+  color-scheme: light;
+  --bg: #eceee9;
+  --panel: #fbfcf9;
+  --lift: #dfe3db;
+  --deep: #d3d8ce;
+  --bone: #16191f;
+  --dim: #4b525d;
+  --line: rgba(122, 86, 0, 0.36);
+  --hair: rgba(22, 25, 31, 0.16);
+  --gold-type: #755200;
+  --teal: #0a645e;
+  --teal-fill: #43c0b6;
+  --up: #0b6638;
+  --down: #ab1d1c;
+  --warn: #8a3d00;
+  --warn-fill: #ff9a3d;
+  --alert: #f9dedb;
+  --alert-type: #5a1210;
+  /* Tailwind's 400 shades are written for dark backgrounds. */
+  --color-yellow-400: var(--gold-type);
+  --color-amber-400: var(--gold-type);
+  --color-orange-400: var(--warn);
+  --color-green-400: var(--up);
+  --color-red-400: var(--down);
+  --color-blue-400: #1c4f9c;
+  --color-purple-400: #6a2f96;
+  --popover: var(--panel);
+  --border: rgba(22, 25, 31, 0.2);
+  --input: rgba(22, 25, 31, 0.32);
+  --chart-3: #7f8896;
+  --hero-cream: #4a3d1c;
+  --hero-glow: rgba(122, 86, 0, 0.14);
 }
 
 @layer base {
@@ -196,10 +240,10 @@
   box-shadow: 0 0 0 1px var(--line);
 }
 .hero-glow-green {
-  box-shadow: 0 0 0 1px rgba(67, 192, 182, 0.4);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--teal) 40%, transparent);
 }
 .gradient-text {
-  color: var(--gold-hi);
+  color: var(--gold-type);
 }
 .gradient-border {
   position: relative;
@@ -214,8 +258,8 @@
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--deep); }
-::-webkit-scrollbar-thumb { background: oklch(0.35 0.015 260); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: oklch(0.45 0.015 260); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--dim) 45%, transparent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--dim) 70%, transparent); }
 
 /* Hide platform preview mode banner */
 /* Manus references removed */
@@ -251,8 +295,8 @@
 }
 
 /* Token colors */
-.text-hero-orange { color: var(--hero-orange); }
-.text-hero-green { color: var(--hero-green); }
+.text-hero-orange { color: var(--gold-type); }
+.text-hero-green { color: var(--teal); }
 .text-hero-navy { color: var(--hero-navy); }
 .text-hero-cream { color: var(--hero-cream); }
 .bg-hero-orange { background-color: var(--hero-orange); }

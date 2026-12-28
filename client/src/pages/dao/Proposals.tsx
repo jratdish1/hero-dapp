@@ -45,7 +45,7 @@ export function ProposalCard({ p }: { p: ProposalRow }) {
         <span className="tag">{network(p.chain)}</span>
         <span className="tag dim">{KIND[p.kind]}</span>
       </p>
-      <h2>{p.title}</h2>
+      <h2 translate="no">{p.title}</h2>
       <p className="dim">{p.description.slice(0, 200)}{p.description.length > 200 ? "…" : ""}</p>
       {p.kind === "legacy" && p.why && <p className="why">{p.why}</p>}
       {total > 0 && (

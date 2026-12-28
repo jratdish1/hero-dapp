@@ -63,11 +63,14 @@ function hop(pool: Pool, from: Sym, amount: number) {
   return { out: sent * (1 - (heroFee ?? 0)), impact: 1 - sent / kept / (y / x), heroFee, pool };
 }
 
+/** Most out first. An estimate whose HERO fee couldn't be read looks too good, so it only wins when there's nothing else. */
+const best = (m: { heroFee: number | null }, n: { heroFee: number | null }, gap: number) => Number(m.heroFee === null) - Number(n.heroFee === null) || gap;
+
 function bestHop(pools: Pool[], from: Sym, to: Sym, amount: number) {
   return pools
     .filter((p) => has(p, from) && has(p, to) && p.reserveA > 0 && p.reserveB > 0)
     .map((p) => hop(p, from, amount))
-    .sort((m, n) => n.out - m.out)[0];
+    .sort((m, n) => best(m, n, n.out - m.out))[0];
 }
 
 /** Best single route on one chain: straight through a pool, or through the chain's own coin. */
@@ -94,7 +97,7 @@ export function quoteSwap(pools: Pool[], from: Sym, to: Sym, amount: number): Qu
       });
     }
   }
-  return options.sort((m, n) => n.amountOut - m.amountOut)[0] ?? null;
+  return options.sort((m, n) => best(m, n, n.amountOut - m.amountOut))[0] ?? null;
 }
 
 export type Tone = "up" | "gold" | "warn" | "down";

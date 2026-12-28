@@ -37,6 +37,14 @@ The Tokenomics page reads the fee from both token contracts every 15 minutes. Wh
 
 This needs the web server to reach `rpc.pulsechain.com` and `mainnet.base.org`. If it can't, the page shows the values read by hand on December 26, 2026 (Pacific).
 
+## Day/night and languages
+
+The header has a day/night button and a language list: English, Spanish, French, German and Portuguese. The app has the same two, and a choice made in one shows up in the other. Night and English are the defaults.
+
+Pages are always written and stored in English. For another language, `site.js` swaps the words in the visitor's browser, so there are no translated copies of a page to keep up to date, and Google keeps reading the English one. Text with no translation stays in English. So does the legal text on the two disclaimer pages, on purpose: the English version is the one that counts.
+
+The words live in `client/public/i18n/`, one file per language, as `"English": "translation"`. `#` stands for a number and `{}` for a name or amount the page fills in. When you change an English sentence, change it in every file, then run `node wordpress/build.mjs`. To add a language, add its file, then add it to `LANGS` in `client/public/site.js` and `HERO_LANGS` in `inc/blocks.php`. The tests fail if a list is missing a phrase, a number or a name.
+
 ## Visitor counts
 
 The theme puts the same Google Analytics tag on its pages as the old ones. Google only counts a visit if the site's security header lets the tag load. The header in this repo does. The live site also has a Cloudflare rule that sets this header, and on December 26, 2026 it didn't. Changing that rule needs its own go. It has to allow:

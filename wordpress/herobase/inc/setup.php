@@ -9,6 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 const HERO_BACKUP = '_hero_backup';
+const HERO_HOME   = 'hero_home_page'; // which page was switched on as the home page
 const HERO_META   = array(
 	'_vets_canvas_head', '_vets_canvas_mode', '_vets_canvas_lang', '_vets_canvas_bodyattr', '_vets_canvas_has_ld', '_wp_page_template',
 	'_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_opengraph-title', '_yoast_wpseo_opengraph-description', '_yoast_wpseo_twitter-title', '_yoast_wpseo_twitter-description',
@@ -16,7 +17,11 @@ const HERO_META   = array(
 
 function hero_find_page( string $path ): ?WP_Post {
 	if ( '/' === $path ) {
-		$id   = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+		// The one that was switched on comes first, so it can be put back even if the site has another home page by now.
+		$id = (int) get_option( HERO_HOME );
+		if ( ! $id || ! get_post_meta( $id, HERO_BACKUP, true ) || 'trash' === get_post_status( $id ) ) {
+			$id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+		}
 		$page = $id ? get_post( $id ) : null;
 	} else {
 		$page = get_page_by_path( trim( $path, '/' ) );
@@ -83,6 +88,9 @@ function hero_switch_on( string $path ) {
 		}
 		update_post_meta( $id, HERO_BACKUP, $backup );
 	}
+	if ( '/' === $path ) {
+		update_option( HERO_HOME, $id );
+	}
 	update_post_meta( $id, '_yoast_wpseo_title', $def['seo'] );
 	update_post_meta( $id, '_yoast_wpseo_metadesc', $def['desc'] );
 	$done = hero_save_post( $new + array( 'ID' => $id, 'post_title' => $def['title'], 'post_status' => 'publish' ) );
@@ -106,10 +114,19 @@ function hero_switch_off( string $path ) {
 	}
 	if ( ! empty( $backup['created'] ) ) {
 		if ( isset( $backup['front'] ) ) {
-			update_option( 'show_on_front', $backup['front'][0] );
-			update_option( 'page_on_front', $backup['front'][1] );
+			// Only if it's still the home page. Anything else is a newer choice, so it stays.
+			if ( array( 'page', $page->ID ) === array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ) ) ) {
+				update_option( 'show_on_front', $backup['front'][0] );
+				update_option( 'page_on_front', $backup['front'][1] );
+			}
 		}
-		return wp_trash_post( $page->ID ) ? true : new WP_Error( 'hero_trash', 'The page couldn’t be moved to the trash.' );
+		if ( ! wp_trash_post( $page->ID ) ) {
+			return new WP_Error( 'hero_trash', 'The page couldn’t be moved to the trash.' ); // Still remembered, so it can be tried again.
+		}
+		if ( '/' === $path ) {
+			delete_option( HERO_HOME );
+		}
+		return true;
 	}
 	foreach ( HERO_META as $key ) {
 		if ( isset( $backup['meta'][ $key ] ) ) {
@@ -123,6 +140,9 @@ function hero_switch_off( string $path ) {
 		return $done; // The backup stays, so it can be tried again.
 	}
 	delete_post_meta( $page->ID, HERO_BACKUP );
+	if ( '/' === $path ) {
+		delete_option( HERO_HOME );
+	}
 	return true;
 }
 

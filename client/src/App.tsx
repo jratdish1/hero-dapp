@@ -4,9 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, Redirect } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
 import { NetworkProvider } from "./contexts/NetworkContext";
-import { LanguageProvider } from "./contexts/LanguageContext";
 import IncidentBanner from "./components/IncidentBanner";
 import SecurityNotice from "./components/SecurityNotice";
 import { WalletProvider } from "./mission/wallet";
@@ -194,23 +192,19 @@ function ExternalRedirect({ url }: { url: string }) {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
-        <LanguageProvider>
-          <NetworkProvider>
-            <WalletProvider>
-            <TooltipProvider>
-              <Toaster />
-              {/* SECURITY (row 216): site-wide DO-NOT-FUND notice on every route */}
-              <SecurityNotice />
-              <Suspense fallback={null}>
-                <ExplainerVideoModal />
-              </Suspense>
-              <Router />
-            </TooltipProvider>
-            </WalletProvider>
-          </NetworkProvider>
-        </LanguageProvider>
-      </ThemeProvider>
+      <NetworkProvider>
+        <WalletProvider>
+        <TooltipProvider>
+          <Toaster />
+          {/* SECURITY (row 216): site-wide DO-NOT-FUND notice on every route */}
+          <SecurityNotice />
+          <Suspense fallback={null}>
+            <ExplainerVideoModal />
+          </Suspense>
+          <Router />
+        </TooltipProvider>
+        </WalletProvider>
+      </NetworkProvider>
     </ErrorBoundary>
   );
 }

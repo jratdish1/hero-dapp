@@ -72,7 +72,7 @@ export default function DaoDashboard() {
                 <div className="p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors cursor-pointer">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-medium truncate">{proposal.title}</p>
+                      <p className="font-medium truncate" translate="no">{proposal.title}</p>
                       <p className="text-xs text-muted-foreground mt-1">{proposal.proposalId} · {proposal.category} · {proposal.governanceMode === "legacy" ? "legacy frozen" : "advisory v1"}</p>
                     </div>
                     <Badge variant="outline" className={statusColors[proposal.status] || ""}>{proposal.status}</Badge>

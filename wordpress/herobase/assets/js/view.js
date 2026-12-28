@@ -174,7 +174,7 @@
         const mid = h * (narrow() ? 0.5 : 0.66);
         return { w: s.width, color: from.children[n].style.backgroundColor, d: `M${x0} -2V${narrow() ? 10 : h * 0.18}C${x0} ${mid} ${x1} ${mid} ${x1} ${h - (narrow() ? 26 : 34)}V${h + 1}` };
       });
-      for (const s of stripes) el("path", { d: s.d, stroke: "#000", "stroke-opacity": 0.5, "stroke-width": s.w, transform: "translate(5 7)" }, g);
+      for (const s of stripes) el("path", { d: s.d, class: "under", "stroke-width": s.w, transform: "translate(5 7)" }, g);
       for (const s of stripes) {
         el("path", { d: s.d, stroke: s.color, "stroke-width": s.w + 0.6 }, g);
         el("path", { d: s.d, stroke: `url(#${weft})`, "stroke-width": s.w }, g);

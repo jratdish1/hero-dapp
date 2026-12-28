@@ -145,8 +145,6 @@
 | Context | Purpose |
 |---------|---------|
 | NetworkContext | Chain switching (PLS/BASE), DEX sources, RPC URLs |
-| LanguageContext | i18n with multi-language support |
-| ThemeContext | Dark/light theme management (switchable) |
 | WagmiContext | Web3 wallet connection (wagmi + WalletConnect) |
 
 ---

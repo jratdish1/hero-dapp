@@ -229,11 +229,11 @@ export function seoContentHtml(path) {
   if (!c) return "";
   const paras = c.body.map((t) => `<p style="margin:0 0 10px 0">${t}</p>`).join("");
   const links = (c.links || [])
-    .map(([href, label]) => `<a href="${href}" style="color:#43c0b6">${label}</a>`)
+    .map(([href, label]) => `<a href="${href}" style="color:var(--teal,#43c0b6)">${label}</a>`)
     .join(" · ");
   return (
-    `<section id="hero-seo-content" data-route="${path}" aria-label="About this page" style="background:#0a0a0c;color:#a7abb4;padding:36px 20px;font-family:Overpass,system-ui,sans-serif;font-size:16px;line-height:1.6;border-top:1px solid rgba(212,175,55,0.28)">` +
-    `<div style="max-width:960px;margin:0 auto"><h2 style="color:#fafafa;font-size:22px;margin:0 0 10px 0">${c.h1}</h2>${paras}` +
+    `<section id="hero-seo-content" data-route="${path}" aria-label="About this page" style="background:var(--bg,#0a0a0c);color:var(--dim,#a7abb4);padding:36px 20px;font-family:Overpass,system-ui,sans-serif;font-size:16px;line-height:1.6;border-top:1px solid rgba(212,175,55,0.28)">` +
+    `<div style="max-width:960px;margin:0 auto"><h2 style="color:var(--bone,#f4f1e8);font-size:22px;margin:0 0 10px 0">${c.h1}</h2>${paras}` +
     (links ? `<p style="margin:0">${links}</p>` : "") +
     `</div></section>\n`
   );
@@ -242,8 +242,8 @@ export function seoContentHtml(path) {
 export function navHtml() {
   const links = NAV_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join(" · ");
   return (
-    `<footer id="hero-seo-nav" style="background:#0a0a0c;color:#a7abb4;padding:24px max(20px,calc((100% - 960px) / 2));font-family:Overpass,system-ui,sans-serif;font-size:15px;line-height:2;border-top:1px solid rgba(212,175,55,0.28)">` +
-    `<nav aria-label="Site"><p style="margin:0 0 8px 0;color:#f5c842;font-weight:700">HERO Dapp</p>${links}</nav>` +
+    `<footer id="hero-seo-nav" style="background:var(--bg,#0a0a0c);color:var(--dim,#a7abb4);padding:24px max(20px,calc((100% - 960px) / 2));font-family:Overpass,system-ui,sans-serif;font-size:15px;line-height:2;border-top:1px solid rgba(212,175,55,0.28)">` +
+    `<nav aria-label="Site"><p style="margin:0 0 8px 0;color:var(--gold-type,#f5c842);font-weight:700">HERO Dapp</p>${links}</nav>` +
     `<p style="margin:12px 0 0 0"><a href="https://vicfoundation.com/">VIC Foundation</a></p>` +
     `</footer>\n` +
     `<noscript><nav aria-label="Site">${NAV_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join(" · ")}</nav></noscript>\n`

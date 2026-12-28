@@ -61,6 +61,10 @@ describe("swap estimates", () => {
 
   it("says so when HERO's fee couldn't be read", () => {
     expect(quoteSwap([{ ...PULSE[0], heroFee: null }], "PLS", "HERO", 1)!.heroFee).toBeNull();
+    // A pool whose fee couldn't be read doesn't win on a number that is probably too good.
+    const known = { ...pool("known", "HERO", "ETH", 29_000_000, 0.96, 8453), heroFee: 0.06 };
+    const unread = { ...pool("unread", "HERO", "ETH", 29_500_000, 0.96, 8453), heroFee: null };
+    expect(quoteSwap([unread, known], "ETH", "HERO", 0.01)!.route[0].id).toBe("known");
   });
 
   it("grades impact at 1, 3 and 8 percent", () => {
