@@ -70,6 +70,8 @@ export function normalizeCheckClause(value: unknown): string {
   return String(value ?? "")
     .toLowerCase()
     .replaceAll("`", "")
+    // MySQL 8 reports string literals here as _utf8mb4\'text\'.
+    .replaceAll("\\'", "'")
     .replace(/_[a-z0-9]+(?=')/g, "")
     .replace(/\bfalse\b/g, "0")
     .replace(/[()\s]/g, "");
@@ -79,6 +81,8 @@ export function canonicalizeCheckClause(value: unknown): string {
   const source = String(value ?? "")
     .toLowerCase()
     .replaceAll("`", "")
+    // MySQL 8 reports string literals here as _utf8mb4\'text\'.
+    .replaceAll("\\'", "'")
     .replace(/_[a-z0-9]+(?=')/g, "")
     .replace(/\bfalse\b/g, "0");
   const normalized = source.replace(/[()\s]/g, "");
