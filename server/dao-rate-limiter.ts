@@ -141,30 +141,34 @@ export async function atomicRateLimitAndRecord(
   const db = await getDbOrThrow("atomicRateLimitAndRecord");
 
   try {
-    // Use a raw SQL transaction for atomicity
-    // Step 1: Count existing proposals in the last 24h
-    const countResult = await db.execute(
-      sql`SELECT COUNT(*) as count FROM proposal_audit_log
-          WHERE actorId = ${userId}
-          AND action = 'proposal_created'
-          AND createdAt > DATE_SUB(NOW(), INTERVAL 24 HOUR)
-          FOR UPDATE`
-    );
-    const count = Number(countResult[0]?.[0]?.count || countResult[0]?.count || 0);
+    return await db.transaction(async (tx: any) => {
+      // Locking the account row makes simultaneous requests from one account take
+      // turns. A lock on the counted rows alone is not enough: there are none yet.
+      await tx.execute(sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`);
+      // Step 1: Count existing proposals in the last 24h
+      const countResult = await tx.execute(
+        sql`SELECT COUNT(*) as count FROM proposal_audit_log
+            WHERE actorId = ${userId}
+            AND action = 'proposal_created'
+            AND createdAt > DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            FOR UPDATE`
+      );
+      const count = Number(countResult[0]?.[0]?.count || countResult[0]?.count || 0);
 
-    if (count >= maxPerDay) {
-      logger.warn("Rate limit exceeded", { userId, count, maxPerDay });
-      return { allowed: false, count };
-    }
+      if (count >= maxPerDay) {
+        logger.warn("Rate limit exceeded", { userId, count, maxPerDay });
+        return { allowed: false, count };
+      }
 
-    // Step 2: Insert the new proposal record atomically
-    await db.execute(
-      sql`INSERT INTO proposal_audit_log (proposalId, action, actorId, actorAddress, metadata, createdAt)
-          VALUES (${proposalId}, 'proposal_created', ${userId}, ${walletAddress}, '{}', NOW())`
-    );
+      // Step 2: Insert the new proposal record atomically
+      await tx.execute(
+        sql`INSERT INTO proposal_audit_log (proposalId, action, actorId, actorAddress, metadata, createdAt)
+            VALUES (${proposalId}, 'proposal_created', ${userId}, ${walletAddress}, '{}', NOW())`
+      );
 
-    logger.info("Proposal recorded atomically", { userId, proposalId, count: count + 1, maxPerDay });
-    return { allowed: true, count: count + 1 };
+      logger.info("Proposal recorded atomically", { userId, proposalId, count: count + 1, maxPerDay });
+      return { allowed: true, count: count + 1 };
+    });
   } catch (err: any) {
     logger.error("Atomic rate limit check failed", { error: err?.message, userId, proposalId });
     throw err; // Fail closed

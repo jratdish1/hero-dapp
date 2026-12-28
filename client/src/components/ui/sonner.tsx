@@ -1,12 +1,12 @@
-import { useTheme } from "next-themes";
+import { useMode } from "../ModeSwitch";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  const mode = useMode();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={mode === "day" ? "light" : "dark"}
       className="toaster group"
       style={
         {

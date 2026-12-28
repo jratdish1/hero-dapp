@@ -9,10 +9,11 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const OUTPUT = path.join(ROOT, 'dist/public');
 const REPORT = path.join(ROOT, 'csp-browser-report.json');
+// A list of markers means any one of them: what the page says while the incident pause is on, or when it is off.
 const ROUTES = [
-  { requestedPath: '/', expectedPath: '/', marker: 'Swap Aggregator', requiresDapp: false },
-  { requestedPath: '/wallet', expectedPath: '/wallet', marker: 'HERO Wallet', requiresDapp: true },
-  { requestedPath: '/stake', expectedPath: '/stake', marker: 'HERO Stake', requiresDapp: true },
+  { requestedPath: '/', expectedPath: '/', marker: 'The challenge coin, on chain', requiresDapp: false },
+  { requestedPath: '/wallet', expectedPath: '/wallet', marker: ['HERO Wallet is paused', 'Which wallet is yours?'], requiresDapp: true },
+  { requestedPath: '/stake', expectedPath: '/stake', marker: ['HERO Stake is paused', 'Add HERO and a second token to a pool'], requiresDapp: true },
   { requestedPath: '/dao', expectedPath: '/dao', marker: 'HERO Advisory Governance', requiresDapp: true },
   { requestedPath: '/dao/proposals', expectedPath: '/dao/proposals', marker: 'Proposals', requiresDapp: true },
 ];
@@ -240,7 +241,7 @@ async function waitForRoute(client, route) {
   while (Date.now() < deadline) {
     try {
       state = await readRouteState(client);
-      const markerPresent = state.body.includes(route.marker);
+      const markerPresent = [route.marker].flat().some(text => state.body.includes(text));
       const pathMatches = state.currentPath === route.expectedPath;
       const runtimeMatches = route.requiresDapp ? state.dappLoaded : !state.dappLoaded;
       if (

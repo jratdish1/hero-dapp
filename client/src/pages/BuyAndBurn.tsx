@@ -1,232 +1,63 @@
-/**
- * BuyAndBurn — HERO Buy & Burn Tracker page
- * Shows total burned, burn %, circulating supply, and burn progress.
- * Uses existing tRPC endpoint: trpc.prices.buyAndBurn
- */
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Flame, TrendingUp, Coins, BarChart3, RefreshCw,
-  ArrowUpRight, Target, Zap,
-} from "lucide-react";
-import { useBuyAndBurn, formatPrice, formatCompact } from "@/hooks/usePrices";
+/** Burn tracker: HERO that can never come back, read from PulseChain. */
+import { useBuyAndBurn } from "@/hooks/usePrices";
+import { getExplorerTokenUrl } from "@/lib/external-links";
+import { getHeroAddress } from "@/lib/config";
+import { pct, qty, usd, whole } from "@/mission/format";
+import { Go } from "@/mission/Go";
+import { Fresh, Meter, Out } from "@/mission/ui";
 
-function formatNumber(num: number): string {
-  if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(2)}M`;
-  if (num >= 1_000) return `${(num / 1_000).toFixed(2)}K`;
-  return num.toFixed(2);
-}
-
-function BurnProgressBar({ percentage }: { percentage: number }) {
-  const clampedPct = Math.min(percentage, 100);
-  return (
-    <div className="w-full">
-      <div className="flex justify-between text-xs mb-1">
-        <span className="text-muted-foreground">Burn Progress</span>
-        <span className="font-medium text-[var(--hero-orange)]">{clampedPct.toFixed(2)}%</span>
-      </div>
-      <div className="w-full h-3 rounded-full bg-secondary overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-1000 ease-out"
-          style={{
-            width: `${clampedPct}%`,
-            background: "linear-gradient(90deg, var(--hero-orange), #ef4444)",
-          }}
-        />
-      </div>
-      <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
-        <span>0%</span>
-        <span>100M Total Supply</span>
-      </div>
-    </div>
-  );
-}
+const BURN = "0x000000000000000000000000000000000000dEaD";
 
 export default function BuyAndBurn() {
-  const { data: burnData, isLoading, refetch, isRefetching } = useBuyAndBurn();
-
+  const { data, isLoading, isFetching, refetch } = useBuyAndBurn();
+  // The server answers with zeros when it can't reach PulseChain. HERO has been burned, so zero means unread.
+  const read = data && data.totalBurned > 0 ? data : null;
+  const price = Number(read?.heroPrice ?? 0);
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="mcp">
+      <header>
         <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Flame className="w-6 h-6 text-[var(--hero-orange)]" />
-            Buy &amp; Burn Tracker
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            HERO token burn stats — deflationary by design
-            {burnData?.lastUpdated && (
-              <span className="text-xs opacity-60 ml-2">
-                · Updated {new Date(burnData.lastUpdated).toLocaleTimeString()}
-              </span>
-            )}
-          </p>
+          <h1>Burn tracker</h1>
+          <p>HERO on PulseChain sent to an address nobody holds the key to.</p>
         </div>
-        <button
-          onClick={() => refetch()}
-          className="p-2 rounded-lg bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-          title="Refresh data"
-        >
-          <RefreshCw className={`w-4 h-4 ${isRefetching ? "animate-spin" : ""}`} />
-        </button>
-      </div>
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg bg-red-500/10">
-                <Flame className="w-5 h-5 text-red-500" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">Total Burned</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : `${formatNumber(burnData?.totalBurned || 0)} HERO`}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {isLoading ? "" : formatCompact(burnData?.totalBurnedUsd || 0)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg bg-[var(--hero-orange)]/10">
-                <Target className="w-5 h-5 text-[var(--hero-orange)]" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">Burn Percentage</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : `${burnData?.burnPercentage || 0}%`}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">of 100M total supply</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg bg-emerald-500/10">
-                <Coins className="w-5 h-5 text-emerald-500" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">Circulating Supply</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : `${formatNumber(burnData?.circulatingSupply || 0)} HERO`}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">tokens in circulation</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="p-2 rounded-lg bg-blue-500/10">
-                <TrendingUp className="w-5 h-5 text-blue-500" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground mb-1">HERO Price</p>
-            <p className="text-xl font-bold text-foreground">
-              {isLoading ? "..." : formatPrice(burnData?.heroPrice)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">current market price</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Burn Progress */}
-      <Card className="bg-card border-border">
-        <CardContent className="p-6">
-          <BurnProgressBar percentage={burnData?.burnPercentage || 0} />
-        </CardContent>
-      </Card>
-
-      {/* How It Works */}
-      <Card className="bg-card border-border">
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <Zap className="w-4 h-4 text-[var(--hero-orange)]" />
-            How Buy &amp; Burn Works
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-0">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-lg bg-secondary/30">
-              <div className="w-8 h-8 rounded-full bg-[var(--hero-orange)]/10 flex items-center justify-center mb-3">
-                <span className="text-sm font-bold text-[var(--hero-orange)]">1</span>
-              </div>
-              <h4 className="text-sm font-medium text-foreground mb-1">Revenue Generated</h4>
-              <p className="text-xs text-muted-foreground">
-                Fees from HERO ecosystem services (swaps, farms, staking) generate revenue.
-              </p>
-            </div>
-            <div className="p-4 rounded-lg bg-secondary/30">
-              <div className="w-8 h-8 rounded-full bg-red-500/10 flex items-center justify-center mb-3">
-                <span className="text-sm font-bold text-red-500">2</span>
-              </div>
-              <h4 className="text-sm font-medium text-foreground mb-1">HERO Bought Back</h4>
-              <p className="text-xs text-muted-foreground">
-                Revenue is used to buy HERO tokens from the open market, creating buy pressure.
-              </p>
-            </div>
-            <div className="p-4 rounded-lg bg-secondary/30">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center mb-3">
-                <span className="text-sm font-bold text-emerald-500">3</span>
-              </div>
-              <h4 className="text-sm font-medium text-foreground mb-1">Tokens Burned</h4>
-              <p className="text-xs text-muted-foreground">
-                Bought HERO tokens are sent to the dead address (0x...dEaD), permanently removing them from supply.
-              </p>
-            </div>
+        <Fresh at={read?.lastUpdated} onRefresh={() => void refetch()} busy={isFetching} what="Read" />
+      </header>
+      {isLoading ? <section className="pane"><p className="dim">Reading the burn address…</p></section> : !read ? (
+        <section className="pane empty">
+          <h2>PulseChain didn’t answer</h2>
+          <p>We couldn’t read the burn address just now, so there’s no number to show. You can look at it directly on PulseScan.</p>
+          <p className="flex flex-wrap gap-2">
+            <button type="button" className="act" onClick={() => void refetch()}>Try again</button>
+            <Out className="act ghost" href={`${getExplorerTokenUrl(369, getHeroAddress(369)!)}?a=${BURN}`}>Open PulseScan</Out>
+          </p>
+        </section>
+      ) : (
+        <>
+          <section className="pane key">
+            <span className="dim">Gone for good</span>
+            <p className="total num">{whole(read.totalBurned)}</p>
+            <p>HERO burned. That’s {pct(read.burnPercentage, 2)} of all the HERO ever made{price > 0 ? `, worth ${usd(read.totalBurnedUsd)} at today’s price` : ""}.</p>
+            <Meter className="mt-5 !h-7" tone="gold" percent={read.burnPercentage} label={`${pct(read.burnPercentage, 2)} of the supply is burned`} />
+            <p className="hint pt-2">The whole bar is the original {qty(read.totalSupply)}.</p>
+          </section>
+          <div className="two even">
+            <section className="pane">
+              <h2>What’s left</h2>
+              <dl className="facts !py-0">
+                <div><dt>Made at launch</dt><dd>{whole(read.totalSupply)}</dd></div>
+                <div><dt>Burned</dt><dd>{whole(read.totalBurned)}</dd></div>
+                <div><dt>Still out there</dt><dd>{whole(read.circulatingSupply)}</dd></div>
+              </dl>
+              <p className="hint pt-3">“Still out there” includes HERO in pools, contracts and wallets. <Go href="/tokenomics">See where it all sits</Go></p>
+            </section>
+            <section className="pane">
+              <h2>How HERO gets burned</h2>
+              <p>HERO’s own fee on PulseChain trades is split a few ways, and one part buys HERO from the market to burn it. More trading means more burned. A smaller supply doesn’t guarantee a higher price.</p>
+              <p className="pt-4"><Out className="act ghost" href={`${getExplorerTokenUrl(369, getHeroAddress(369)!)}?a=${BURN}`}>Check it on PulseScan</Out></p>
+            </section>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Burn Address */}
-      <Card className="bg-card border-border">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">Burn Addresses</p>
-              <div className="space-y-1">
-                <a
-                  href="https://scan.pulsechain.com/address/0x000000000000000000000000000000000000dEaD"
-                  target="_blank" rel="noopener noreferrer"
-                  
-                  className="text-xs font-mono text-[var(--hero-orange)] hover:underline flex items-center gap-1"
-                >
-                  0x000...dEaD <ArrowUpRight className="w-3 h-3" />
-                </a>
-                <a
-                  href="https://scan.pulsechain.com/address/0x0000000000000000000000000000000000000000"
-                  target="_blank" rel="noopener noreferrer"
-                  
-                  className="text-xs font-mono text-[var(--hero-orange)] hover:underline flex items-center gap-1"
-                >
-                  0x000...0000 <ArrowUpRight className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground mb-1">Verification</p>
-              <p className="text-xs text-emerald-400 flex items-center gap-1 justify-end">
-                On-chain verified ✓
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Data Source */}
-      <p className="text-[10px] text-muted-foreground text-center">
-        Burn data read directly from PulseChain RPC · Prices from{" "}
-        <a href="https://dexscreener.com" target="_blank" rel="noopener noreferrer" className="text-[var(--hero-orange)] hover:underline">
-          DexScreener
-        </a>{" "}
-        · Auto-refreshes every 30 seconds
-      </p>
+        </>
+      )}
     </div>
   );
 }

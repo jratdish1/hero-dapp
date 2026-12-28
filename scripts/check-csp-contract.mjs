@@ -13,7 +13,7 @@ import { transform } from 'esbuild';
 import ts from 'typescript';
 
 const root = process.cwd();
-const nginxPath = path.join(root, 'nginx/herobase-cache-headers.conf');
+const nginxDir = path.join(root, 'nginx');
 const securityPath = path.join(root, 'server/_core/security.ts');
 const htmlPath = path.join(root, 'client/index.html');
 const shellRecoveryPath = path.join(
@@ -28,7 +28,6 @@ const recoveryPaths = [
 ];
 
 const approvedStyleAttributeFiles = new Set([
-  'client/src/components/AIChatBox.tsx',
   'client/src/components/AppLayout.tsx',
   'client/src/components/BetaDisclaimer.tsx',
   'client/src/components/ChainStatsWidget.tsx',
@@ -40,7 +39,6 @@ const approvedStyleAttributeFiles = new Set([
   'client/src/components/NetworkSwitcher.tsx',
   'client/src/components/PriceImpactWarning.tsx',
   'client/src/components/PriceTicker.tsx',
-  'client/src/components/QuickVote.tsx',
   'client/src/components/SquirrelSwapWidget.tsx',
   'client/src/components/WalletButton.tsx',
   'client/src/components/WalletIdentity.tsx',
@@ -50,31 +48,10 @@ const approvedStyleAttributeFiles = new Set([
   'client/src/components/ui/sonner.tsx',
   'client/src/lib/csp-safe-remove-scroll-bar.tsx',
   'client/src/lib/walletSecurity.ts',
-  'client/src/pages/AiAssistant.tsx',
-  'client/src/pages/BaseFarm.tsx',
-  'client/src/pages/BaseStake.tsx',
-  'client/src/pages/Blog.tsx',
-  'client/src/pages/BuyAndBurn.tsx',
-  'client/src/pages/DAOProposals.tsx',
-  'client/src/pages/DcaOrders.tsx',
-  'client/src/pages/Farm.tsx',
-  'client/src/pages/Giveaways.tsx',
-  'client/src/pages/HeroStake.tsx',
   'client/src/pages/Home.tsx',
-  'client/src/pages/LimitOrders.tsx',
-  'client/src/pages/MediaHub.tsx',
-  'client/src/pages/NFTMint.tsx',
-  'client/src/pages/NftCollection.tsx',
-  'client/src/pages/Onboarding.tsx',
   'client/src/pages/Portfolio.tsx',
-  'client/src/pages/Stake.tsx',
-  'client/src/pages/Subdomains.tsx',
   'client/src/pages/Swap.tsx',
-  'client/src/pages/Tokenomics.tsx',
   'client/src/pages/dao/DaoDashboard.tsx',
-  'client/src/pages/dao/ProposalDetail.tsx',
-  'client/src/pages/dao/Proposals.tsx',
-  'client/src/pages/dao/Treasury.tsx',
 ]);
 
 function fail(message) {
@@ -234,20 +211,32 @@ function hasStyleAttributeOrAccess(full, name, text) {
   return found;
 }
 
-const nginx = readFileSync(nginxPath, 'utf8');
-const nginxPolicies = Array.from(
-  nginx.matchAll(/add_header Content-Security-Policy "([^"]+)" always;/g),
-  match => match[1],
-);
+// Every web server file that sends a policy is checked, not just one of them.
+const nginxPolicies = readdirSync(nginxDir)
+  .filter(file => file.endsWith('.conf'))
+  .sort()
+  .flatMap(file => {
+    const text = readFileSync(path.join(nginxDir, file), 'utf8');
+    const found = Array.from(
+      text.matchAll(/^\s*add_header Content-Security-Policy "([^"]+)" always;/gm),
+      match => ({ label: `nginx/${file} policy`, policy: match[1] }),
+    );
+    // A policy written another way would slip past the pattern above.
+    const mentions = text.split('\n').filter(line => /^\s*add_header\s+["']?Content-Security-Policy/i.test(line)).length;
+    if (mentions !== found.length) fail(`nginx/${file} has a CSP header this check can't read`);
+    return found.map((entry, index) => ({ ...entry, label: `${entry.label} ${index + 1}` }));
+  });
 if (nginxPolicies.length === 0) fail('Nginx CSP header was not found');
-const nginxDirectiveSets = nginxPolicies.map(parseHeaderPolicy);
-const nginxDirectives = nginxDirectiveSets[0];
+const nginxDirectiveSets = nginxPolicies.map(({ policy }) => parseHeaderPolicy(policy));
+// Pages of the app have default-src 'self'. The maintenance answers have their own, tighter policies.
+const isAppPolicy = directives => (directives.get('default-src') ?? []).join(' ') === "'self'";
+const nginxDirectives = nginxDirectiveSets.find(isAppPolicy) ?? fail('No web server file has the app policy');
 
 const helmetDirectives = normalizeHelmetPolicy(
   await loadActualHelmetProductionPolicy(),
 );
 for (const [index, directives] of nginxDirectiveSets.entries()) {
-  comparePolicies(`Nginx policy ${index + 1}`, directives, 'Helmet', helmetDirectives);
+  if (isAppPolicy(directives)) comparePolicies(nginxPolicies[index].label, directives, 'Helmet', helmetDirectives);
 }
 
 // SECURITY (2026-10-07 incident): assert on the evaluated policy, not on
@@ -261,7 +250,7 @@ const forbiddenHostPattern = /(^|[/.])manus[a-z0-9-]*\.(computer|space|im|ai)(?=
 const schemeWideHttpsAllowed = new Set(['img-src', 'media-src']);
 for (const [label, directives] of [
   ['Helmet', helmetDirectives],
-  ...nginxDirectiveSets.map((directives, index) => [`Nginx policy ${index + 1}`, directives]),
+  ...nginxDirectiveSets.map((directives, index) => [nginxPolicies[index].label, directives]),
 ]) {
   for (const [name, values] of directives) {
     const manusSources = values.filter(value => forbiddenHostPattern.test(value));
@@ -340,9 +329,7 @@ if (!viteConfig.includes('csp-safe-remove-scroll-bar.tsx')) {
 }
 
 for (const file of [
-  'client/src/pages/AiAssistant.tsx',
-  'client/src/pages/Blog.tsx',
-  'client/src/components/AIChatBox.tsx',
+  'client/src/mission/AiText.tsx',
 ]) {
   const text = readFileSync(path.join(root, file), 'utf8');
   if (!text.includes('disableMermaidDiagrams')) {

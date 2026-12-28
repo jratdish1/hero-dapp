@@ -14,10 +14,10 @@ const DappBootstrap = lazy(() => import("./DappBootstrap"));
 
 function DappLoader() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black">
+    <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-4">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
-        <span className="font-mono text-sm text-amber-500/70">
+        <span className="text-muted-foreground">
           Loading secure DApp...
         </span>
       </div>

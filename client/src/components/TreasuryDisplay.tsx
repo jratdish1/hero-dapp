@@ -1,6 +1,6 @@
 /**
  * TreasuryDisplay — Shows real-time treasury balance for PulseChain + BASE
- * Address: 0x94e52915b99ffdd298939f9e0b4a7af80e6789f7
+ * Address: 0x94e5…89f7 (DO-NOT-FUND / unverified; read-only balance lookups only)
  * Displays native token balance (PLS / ETH) side by side
  * Note: Funds donated to quarterly DAO vote winner
  */
@@ -126,7 +126,7 @@ export default function TreasuryDisplay() {
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Wallet className="w-5 h-5 text-[var(--hero-orange)]" />
+          <Wallet className="w-5 h-5 text-hero-orange" />
           <h3 className="font-bold text-sm text-foreground">Community Treasury</h3>
         </div>
         <button
@@ -142,7 +142,10 @@ export default function TreasuryDisplay() {
 
       {/* Address */}
       <p className="text-[10px] font-mono text-muted-foreground mb-3 truncate">
-        {TREASURY_ADDRESS}
+        {`${TREASURY_ADDRESS.slice(0, 6)}…[UNVERIFIED]…${TREASURY_ADDRESS.slice(-4)}`}
+      </p>
+      <p className="text-[10px] font-semibold text-red-400 mb-3" data-testid="treasury-unverified-warning">
+        Security notice: do not send funds directly to this address until it is re-verified.
       </p>
 
       {/* Balances side by side */}
@@ -172,7 +175,7 @@ export default function TreasuryDisplay() {
 
       {/* DAO Donation Note */}
       <div className="mt-3 flex items-start gap-2 p-2 rounded-md bg-[var(--hero-orange)]/5 border border-[var(--hero-orange)]/20">
-        <Vote className="w-4 h-4 text-[var(--hero-orange)] shrink-0 mt-0.5" />
+        <Vote className="w-4 h-4 text-hero-orange shrink-0 mt-0.5" />
         <p className="text-[11px] text-muted-foreground leading-relaxed">
           These funds will be donated to the winner of the <strong className="text-foreground">quarterly DAO vote</strong>. 
           Community members vote on which veteran-focused cause receives the treasury allocation.

@@ -1,31 +1,22 @@
+/** One proposal: read it, see the count, vote. */
 import { useState } from "react";
-import { useRoute, Link } from "wouter";
-import { trpc } from "@/lib/trpc";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useRoute } from "wouter";
 import { useAccount, useChainId, useSignMessage } from "wagmi";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, ThumbsUp, ThumbsDown, Minus, Clock, CheckCircle, Users, AlertCircle, Link2 } from "lucide-react";
-import { ConnectWalletPrompt } from "@/components/ConnectWalletPrompt";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { WalletButton } from "@/components/WalletButton";
 import { IdentityBadge } from "@/components/WalletIdentity";
+import { HERO_INCIDENT_MAINTENANCE } from "@/lib/incident-flags";
+import { trpc } from "@/lib/trpc";
+import { pct, shortAddress } from "@/mission/format";
+import { Go } from "@/mission/Go";
+import { Choice, Meter } from "@/mission/ui";
+import { Advisory, day, network, SIGN_IN_NOTE, statusLabel, Tally } from "./parts";
 
 interface PendingBinding {
   walletAddress: string;
   challenge: string;
   message: string;
 }
-
-const statusColors: Record<string, string> = {
-  active: "bg-green-500/20 text-green-400 border-green-500/30",
-  pending: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  passed: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  executed: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-  defeated: "bg-red-500/20 text-red-400 border-red-500/30",
-  cancelled: "bg-muted text-muted-foreground border-border",
-  queued: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
-};
 
 export default function ProposalDetail() {
   const [, params] = useRoute("/dao/proposals/:id");
@@ -84,23 +75,20 @@ export default function ProposalDetail() {
     },
   });
 
-  if (isLoading) {
-    return <div className="space-y-6"><Skeleton className="h-8 w-48" /><Skeleton className="h-64 w-full" /><Skeleton className="h-48 w-full" /></div>;
-  }
+  if (isLoading) return <div className="mcp"><section className="pane"><p className="dim">Loading the proposal…</p></section></div>;
   if (!proposal) {
     return (
-      <div className="text-center py-12">
-        <AlertCircle className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
-        <h2 className="text-xl font-semibold mb-2">Proposal Not Found</h2>
-        <Link href="/dao/proposals"><Button variant="outline">Back to Proposals</Button></Link>
+      <div className="mcp">
+        <section className="pane empty">
+          <h1>We can’t find that proposal</h1>
+          <p>The link may be old or mistyped, or our server didn’t answer.</p>
+          <Go href="/dao/proposals" className="act">See every proposal</Go>
+        </section>
       </div>
     );
   }
 
   const totalVotes = proposal.votesFor + proposal.votesAgainst + proposal.votesAbstain;
-  const forPct = totalVotes > 0 ? (proposal.votesFor / totalVotes) * 100 : 0;
-  const againstPct = totalVotes > 0 ? (proposal.votesAgainst / totalVotes) * 100 : 0;
-  const abstainPct = totalVotes > 0 ? (proposal.votesAbstain / totalVotes) * 100 : 0;
   const endDate = new Date(proposal.endTime);
   const isActive = proposal.status === "active" && endDate > new Date();
   const quorumPct = proposal.quorum > 0 ? Math.min((totalVotes / proposal.quorum) * 100, 100) : 0;
@@ -114,7 +102,7 @@ export default function ProposalDetail() {
   const canVotePolicy = proposal.advisoryVotingEnabled === true && proposal.governanceMode === "advisory" && proposal.snapshotVersion === 1;
 
   const requestWalletBinding = async () => {
-    if (!address) return;
+    if (HERO_INCIDENT_MAINTENANCE || !address) return;
     let walletSignature: `0x${string}` | undefined;
     if (bindingForCurrentWallet) {
       try {
@@ -130,6 +118,7 @@ export default function ProposalDetail() {
     });
   };
   const handleVote = (choice: "for" | "against" | "abstain") => {
+    if (HERO_INCIDENT_MAINTENANCE) return;
     if (!isConnected || !address || !user || !isBoundWallet || hasVoted || !connectedChain || !isChainEligible || !canVotePolicy) return;
     castVote.mutate({
       proposalDbId: proposal.id,
@@ -141,114 +130,78 @@ export default function ProposalDetail() {
     });
   };
 
+  const legacy = proposal.governanceMode === "legacy";
   return (
-    <div className="space-y-6">
-      <Link href="/dao/proposals"><Button variant="ghost" className="gap-2"><ArrowLeft className="h-4 w-4" />Back to Proposals</Button></Link>
-
-      <Card className="bg-card text-card-foreground border-border">
-        <CardContent className="p-6">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <Badge variant="outline" className={statusColors[proposal.status] || ""}>{proposal.status}</Badge>
-            <Badge variant="outline">{proposal.category}</Badge>
-            <Badge variant="outline">{proposal.chain}</Badge>
-            <Badge variant="outline">{proposal.governanceMode === "legacy" ? "Legacy · frozen" : "Advisory v1 · 1 account = 1 vote"}</Badge>
-          </div>
-          <h1 className="text-2xl font-bold">{proposal.title}</h1>
-          <p className="mt-2 text-xs text-muted-foreground">{proposal.bindingDisabledReason}</p>
-          <div className="flex flex-wrap items-center gap-4 mt-3 text-sm text-muted-foreground">
-            <span>{proposal.proposalId}</span><span>·</span>
-            <span>By {proposal.proposerAddress.slice(0, 6)}...{proposal.proposerAddress.slice(-4)}</span><span>·</span>
-            <span><Clock className="h-3 w-3 inline mr-1" />{isActive ? `Ends ${endDate.toLocaleDateString()}` : `Ended ${endDate.toLocaleDateString()}`}</span>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="bg-card text-card-foreground border-border">
-            <CardHeader><CardTitle>Description</CardTitle></CardHeader>
-            <CardContent><div className="prose prose-sm max-w-none text-foreground whitespace-pre-wrap break-words">{String(proposal.description ?? "")}</div></CardContent>
-          </Card>
-          <Card className="bg-card text-card-foreground border-border">
-            <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Recorded Votes ({votes?.length || 0})</CardTitle></CardHeader>
-            <CardContent>
-              {votes && votes.length > 0 ? (
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {votes.map((vote) => (
-                    <div key={vote.id} className="flex items-center justify-between p-2 rounded-lg border border-border">
-                      <div className="flex items-center gap-2">
-                        {vote.choice === "for" && <ThumbsUp className="h-4 w-4 text-green-400" />}
-                        {vote.choice === "against" && <ThumbsDown className="h-4 w-4 text-red-400" />}
-                        {vote.choice === "abstain" && <Minus className="h-4 w-4 text-muted-foreground" />}
-                        <IdentityBadge address={vote.voterAddress} />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">{proposal.governanceMode === "legacy" ? `${vote.votingPower.toLocaleString()} legacy weight` : "1 advisory vote"}</span>
-                        <Badge variant="outline" className="text-xs capitalize">{vote.choice}</Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="text-center text-muted-foreground py-4">No votes recorded.</p>}
-            </CardContent>
-          </Card>
+    <div className="mcp">
+      <header>
+        <div>
+          <p className="flex flex-wrap gap-2 !pt-0 pb-3">
+            <span className="tag">{statusLabel(proposal.status)}</span>
+            <span className="tag">{network(proposal.chain)}</span>
+            {legacy && <span className="tag">Kept as a record</span>}
+          </p>
+          <h1 translate="no">{proposal.title}</h1>
+          <p>Suggested by {shortAddress(proposal.proposerAddress)}. {isActive ? "Voting ends" : "Voting ended"} {day(endDate)}.</p>
+        </div>
+        <Go href="/dao/proposals" className="act ghost">Every proposal</Go>
+      </header>
+      {proposal.bindingDisabledReason && <p className="hint">{proposal.bindingDisabledReason}</p>}
+      <div className="two">
+        <div className="stack">
+          <section className="pane">
+            <h2>The idea</h2>
+            <p translate="no" className="max-w-[72ch] whitespace-pre-wrap break-words">{String(proposal.description ?? "")}</p>
+          </section>
+          <section className="pane">
+            <h2>Who voted</h2>
+            {votes?.length ? (
+              <ul className="rows max-h-96 overflow-y-auto">
+                {votes.map((vote) => (
+                  <li key={vote.id}><IdentityBadge address={vote.voterAddress} /><span><b>{vote.choice === "for" ? "For" : vote.choice === "against" ? "Against" : "Abstained"}</b>{legacy && <small>{vote.votingPower.toLocaleString("en-US")} old voting weight</small>}</span></li>
+                ))}
+              </ul>
+            ) : <p className="dim">Nobody yet.</p>}
+          </section>
+          <Advisory />
         </div>
 
-        <div className="space-y-6">
-          <Card className="bg-card text-card-foreground border-border">
-            <CardHeader><CardTitle>Results</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              {[{label:"For", pct:forPct, count:proposal.votesFor, icon:<ThumbsUp className="h-3 w-3 text-green-400" />, cls:"bg-green-500"}, {label:"Against", pct:againstPct, count:proposal.votesAgainst, icon:<ThumbsDown className="h-3 w-3 text-red-400" />, cls:"bg-red-500"}, {label:"Abstain", pct:abstainPct, count:proposal.votesAbstain, icon:<Minus className="h-3 w-3" />, cls:"bg-muted-foreground/30"}].map((item) => (
-                <div key={item.label}>
-                  <div className="flex justify-between text-sm mb-1"><span className="flex items-center gap-1">{item.icon}{item.label}</span><span>{item.pct.toFixed(1)}% ({item.count.toLocaleString()})</span></div>
-                  <div className="h-2 bg-muted rounded-full overflow-hidden"><div className={`h-full rounded-full ${item.cls}`} style={{ width: `${item.pct}%` }} /></div>
-                </div>
-              ))}
-              <div className="pt-2 border-t border-border">
-                <div className="flex justify-between text-sm mb-1"><span>{proposal.governanceMode === "legacy" ? "Legacy quorum" : "Advisory quorum"}</span><span>{quorumPct.toFixed(1)}%</span></div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${quorumPct}%` }} /></div>
-                <p className="text-xs text-muted-foreground mt-1">{totalVotes.toLocaleString()} / {proposal.quorum.toLocaleString()}</p>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="stack">
+          <section className="pane">
+            <h2>The count</h2>
+            <Tally count={proposal} unit={legacy ? (n) => `${n.toLocaleString("en-US")} old weight` : undefined} />
+            <div className="gauge">
+              <b><span>Turnout needed</span><span className="num">{totalVotes.toLocaleString("en-US")} of {proposal.quorum.toLocaleString("en-US")}</span></b>
+              <Meter percent={quorumPct} tone="gold" />
+              <p>{quorumPct >= 100 ? "Enough people voted for this to count." : `${pct(quorumPct, 0)} of the way there. Below the line, the result doesn’t count.`}</p>
+            </div>
+          </section>
 
           {isActive && (
-            <Card className="bg-card text-card-foreground border-border">
-              <CardHeader><CardTitle>Cast Your Advisory Vote</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                {!canVotePolicy ? (
-                  <p className="text-sm text-muted-foreground text-center py-2">This proposal is frozen and cannot accept advisory-v1 votes.</p>
-                ) : !isConnected ? (
-                  <ConnectWalletPrompt message="Connect your wallet to cast your vote." subMessage="Advisory mode: one authenticated account and bound wallet, one vote." icon="shield" variant="card" />
-                ) : !user ? (
-                  <p className="text-sm text-muted-foreground text-center py-2">Sign in to vote.</p>
-                ) : !isBoundWallet ? (
-                  <div className="space-y-3 text-center">
-                    <p className="text-sm text-muted-foreground">Bind the connected wallet before voting. The wallet must sign the server-issued account/address/nonce message; the signature authorizes no transaction or token movement.</p>
-                    {bindWallet.error && <p className="text-sm text-red-400">{bindWallet.error.message}</p>}
-                    <Button className="w-full gap-2" onClick={requestWalletBinding} disabled={bindWallet.isPending || isSigningBinding || !address}>
-                      <Link2 className="h-4 w-4" />
-                      {isSigningBinding ? "Awaiting Wallet Signature..." : bindWallet.isPending ? "Binding..." : bindingForCurrentWallet ? "Sign & Bind Wallet" : "Start Wallet Binding"}
-                    </Button>
-                  </div>
-                ) : !connectedChain ? (
-                  <p className="text-sm text-muted-foreground text-center py-2">Switch to Base or PulseChain.</p>
-                ) : !isChainEligible ? (
-                  <p className="text-sm text-muted-foreground text-center py-2">Switch to the proposal&apos;s {proposal.chain} chain.</p>
-                ) : hasVoted ? (
-                  <div className="text-center py-4"><CheckCircle className="h-8 w-8 mx-auto mb-2 text-green-400" /><p className="text-sm font-medium">You already voted</p><p className="text-xs text-muted-foreground mt-1">Your vote: {myVote?.choice}</p></div>
-                ) : (
-                  <>
-                    <p className="text-xs text-muted-foreground">Advisory voting power: 1 vote</p>
-                    <Button variant={votingChoice === "for" ? "default" : "outline"} className="w-full gap-2" onClick={() => setVotingChoice("for")}><ThumbsUp className="h-4 w-4" />Vote For</Button>
-                    <Button variant={votingChoice === "against" ? "destructive" : "outline"} className="w-full gap-2" onClick={() => setVotingChoice("against")}><ThumbsDown className="h-4 w-4" />Vote Against</Button>
-                    <Button variant={votingChoice === "abstain" ? "secondary" : "outline"} className="w-full gap-2" onClick={() => setVotingChoice("abstain")}><Minus className="h-4 w-4" />Abstain</Button>
-                    {castVote.error && <p className="text-sm text-red-400">{castVote.error.message}</p>}
-                    {votingChoice && <Button className="w-full mt-2" onClick={() => handleVote(votingChoice)} disabled={castVote.isPending}>{castVote.isPending ? "Submitting..." : `Confirm Vote: ${votingChoice}`}</Button>}
-                  </>
-                )}
-              </CardContent>
-            </Card>
+            <section className="pane key" aria-live="polite">
+              <h2>Your vote</h2>
+              {!canVotePolicy ? <p className="dim">This one is frozen and isn’t taking votes.</p> : !isConnected ? (
+                <div className="grid justify-items-start gap-4"><p>Connect your wallet to vote. One account, one vote.</p><WalletButton /></div>
+              ) : !user ? <p>{SIGN_IN_NOTE}</p> : !isBoundWallet ? (
+                <div className="stack-s">
+                  <p>First, link this wallet to your account. You sign a short message that proves it’s yours. It’s free and can’t move anything.</p>
+                  {bindWallet.error && <p role="alert" className="warned">{bindWallet.error.message}</p>}
+                  <button type="button" className="act big" onClick={requestWalletBinding} disabled={bindWallet.isPending || isSigningBinding || !address}>
+                    {isSigningBinding ? "Sign the message in your wallet…" : bindWallet.isPending ? "Linking…" : bindingForCurrentWallet ? "Sign and link my wallet" : "Link my wallet"}
+                  </button>
+                </div>
+              ) : !connectedChain ? <p>Switch your wallet to Base or PulseChain to vote.</p> : !isChainEligible ? <p>This vote is for {network(proposal.chain)}. Switch your wallet to it.</p> : hasVoted ? (
+                <p className="say2">You voted {myVote?.choice === "abstain" ? "to abstain" : myVote?.choice}.</p>
+              ) : (
+                <div className="stack-s">
+                  <Choice label="Your vote" value={votingChoice ?? ("" as "for")} onChange={setVotingChoice} options={[["for", "For"], ["against", "Against"], ["abstain", "Abstain"]]} />
+                  {castVote.error && <p role="alert" className="warned">{castVote.error.message}</p>}
+                  <button type="button" className="act big" onClick={() => votingChoice && handleVote(votingChoice)} disabled={!votingChoice || castVote.isPending}>
+                    {castVote.isPending ? "Sending…" : !votingChoice ? "Pick one first" : `Vote ${votingChoice === "abstain" ? "to abstain" : votingChoice}`}
+                  </button>
+                  <p className="hint">You can’t change it afterwards.</p>
+                </div>
+              )}
+            </section>
           )}
         </div>
       </div>

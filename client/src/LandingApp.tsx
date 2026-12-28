@@ -1,6 +1,6 @@
 import ErrorBoundary from "./components/ErrorBoundary";
-import FloatingSocial from "./components/FloatingSocial";
-import { ThemeProvider } from "./contexts/ThemeContext";
+import SecurityNotice from "./components/SecurityNotice";
+import IncidentBanner from "./components/IncidentBanner";
 import { usePageSEO } from "./hooks/usePageSEO";
 import Home from "./pages/Home";
 
@@ -15,10 +15,10 @@ export default function LandingApp() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark" switchable>
-        <FloatingSocial />
-        <Home />
-      </ThemeProvider>
+      {/* SECURITY (row 216): DO-NOT-FUND notice also on the public landing page */}
+      <SecurityNotice />
+      <IncidentBanner />
+      <Home />
     </ErrorBoundary>
   );
 }

@@ -354,7 +354,8 @@ export const FARM_POOLS_BASE = [
     token0: { symbol: "HERO", address: "0x00Fa69ED03d3337085A6A87B691E8a02d04Eb5f8" },
     token1: { symbol: "WETH", address: "0x4200000000000000000000000000000000000006" },
     active: true,
-    dex: "Uniswap V3",
+    // A V2 pair: two plain reserves, read with getReserves().
+    dex: "Uniswap V2",
     pairAddress: "0x3Bb159de8604ab7E0148EDC24F2A568c430476CF",
   },
   {

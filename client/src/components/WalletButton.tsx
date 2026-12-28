@@ -20,7 +20,6 @@ import {
   Smartphone,
   ChevronDown,
   ArrowLeft,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -28,12 +27,14 @@ import {
   useBalance,
   useConnect,
   useDisconnect,
+  useSwitchChain,
   useEnsName,
   useEnsAvatar,
 } from "wagmi";
 import { normalize } from "viem/ens";
 import { getAddress, isAddress, formatUnits } from "viem";
 import { hasWalletConnect } from "../lib/wagmi";
+import { networkAfterPairing, walletAppLinks } from "../lib/walletConnectFlow";
 import { copyTextToClipboard, sanitizeEnsAvatar } from "@/lib/walletSecurity";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -103,11 +104,9 @@ function getConnectorMeta(name: string) {
 function WcQrModal({
   uri,
   onBack,
-  onClose,
 }: {
   uri: string;
   onBack: () => void;
-  onClose: () => void;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -128,19 +127,29 @@ function WcQrModal({
       <div className="flex items-center w-full">
         <button
           onClick={onBack}
-          className="p-1 rounded-lg hover:bg-muted/50 transition-colors"
+          aria-label="Back to all wallets"
+          className="grid h-11 w-11 place-items-center rounded-lg hover:bg-muted/50 transition-colors"
         >
           <ArrowLeft className="h-5 w-5 text-muted-foreground" />
         </button>
         <h3 className="flex-1 text-center text-lg font-bold text-foreground">
           WalletConnect
         </h3>
-        <button
-          onClick={onClose}
-          className="p-1 rounded-lg hover:bg-muted/50 transition-colors"
-        >
-          <X className="h-5 w-5 text-muted-foreground" />
-        </button>
+        {/* Keeps the title centered. The window has its own close button. */}
+        <span className="w-11" aria-hidden="true" />
+      </div>
+
+      {/* On a phone there's no second screen to scan, so open the wallet app instead. */}
+      <div className="hidden w-full gap-2 pointer-coarse:grid">
+        <p className="text-center">Open your wallet app and approve the connection there.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {walletAppLinks(uri).map(({ name, href }) => (
+            <a key={name} href={href} target={href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded border border-border px-3 font-semibold text-accent">
+              {name}
+            </a>
+          ))}
+        </div>
+        <p className="pt-2 text-center text-muted-foreground">Wallet on another phone? Scan this with it.</p>
       </div>
 
       {/* QR Code */}
@@ -148,6 +157,7 @@ function WcQrModal({
         <QRCodeSVG
           value={uri}
           size={260}
+          className="pointer-coarse:size-[200px]"
           level="M"
           includeMargin={false}
           imageSettings={{
@@ -162,7 +172,7 @@ function WcQrModal({
       </div>
 
       {/* Instructions */}
-      <p className="text-sm text-muted-foreground text-center">
+      <p className="text-sm text-muted-foreground text-center pointer-coarse:hidden">
         Scan this QR code with your mobile wallet
       </p>
       <p className="text-xs text-muted-foreground/70 text-center">
@@ -217,13 +227,14 @@ export function WalletButton() {
   // Validate chainId to prevent passing invalid values to hooks
   const validChainId = chainId === 369 || chainId === 8453 ? chainId : undefined;
 
-  const { data: balanceData } = useBalance({
+  const { data: balanceData, isError: balanceFailed } = useBalance({
     address,
     chainId: validChainId,
     query: { enabled: !!address && !!validChainId },
   });
   const { connect, connectors, isPending: isConnecting } = useConnect();
   const { disconnectAsync } = useDisconnect();
+  const { switchChainAsync } = useSwitchChain();
   const isSafeContext = useMemo(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -254,16 +265,23 @@ export function WalletButton() {
   }, [connectors]);
 
   // ─── Identity Resolution ────────────────────────────────────────────
-  const { data: ensName } = useEnsName({
+  const { data: rawEnsName } = useEnsName({
     address,
     chainId: MAINNET_CHAIN_ID,
     query: { enabled: !!address, staleTime: 1000 * 60 * 60 },
   });
 
-  const normalizedEnsName = useMemo(() => ensName ? normalize(ensName) : undefined, [ensName]);
+  // A name that isn't valid makes normalize() throw, which would take the whole page down with it.
+  const ensName = useMemo(() => {
+    try {
+      return rawEnsName ? normalize(rawEnsName) : undefined;
+    } catch {
+      return undefined;
+    }
+  }, [rawEnsName]);
 
   const { data: rawEnsAvatar } = useEnsAvatar({
-    name: normalizedEnsName,
+    name: ensName,
     chainId: MAINNET_CHAIN_ID,
     query: { enabled: !!ensName, staleTime: 1000 * 60 * 60 },
   });
@@ -304,7 +322,7 @@ export function WalletButton() {
     connectAttemptRef.current = attemptId;
     setConnectingId(connector.uid);
 
-    // Safety timeout: reset connectingId after 30s to prevent permanent blocking
+    // Safety timeout: reset connectingId to prevent permanent blocking
     if (connectTimeoutRef.current) {
       clearTimeout(connectTimeoutRef.current);
     }
@@ -323,13 +341,24 @@ export function WalletButton() {
         return current;
       });
       connectTimeoutRef.current = null;
-    }, 60000); // 60s timeout for WC (QR scanning takes time)
+    }, connector.name === "WalletConnect" ? 300_000 : 60_000); // A pairing link lives five minutes, and opening a phone wallet takes a while.
+
+    // Asking the WalletConnect connector for a network hangs it for good whenever the phone lists another
+    // one first, because it waits for a change event before it starts listening. So connect first, then move.
+    const overWalletConnect = connector.name === "WalletConnect";
+    const settle = async (current: number) => {
+      const provider = (await connector.getProvider()) as { session?: { namespaces?: { eip155?: { accounts?: string[] } } } } | undefined;
+      const next = networkAfterPairing(provider?.session?.namespaces?.eip155?.accounts ?? [], current, validChainId);
+      if (next) await switchChainAsync({ connector, chainId: next });
+    };
 
     try {
       connect(
-        validChainId ? { connector, chainId: validChainId } : { connector },
+        validChainId && !overWalletConnect ? { connector, chainId: validChainId } : { connector },
         {
-          onSuccess: () => {
+          onSuccess: (data) => {
+            // Amounts are read by address on both networks, so a failed move costs only the starting tab.
+            if (overWalletConnect) void settle(data.chainId).catch(() => {});
             if (attemptId !== connectAttemptRef.current) return;
             if (connectTimeoutRef.current) {
               clearTimeout(connectTimeoutRef.current);
@@ -416,8 +445,7 @@ export function WalletButton() {
     return `${checksummed.slice(0, 6)}...${checksummed.slice(-4)}`;
   };
 
-  const formatBalance = (val: bigint | undefined, decimals: number) => {
-    if (val === undefined) return "0";
+  const formatBalance = (val: bigint, decimals: number) => {
     // Use formatUnits (string-based) to avoid BigInt→Number precision loss
     const str = formatUnits(val, decimals);
     const num = parseFloat(str);
@@ -436,7 +464,9 @@ export function WalletButton() {
         {/* Main wallet pill */}
         <button
           onClick={() => setShowDetails(!showDetails)}
-          className="flex items-center gap-2 rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm px-3 py-2 hover:border-hero-orange/30 hover:shadow-lg hover:shadow-hero-orange/10 transition-all duration-200 group"
+          aria-expanded={showDetails}
+          aria-label={`Wallet ${ensName || truncateAddress(address)}`}
+          className="flex min-h-11 items-center gap-2 rounded border border-border bg-card px-3 hover:border-accent"
         >
           {/* Avatar */}
           {ensAvatar && !avatarError ? (
@@ -448,7 +478,7 @@ export function WalletButton() {
             />
           ) : (
             <div
-              className="h-7 w-7 rounded-full ring-2 ring-hero-orange/40 flex items-center justify-center text-white font-bold text-[10px]"
+              className="h-7 w-7 rounded-full ring-2 ring-hero-orange/40 flex items-center justify-center text-white font-bold text-xs"
               style={{ background: generateGradient(address) }}
             >
               {address.slice(2, 4).toUpperCase()}
@@ -457,33 +487,27 @@ export function WalletButton() {
 
           {/* Name + Balance */}
           <div className="flex flex-col items-start">
-            <span className="text-sm font-semibold text-foreground leading-tight">
-              {ensName || truncateAddress(address)}
-            </span>
-            <span className="text-[10px] text-hero-green font-medium leading-tight">
-              {formatBalance(balanceData?.value, balanceData?.decimals ?? 18)}{" "}
-              {chain.nativeCurrency.symbol}
+            <span className="font-semibold leading-tight text-foreground">
+              {ensName ? (
+                <span className="block max-w-28 truncate sm:max-w-48">{ensName}</span>
+              ) : (
+                <>
+                  <span className="hidden sm:inline">{truncateAddress(address)}</span>
+                  <span className="sm:hidden">…{address.slice(-4)}</span>
+                </>
+              )}
             </span>
           </div>
 
-          {/* Network indicator */}
-          <div className="flex items-center gap-1 ml-1">
-            <div
-              className={`h-2 w-2 rounded-full ${
-                chainId === 8453 ? "bg-blue-400" : "bg-green-400"
-              } animate-pulse`}
-            />
-            <ChevronDown
-              className={`h-3 w-3 text-muted-foreground transition-transform duration-200 ${
-                showDetails ? "rotate-180" : ""
-              }`}
-            />
-          </div>
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${showDetails ? "rotate-180" : ""}`}
+          />
         </button>
 
         {/* Dropdown details panel */}
         {showDetails && (
-          <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl shadow-black/30 p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="absolute right-0 top-full mt-2 w-72 rounded-md border border-border bg-popover p-4 shadow-2xl shadow-black/50 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
             {/* Identity header */}
             <div className="flex items-center gap-3 pb-3 border-b border-border/30">
               {ensAvatar && !avatarError ? (
@@ -509,7 +533,7 @@ export function WalletButton() {
                 )}
                 <button
                   onClick={copyAddress}
-                  className="flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
+                  className="flex items-center gap-1 min-h-11 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {truncateAddress(address)}
                   {isCopied ? (
@@ -524,28 +548,27 @@ export function WalletButton() {
             {/* Balance & Network */}
             <div className="py-3 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-xs text-muted-foreground">Balance</span>
+                <span className="text-sm text-muted-foreground">Balance</span>
                 <span className="text-sm font-semibold text-hero-green">
-                  {formatBalance(balanceData?.value, balanceData?.decimals ?? 18)}{" "}
-                  {chain.nativeCurrency.symbol}
+                  {balanceData ? `${formatBalance(balanceData.value, balanceData.decimals)} ${chain.nativeCurrency.symbol}` : balanceFailed ? "Couldn’t be read" : "Reading…"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-xs text-muted-foreground">Network</span>
+                <span className="text-sm text-muted-foreground">Network</span>
                 <div className="flex items-center gap-1.5">
                   <div
                     className={`h-2 w-2 rounded-full ${
                       chainId === 8453 ? "bg-blue-400" : "bg-green-400"
                     }`}
                   />
-                  <span className="text-xs font-medium text-foreground">
+                  <span className="text-sm font-medium text-foreground">
                     {chain.name}
                   </span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-xs text-muted-foreground">Wallet</span>
-                <span className="text-xs font-medium text-foreground">
+                <span className="text-sm text-muted-foreground">Wallet</span>
+                <span className="text-sm font-medium text-foreground">
                   {activeConnector?.name || "Unknown"}
                 </span>
               </div>
@@ -561,14 +584,14 @@ export function WalletButton() {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-background/50 border border-border/30 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-hero-orange/30 transition-all"
+                className="flex-1 flex items-center justify-center gap-1.5 min-h-11 rounded bg-background/50 border border-border/30 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:border-hero-orange/30 transition-all"
               >
                 <ExternalLink className="h-3 w-3" />
                 Explorer
               </a>
               <button
                 onClick={handleDisconnect}
-                className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-destructive/10 border border-destructive/20 py-2 text-xs font-medium text-destructive hover:bg-destructive/20 transition-all"
+                className="flex-1 flex items-center justify-center gap-1.5 min-h-11 rounded bg-destructive/10 border border-destructive/20 py-2 text-sm font-medium text-[var(--down)] hover:bg-destructive/20 transition-all"
               >
                 <LogOut className="h-3 w-3" />
                 Disconnect
@@ -608,10 +631,9 @@ export function WalletButton() {
     >
       <DialogTrigger asChild>
         <Button
-          className="bg-hero-orange text-white font-bold shadow-lg shadow-hero-orange/25 hover:bg-hero-orange/90 hover:shadow-hero-orange/40 transition-all border-0"
-          size="sm"
+          className="h-11 rounded bg-hero-orange px-3 text-base sm:px-4 font-bold text-white hover:bg-[var(--gold-hi)]"
         >
-          <Wallet className="mr-2 h-4 w-4" />
+          <Wallet className="mr-2 hidden h-4 w-4 sm:block" />
           Connect Wallet
         </Button>
       </DialogTrigger>
@@ -621,12 +643,6 @@ export function WalletButton() {
           <WcQrModal
             uri={wcUri}
             onBack={() => {
-              setShowWcQr(false);
-              setWcUri(null);
-              setConnectingId(null);
-            }}
-            onClose={() => {
-              setIsOpen(false);
               setShowWcQr(false);
               setWcUri(null);
               setConnectingId(null);
@@ -645,7 +661,7 @@ export function WalletButton() {
 
             {/* ─── Hot Wallets ─────────────────────────────────────────── */}
             <div className="space-y-1.5 py-2">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
+              <p className="text-sm font-medium text-muted-foreground px-1">
                 Hot Wallets
               </p>
               {sortedConnectors
@@ -658,14 +674,14 @@ export function WalletButton() {
                       key={connector.uid}
                       onClick={() => handleConnect(connector)}
                       disabled={connectingId !== null && connectingId !== connector.uid}
-                      className="flex items-center gap-3 w-full rounded-xl border border-border/50 bg-background/50 p-3 text-left transition-all hover:bg-card hover:border-hero-orange/30 hover:shadow-md group disabled:opacity-50"
+                      className="flex items-center gap-3 w-full rounded-md border border-border/50 bg-background/50 p-3 text-left transition-all hover:bg-card hover:border-hero-orange/30 hover:shadow-md group disabled:opacity-50"
                     >
                       {meta.icon}
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-foreground group-hover:text-hero-orange transition-colors">
                           {meta.label}
                         </div>
-                        <div className="text-xs text-muted-foreground truncate">
+                        <div className="text-sm text-muted-foreground truncate">
                           {meta.description}
                         </div>
                       </div>
@@ -681,17 +697,17 @@ export function WalletButton() {
 
             {/* ─── Hardware / Multisig ─────────────────────────────────── */}
             <div className="space-y-1.5 py-2 border-t border-border/30">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1 pt-1">
+              <p className="text-sm font-medium text-muted-foreground px-1 pt-1">
                 Hardware & Multisig
               </p>
 
-              <div className="flex items-center gap-3 rounded-xl border border-border/30 bg-background/30 p-3">
+              <div className="flex items-center gap-3 rounded-md border border-border/30 bg-background/30 p-3">
                 <Smartphone className="h-6 w-6 text-muted-foreground" />
                 <div className="flex-1">
-                  <div className="font-medium text-foreground/70 text-sm">
+                  <div className="font-medium text-foreground/70">
                     Ledger / Trezor
                   </div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-sm text-muted-foreground">
                     {hasWalletConnectConnector
                       ? "Connect via WalletConnect QR code above"
                       : "Connect via MetaMask (Ledger/Trezor integration)"}
@@ -709,14 +725,14 @@ export function WalletButton() {
                       key={connector.uid}
                       onClick={() => handleConnect(connector)}
                       disabled={connectingId !== null && connectingId !== connector.uid}
-                      className="flex items-center gap-3 w-full rounded-xl border border-border/50 bg-background/50 p-3 text-left transition-all hover:bg-card hover:border-hero-green/30 hover:shadow-md group disabled:opacity-50"
+                      className="flex items-center gap-3 w-full rounded-md border border-border/50 bg-background/50 p-3 text-left transition-all hover:bg-card hover:border-hero-green/30 hover:shadow-md group disabled:opacity-50"
                     >
                       {meta.icon}
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-foreground group-hover:text-hero-green transition-colors">
                           {meta.label}
                         </div>
-                        <div className="text-xs text-muted-foreground truncate">
+                        <div className="text-sm text-muted-foreground truncate">
                           {meta.description}
                         </div>
                       </div>
@@ -730,17 +746,7 @@ export function WalletButton() {
                 })}
             </div>
 
-            {/* ─── WalletConnect status ────────────────────────────────── */}
-            {!hasWalletConnectConnector && (
-              <div className="rounded-lg bg-muted/50 p-2.5 text-center">
-                <p className="text-xs text-muted-foreground">
-                  <QrCode className="inline h-3 w-3 mr-1" />
-                  WalletConnect QR scanning available once Project ID is configured
-                </p>
-              </div>
-            )}
-
-            <div className="text-center text-xs text-muted-foreground pt-1">
+            <div className="text-center text-sm text-muted-foreground pt-1">
               By connecting, you agree to the{" "}
               <a
                 href="/beta-disclaimer"

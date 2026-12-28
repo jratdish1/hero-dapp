@@ -397,10 +397,13 @@ jobs:
         env:
           VPS1_HOST: ${{ secrets.VPS1_HOST }}
           VPS1_USER: ${{ secrets.VPS1_USER }}
+          WALLETCONNECT_PROJECT_ID: ${{ secrets.VITE_WALLETCONNECT_PROJECT_ID }}
         shell: bash
         run: |
           set -euo pipefail
           deploy_log="$RUNNER_TEMP/vps1-deploy.log"
+          # Public once built: it ships in the browser bundle. Without it the site offers no WalletConnect.
+          [[ "$WALLETCONNECT_PROJECT_ID" =~ ^[0-9a-f]{32}$ ]] || { WALLETCONNECT_PROJECT_ID=none; echo "::warning::VITE_WALLETCONNECT_PROJECT_ID is missing or malformed. WalletConnect depends on the server's own .env."; }
           set +e
           timeout --signal=TERM --kill-after=30s 2700 ssh \
             -i "$HOME/.ssh/id_ed25519" \
@@ -411,10 +414,11 @@ jobs:
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS1_USER@$VPS1_HOST" \
-            bash -s -- "$DEPLOY_SHA" "$DEPLOY_OPERATION" <<'REMOTE' 2>&1 | tee "$deploy_log"
+            bash -s -- "$DEPLOY_SHA" "$DEPLOY_OPERATION" "$WALLETCONNECT_PROJECT_ID" <<'REMOTE' 2>&1 | tee "$deploy_log"
           set -Eeuo pipefail
           DEPLOY_SHA="$1"
           DEPLOY_OPERATION="$2"
+          if [[ "${3:-}" =~ ^[0-9a-f]{32}$ ]]; then export VITE_WALLETCONNECT_PROJECT_ID="$3"; fi
           APP_DIR="/var/www/hero-dapp"
           HEALTH_URL='https://herobase.io/api/trpc/system.health?input=%7B%22json%22%3A%7B%22timestamp%22%3A0%7D%7D'
 
@@ -472,6 +476,7 @@ jobs:
 
           build_without_lifecycle_hooks() {
             pnpm exec vite build &&
+            { [ ! -f scripts/prerender-seo-routes.mjs ] || node scripts/prerender-seo-routes.mjs --shell dist/public/index.html --out dist/public; } &&
             pnpm exec esbuild server/_core/index.ts \
               --platform=node --packages=external --bundle --format=esm --outdir=dist
           }
@@ -641,10 +646,12 @@ jobs:
           VPS1_HOST: ${{ secrets.VPS1_HOST }}
           VPS1_USER: ${{ secrets.VPS1_USER }}
           ROLLBACK_SHA: ${{ steps.deploy_app.outputs.previous_sha }}
+          WALLETCONNECT_PROJECT_ID: ${{ secrets.VITE_WALLETCONNECT_PROJECT_ID }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$ROLLBACK_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$WALLETCONNECT_PROJECT_ID" =~ ^[0-9a-f]{32}$ ]] || WALLETCONNECT_PROJECT_ID=none
           timeout --signal=TERM --kill-after=30s 1800 ssh \
             -i "$HOME/.ssh/id_ed25519" \
             -o BatchMode=yes \
@@ -654,9 +661,10 @@ jobs:
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$VPS1_USER@$VPS1_HOST" \
-            bash -s -- "$ROLLBACK_SHA" <<'REMOTE'
+            bash -s -- "$ROLLBACK_SHA" "$WALLETCONNECT_PROJECT_ID" <<'REMOTE'
           set -Eeuo pipefail
           ROLLBACK_SHA="$1"
+          if [[ "${2:-}" =~ ^[0-9a-f]{32}$ ]]; then export VITE_WALLETCONNECT_PROJECT_ID="$2"; fi
           APP_DIR="/var/www/hero-dapp"
           HEALTH_URL='https://herobase.io/api/trpc/system.health?input=%7B%22json%22%3A%7B%22timestamp%22%3A0%7D%7D'
           cd "$APP_DIR"
@@ -684,6 +692,10 @@ jobs:
           pnpm install --frozen-lockfile
           rm -rf dist
           pnpm exec vite build
+          # The web server answers 404 for app pages without these files. Older commits have no such script.
+          if [ -f scripts/prerender-seo-routes.mjs ]; then
+            node scripts/prerender-seo-routes.mjs --shell dist/public/index.html --out dist/public
+          fi
           pnpm exec esbuild server/_core/index.ts \
             --platform=node --packages=external --bundle --format=esm --outdir=dist
           HERO_RELEASE_SHA="$ROLLBACK_SHA" pm2 reload hero-dapp --update-env
