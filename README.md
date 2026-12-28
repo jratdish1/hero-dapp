@@ -89,7 +89,7 @@ Full-stack web application for the $HERO token ecosystem on PulseChain and BASE.
 - **Frontend:** React 19 + TypeScript + Tailwind CSS + shadcn/ui
 - **Backend:** Express.js + tRPC
 - **Database:** MySQL (Drizzle ORM)
-- **Deployment:** PM2 on VPS1, Cloudflare CDN + Edge Cache
+- **Deployment:** by a reviewed go-live order, never by a merge. See [DEPLOY_INSTRUCTIONS.md](DEPLOY_INSTRUCTIONS.md)
 - **Web3:** wagmi + viem (PulseChain + BASE)
 
 ## Setup
