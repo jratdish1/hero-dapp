@@ -68,34 +68,18 @@ export function NetworkSwitcher({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-border/50 bg-card/30 p-1">
-      {supportedChains.map((c) => {
-        const isActive = c.id === chainId;
-        return (
-          <button
-            key={c.id}
-            onClick={() => switchNetwork(c.id as SupportedChainId)}
-            disabled={isSwitching}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all disabled:opacity-50 ${
-              isActive
-                ? "bg-gradient-to-r from-hero-orange/20 to-hero-green/20 text-foreground border border-hero-orange/30 shadow-sm"
-                : "text-muted-foreground hover:text-foreground hover:bg-card/50"
-            }`}
-          >
-            <span className="text-base">{c.icon}</span>
-            <span>{c.shortName}</span>
-            {isActive && !isSwitching && (
-              <span
-                className="h-1.5 w-1.5 rounded-full animate-pulse"
-                style={{ backgroundColor: c.color }}
-              />
-            )}
-            {isActive && isSwitching && (
-              <Loader2 className="h-3 w-3 animate-spin text-hero-orange" />
-            )}
-          </button>
-        );
-      })}
+    <div className="mc-seg" role="group" aria-label="Network">
+      {supportedChains.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          onClick={() => switchNetwork(c.id as SupportedChainId)}
+          disabled={isSwitching}
+          aria-pressed={c.id === chainId}
+        >
+          {c.name}
+        </button>
+      ))}
     </div>
   );
 }

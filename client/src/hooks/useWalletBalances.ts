@@ -79,7 +79,7 @@ export function createChainClient(chainId: 8453 | 369, transport: Transport): Pu
   return createPublicClient({ chain: VIEM_CHAINS[chainId], transport }) as PublicClient;
 }
 
-function getChainClient(chainId: number): PublicClient | null {
+export function getChainClient(chainId: number): PublicClient | null {
   if (!isSupportedChainId(chainId)) return null;
   if (rpcClientCache[chainId]) return rpcClientCache[chainId];
 
@@ -103,7 +103,7 @@ export interface BalanceResult {
   tokens: TokenBalance[];
 }
 
-async function fetchChainBalances(
+export async function fetchChainBalances(
   chainId: 8453 | 369,
   address: `0x${string}`,
   signal?: AbortSignal
