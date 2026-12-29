@@ -13,7 +13,7 @@ import { transform } from 'esbuild';
 import ts from 'typescript';
 
 const root = process.cwd();
-const nginxPath = path.join(root, 'nginx/herobase-cache-headers.conf');
+const nginxDir = path.join(root, 'nginx');
 const securityPath = path.join(root, 'server/_core/security.ts');
 const htmlPath = path.join(root, 'client/index.html');
 const shellRecoveryPath = path.join(
@@ -211,20 +211,56 @@ function hasStyleAttributeOrAccess(full, name, text) {
   return found;
 }
 
-const nginx = readFileSync(nginxPath, 'utf8');
-const nginxPolicies = Array.from(
-  nginx.matchAll(/add_header Content-Security-Policy "([^"]+)" always;/g),
-  match => match[1],
-);
+// Every web server file that sends a policy is checked, not just one of them.
+const nginxPolicies = readdirSync(nginxDir)
+  .filter(file => file.endsWith('.conf'))
+  .sort()
+  .flatMap(file => {
+    const text = readFileSync(path.join(nginxDir, file), 'utf8');
+    const found = Array.from(
+      text.matchAll(/^\s*add_header Content-Security-Policy "([^"]+)" always;/gm),
+      match => ({ label: `nginx/${file} policy`, policy: match[1] }),
+    );
+    // A policy written another way would slip past the pattern above.
+    const mentions = text.split('\n').filter(line => /^\s*add_header\s+["']?Content-Security-Policy/i.test(line)).length;
+    if (mentions !== found.length) fail(`nginx/${file} has a CSP header this check can't read`);
+    return found.map((entry, index) => ({ ...entry, label: `${entry.label} ${index + 1}` }));
+  });
 if (nginxPolicies.length === 0) fail('Nginx CSP header was not found');
-const nginxDirectiveSets = nginxPolicies.map(parseHeaderPolicy);
-const nginxDirectives = nginxDirectiveSets[0];
+const nginxDirectiveSets = nginxPolicies.map(({ policy }) => parseHeaderPolicy(policy));
+// Pages of the app have default-src 'self'. The maintenance answers have their own, tighter policies.
+const isAppPolicy = directives => (directives.get('default-src') ?? []).join(' ') === "'self'";
+const nginxDirectives = nginxDirectiveSets.find(isAppPolicy) ?? fail('No web server file has the app policy');
 
 const helmetDirectives = normalizeHelmetPolicy(
   await loadActualHelmetProductionPolicy(),
 );
 for (const [index, directives] of nginxDirectiveSets.entries()) {
-  comparePolicies(`Nginx policy ${index + 1}`, directives, 'Helmet', helmetDirectives);
+  if (isAppPolicy(directives)) comparePolicies(nginxPolicies[index].label, directives, 'Helmet', helmetDirectives);
+}
+
+// SECURITY (2026-10-07 incident): assert on the evaluated policy, not on
+// source text. Guarantee (narrow): no directive may NAME a Manus host, and no
+// directive other than img-src/media-src may use the scheme-wide `https:`
+// source. This does NOT block Manus traffic for img-src/media-src: their
+// `https:` source still permits any HTTPS host, Manus included. That is a
+// reviewed, tracked exception (dynamic ENS/user/storage images) pending a
+// host allow-list; connect-src, script-src and frame-src stay explicit.
+const forbiddenHostPattern = /(^|[/.])manus[a-z0-9-]*\.(computer|space|im|ai)(?=$|[/:])|manuscdn\.com/i;
+const schemeWideHttpsAllowed = new Set(['img-src', 'media-src']);
+for (const [label, directives] of [
+  ['Helmet', helmetDirectives],
+  ...nginxDirectiveSets.map((directives, index) => [nginxPolicies[index].label, directives]),
+]) {
+  for (const [name, values] of directives) {
+    const manusSources = values.filter(value => forbiddenHostPattern.test(value));
+    if (manusSources.length > 0) {
+      fail(`${label} ${name} still trusts Manus hosts: ${JSON.stringify(manusSources)}`);
+    }
+    if (values.some(value => value.toLowerCase() === 'https:') && !schemeWideHttpsAllowed.has(name)) {
+      fail(`${label} ${name} uses scheme-wide https: outside the reviewed exception`);
+    }
+  }
 }
 
 const script = nginxDirectives.get('script-src') ?? [];
