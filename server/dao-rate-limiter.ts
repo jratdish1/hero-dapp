@@ -23,7 +23,7 @@
  * | Invalid input           | Throws ZodError    | Rejects malformed data early           |
  *
  * ## Deployment
- * 1. Run migrations BEFORE starting the app (deploy-production.sh handles this).
+ * 1. Run migrations BEFORE starting the app.
  * 2. Call `initRateLimiter(dbGetter)` once at server startup.
  * 3. Ensure `proposal_audit_log` and `proposal_timelocks` tables exist.
  * 4. Use `verifyDaoMigrations()` from dao-migration-check.ts at startup.

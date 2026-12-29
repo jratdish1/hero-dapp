@@ -562,6 +562,8 @@ On-chain anchor contract for hybrid DAO governance. Stores proposal hashes, vote
 
 ## Deployment Pipeline (v2.0 — Atomic Deploy)
 
+> **Retired 2026-12-28.** Kept as history, don't follow it. The current way is in [DEPLOY_INSTRUCTIONS.md](DEPLOY_INSTRUCTIONS.md).
+
 ```
 1. Edit source on VPS1: /root/hero-dapp/
 2. Build: npm run build (vite build + esbuild server bundle)
