@@ -10,8 +10,37 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+function vets_herobase_media_has_video( $html, $url ) {
+	$dom      = new DOMDocument();
+	$previous = libxml_use_internal_errors( true );
+	$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $html, LIBXML_NONET );
+	libxml_clear_errors();
+	libxml_use_internal_errors( $previous );
+	foreach ( $dom->getElementsByTagName( 'video' ) as $video ) {
+		$sources = array( $video->getAttribute( 'src' ) );
+		foreach ( $video->getElementsByTagName( 'source' ) as $source ) {
+			$sources[] = $source->getAttribute( 'src' );
+		}
+		foreach ( $sources as $source ) {
+			$source = trim( $source );
+			$parts  = parse_url( $source );
+			if ( ! is_array( $parts ) || ! isset( $parts['path'] ) || $parts['path'] !== $url ) {
+				continue;
+			}
+			if ( ! isset( $parts['host'] ) && ! isset( $parts['scheme'] ) ) {
+				return true;
+			}
+			if ( isset( $parts['host'] ) && in_array( strtolower( $parts['host'] ), array( 'herobase.io', 'www.herobase.io' ), true )
+				&& ( ! isset( $parts['scheme'] ) || in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true ) ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 function vets_herobase_media_content( $html ) {
-	if ( ! is_string( $html ) || false !== strpos( $html, 'data-vets-media="1"' ) ) {
+	if ( ! is_string( $html ) ) {
 		return $html;
 	}
 	// Only extend the legacy snapshot. Editors' own content and the new theme are left alone.
@@ -23,7 +52,7 @@ function vets_herobase_media_content( $html ) {
 		. 'style="display:block;width:100%;max-width:896px;height:auto"><source src="' . $url . '" type="video/mp4"></video>'
 		. '<a href="' . $url . '">Watch: HERO Ecosystem Explainer</a></div>';
 
-	if ( false === strpos( $html, $url ) ) {
+	if ( ! vets_herobase_media_has_video( $html, $url ) ) {
 		$out = preg_replace_callback(
 			'#<p>\s*Quick overview of the HERO ecosystem — Built for Veterans, by Veterans\s*</p>#u',
 			static function ( $m ) use ( $media ) {
@@ -45,7 +74,7 @@ function vets_herobase_media_content( $html ) {
 }
 
 function vets_herobase_media_is_page() {
-	if ( is_admin() || ! is_singular( 'page' ) ) {
+	if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! is_singular( 'page' ) ) {
 		return false;
 	}
 	$id   = get_queried_object_id();

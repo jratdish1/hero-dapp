@@ -75,8 +75,68 @@ foreach ( $dom->getElementsByTagName( 'a' ) as $a ) {
 }
 check( 1 === $linked, 'direct media link is available without JavaScript' );
 check( '' === footer(), 'no runtime script is emitted' );
-$existing = $before . '<a href="/hero-explainer-edited.mp4">existing</a>';
-check( false === strpos( render( $existing ), '<video' ), 'an existing explainer is not duplicated' );
+$video_count = static function ( $html ) {
+	$d = new DOMDocument();
+	libxml_use_internal_errors( true );
+	$d->loadHTML( '<?xml encoding="utf-8" ?>' . $html, LIBXML_NONET );
+	libxml_clear_errors();
+	return $d->getElementsByTagName( 'video' )->length;
+};
+$plain_links = array(
+	'anchor'       => '<a href="/hero-explainer-edited.mp4">existing link</a>',
+	'plain text'   => '<p>See /hero-explainer-edited.mp4</p>',
+	'comment'      => '<!-- <video src="/hero-explainer-edited.mp4"></video> -->',
+	'other video'  => '<video src="/tokenomics_video.mp4"></video>',
+	'other host'   => '<video src="https://example.com/hero-explainer-edited.mp4"></video>',
+	'audio link'   => '<audio><source src="/hero-explainer-edited.mp4"></audio>',
+	'marker text'  => '<p>data-vets-media="1"</p>',
+);
+foreach ( $plain_links as $name => $extra ) {
+	$out = render( $before . $extra );
+	$expected = in_array( $name, array( 'other video', 'other host' ), true ) ? 2 : 1;
+	check( $expected === $video_count( $out ) && 1 === substr_count( $out, '<div data-vets-media="1">' ), "$name does not prevent adding the explainer" );
+}
+$existing_videos = array(
+	'video src'          => '<video controls src="/hero-explainer-edited.mp4"></video>',
+	'source src'         => '<video><source type="video/mp4" src="/hero-explainer-edited.mp4"></video>',
+	'single quotes'      => "<VIDEO><SOURCE SRC='/hero-explainer-edited.mp4'></VIDEO>",
+	'absolute URL'       => '<video src="https://herobase.io/hero-explainer-edited.mp4?v=1"></video>',
+	'protocol-relative'  => '<video><source src="//www.herobase.io/hero-explainer-edited.mp4"></video>',
+);
+foreach ( $existing_videos as $name => $extra ) {
+	$out = render( $before . $extra );
+	check( 1 === $video_count( $out ) && false === strpos( $out, '<div data-vets-media="1">' ), "$name prevents a duplicate explainer" );
+}
+
+$initial_uri = $_SERVER['REQUEST_URI'] ?? null;
+foreach ( array( '/media', '/media/', '/media?utm_source=test', '/media/?utm_source=test&x=1' ) as $uri ) {
+	$_SERVER['REQUEST_URI'] = $uri;
+	check( $after === render( $before ), "$uri gets the same media content" );
+}
+$initial = $state;
+$state = array_merge( $initial, array( 'singular' => false, 'id' => 0 ) );
+$_SERVER['REQUEST_URI'] = '/media/unknown/';
+check( $before === render( $before ), 'unknown media subpath is unchanged' );
+$state = $initial;
+if ( null === $initial_uri ) { unset( $_SERVER['REQUEST_URI'] ); } else { $_SERVER['REQUEST_URI'] = $initial_uri; }
+
+$caption = '<p>Quick overview of the HERO ecosystem — Built for Veterans, by Veterans</p>';
+check( false !== strpos( $before, $caption ), 'fixture contains the anchor paragraph' );
+$missing = str_replace( $caption, '<p>Edited overview.</p>', $before );
+$missing_out = render( $missing );
+check( 0 === $video_count( $missing_out ), 'missing anchor paragraph does not insert a video elsewhere' );
+$expected_missing = str_replace(
+	array( '<h3>No content yet</h3>', '<p>Be the first to share something with the HERO community!</p>' ),
+	array( '<h3>Community uploads</h3>', '<p>Videos and songs are available above. This section is for content shared by the HERO community.</p>' ),
+	$missing
+);
+check( $expected_missing === $missing_out, 'missing anchor paragraph changes only the community-upload wording' );
+check( '<p>Edited media page</p>' === render( '<p>Edited media page</p>' ), 'a completely rewritten page is unchanged' );
+
+$state = array_merge( $initial, array( 'singular' => false, 'id' => 0 ) );
+$_SERVER['REQUEST_URI'] = '/wp-json/wp/v2/pages/17';
+check( $before === render( $before ), 'WordPress REST route without a singular page is unchanged' );
+$state = $initial;
 
 $cases = array(
 	'another page'       => array( 'slug' => 'ecosystem' ),
@@ -96,4 +156,6 @@ foreach ( $cases as $name => $change ) {
 	}
 }
 $state = $initial;
+$probe = shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/fixtures/rest-probe.php' ) . ' 2>&1' );
+check( 'REST probe: unchanged' === trim( (string) $probe ), 'REST request is unchanged even if the media page is queried: ' . (string) $probe );
 echo "PASS: $checks checks\n";
