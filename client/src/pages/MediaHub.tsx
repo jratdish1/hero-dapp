@@ -390,9 +390,9 @@ export default function MediaHub() {
         ) : !posts || posts.length === 0 ? (
           <div className="text-center py-20">
             <ImageIcon className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
-            <h3 className="text-xl font-semibold text-muted-foreground">No content yet</h3>
+            <h3 className="text-xl font-semibold text-muted-foreground">Community uploads</h3>
             <p className="text-muted-foreground/70 mt-2">
-              Be the first to share something with the HERO community!
+              Videos and songs are available above. This section is for content shared by the HERO community.
             </p>
             <Button
               onClick={handleUploadClick}
