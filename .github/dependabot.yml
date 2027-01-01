@@ -10,13 +10,20 @@ updates:
       - dependency-type: "direct"
     # Auto-dismiss if version conflict exists
     open-pull-requests-limit: 3
-    # Group all updates into one PR
+    # Group minor + patch updates into one PR. Semver-major bumps are
+    # ignored below and must be done one package at a time in their own PR
+    # (see PR #181: 92 bumps incl. TypeScript 7 / Express 5 / Vite 8 broke CI).
     groups:
       all-deps:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
     # Ignore packages with known breaking changes
     ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "wouter"
         versions: [">=4.0.0"]
       - dependency-name: "ip-address"
